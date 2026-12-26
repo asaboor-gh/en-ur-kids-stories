@@ -17,7 +17,7 @@ object StoryWordOrigins {
         // The Thirsty Crow
         "crow_v1" to WordMiniGuide(
             "A smart black bird that says 'caw caw'!",
-            "ایک چالاک کالا پرندہ جو 'کائیں کائیں' کرتا ہے!",
+            "ایک ہوشیار سیاہ پرندہ جو 'کائیں کائیں' کرتا ہے!",
             "The English word 'crow' copies the bird's calling sound, just like 'kawwa' in Urdu!",
             "انگریزی لفظ 'Crow' اور اُردو 'کوا' دونوں اس پرندے کی آواز کی نقل سے بنے ہیں۔"
         ),
@@ -43,13 +43,13 @@ object StoryWordOrigins {
             "A very small smooth stone.",
             "چھوٹا سا گول پتھر جو زمین یا دریا کے کنارے ملتا ہے۔",
             "Urdu 'kankar' sounds like small stones rattling together. 'Pebble' meant a small rounded river stone.",
-            "'کنکر' بولنے میں چھوٹے پتھروں کی کھنکھناہٹ جیسا لگتا ہے۔"
+            "'کنکر' کی آواز چھوٹے پتھروں کی کھنکھناہٹ جیسی لگتی ہے۔"
         ),
 
         // The Greedy Dog
         "dog_v1" to WordMiniGuide(
             "A friendly, loyal four-legged animal.",
-            "ایک وفادار اور دوست چار پاؤں والا جانور۔",
+            "چار پاؤں والا ایک وفادار اور مانوس جانور۔",
             "'Kutta' is a native South Asian word; English 'dog' was first used hundreds of years ago for a pet companion.",
             "اُردو میں 'کتا' وفاداری کی علامت سمجھا جاتا ہے اور صدیوں سے استعمال ہوتا ہے۔"
         ),
@@ -61,19 +61,19 @@ object StoryWordOrigins {
         ),
         "dog_v3" to WordMiniGuide(
             "A road built over water so we can walk across safely.",
-            "پانی کے اوپر بنا راستہ جس سے دوسری طرف جا سکیں۔",
+            "پانی کے اوپر بنا ہوا راستہ جس کے ذریعے دوسری طرف جایا جا سکے۔",
             "Urdu 'pul' comes from Persian 'pul', meaning an arch or pathway over a stream.",
             "اُردو لفظ 'پل' فارسی زبان سے آیا ہے جس کا مطلب ندی کے اوپر کا راستہ ہے۔"
         ),
         "dog_v4" to WordMiniGuide(
             "A flowing stream of fresh water.",
-            "بہتے ہوئے صاف پانی کی چھوٹی ندی۔",
+            "بہتے ہوئے صاف پانی کی چھوٹی نہر یا دھارا۔",
             "Urdu 'nadi' means 'flowing water'. English 'river' comes from an old word meaning 'bank or shore'.",
             "اُردو 'ندی' کا مطلب ہے بہتا ہوا پانی۔"
         ),
         "dog_v5" to WordMiniGuide(
             "What you see when you look in a mirror or still water.",
-            "جو تصویر آپ شیشے یا صاف پانی میں دیکھتے ہیں۔",
+            "آئینے یا صاف پانی میں نظر آنے والی تصویر۔",
             "Urdu 'aks' comes from Arabic and means a picture reflected back like light in a mirror.",
             "اُردو لفظ 'عکس' عربی زبان سے آیا ہے، یعنی روشنی کا لوٹ کر تصویر بننا۔"
         ),
@@ -101,7 +101,7 @@ object StoryWordOrigins {
             "Standing together happily as one team.",
             "سب کا آپس میں مل جل کر اور پیار سے رہنا۔",
             "Urdu 'ittifaq' comes from Arabic meaning 'agreeing together'. English 'unity' comes from 'unus', meaning 'ONE'!",
-            "اُردو 'اتفاق' عربی لفظ سے ہے، مطلب سب کا ایک بات پر راضی ہونا۔ انگریزی 'Unity' کا مطلب بھی 'ایک ہونا' ہے!"
+            "اُردو لفظ 'اتفاق' عربی زبان سے آیا ہے، جس کا مطلب سب کا ایک بات پر متفق ہونا ہے۔ انگریزی 'Unity' کا مطلب بھی 'ایک ہونا' ہے!"
         ),
         "unity_v5" to WordMiniGuide(
             "Being strong and able to lift or do big things.",
@@ -121,7 +121,7 @@ object StoryWordOrigins {
             "A fast long-eared rabbit-like runner.",
             "لمبے کانوں والا تیز دوڑنے والا جانور۔",
             "Urdu 'khargosh' comes from Persian: 'khar' (big) + 'gosh' (ear) = big ears!",
-            "مزے کی بات! 'خرگوش' فارسی کے دو لفظوں 'خر' (بڑا) اور 'گوش' (کان) سے بنا ہے، یعنی بڑے کانوں والا!"
+            "دلچسپ بات! 'خرگوش' فارسی کے دو لفظوں 'خر' (بڑا) اور 'گوش' (کان) سے بنا ہے، یعنی بڑے کانوں والا!"
         ),
         "race_v3" to WordMiniGuide(
             "A fun game to see who reaches the finish line first.",
@@ -177,7 +177,7 @@ object StoryWordOrigins {
         // Truthful Boy
         "truth_v1" to WordMiniGuide(
             "Saying only what really happened.",
-            "ہمیشہ وہی بات کہنا جو بالکل اصل اور سچی ہو۔",
+            "ہمیشہ وہی بات کہنا جو بالکل درست اور سچی ہو۔",
             "English 'truth' shares the same root as 'tree' — strong, steady, and upright!",
             "'سچ' ایک مضبوط درخت کی طرح ہوتا ہے جو کبھی نہیں جھکتا۔"
         ),
@@ -223,13 +223,13 @@ object StoryWordOrigins {
             "Learning new words, stories, and helpful skills.",
             "نئی باتیں، حروف، کہانیاں اور اچھا علم سیکھنا۔",
             "Urdu 'parhai' comes from 'parhna', meaning to read aloud and learn!",
-            "'پڑھائی' لفظ 'پڑھنے' سے بنا ہے، یعنی کتابوں سے علم سیکھنا۔"
+            "'پڑھائی' لفظ 'پڑھنے' سے بنا ہے، یعنی کتابوں سے علم حاصل کرنا۔"
         ),
         "bis_v4" to WordMiniGuide(
             "What someone or something is called.",
             "کسی انسان، چیز یا جگہ کی پہچان۔",
             "Fun fact! English 'name' and Urdu 'naam' sound almost alike because they share very ancient roots!",
-            "مزے کی بات! اُردو 'نام' اور انگریزی 'Name' بہت قدیم رشتے کی وجہ سے ملتے جلتے ہیں۔"
+            "دلچسپ بات! اُردو لفظ 'نام' اور انگریزی 'Name' بہت قدیم رشتے کی وجہ سے ملتے جلتے ہیں۔"
         ),
         "bis_v5" to WordMiniGuide(
             "Saying thank you to Allah from your heart.",
@@ -279,9 +279,9 @@ object StoryWordOrigins {
         ),
         "yunus_v2" to WordMiniGuide(
             "A giant body of blue salty water.",
-            "نیلے پانی کا بہت بڑا اور گہرا سمندر۔",
+            "نیلے پانی کا بہت بڑا اور گہرا ذخیرہ۔",
             "Urdu 'samundar' comes from ancient words meaning 'a gathering of many waters'!",
-            "اُردو لفظ 'سمندر' کا مطلب بہت سارا اکٹھا پانی ہے۔"
+            "اُردو لفظ 'سمندر' بہت بڑے اور گہرے پانی کے ذخیرے کو کہتے ہیں۔"
         ),
         "yunus_v3" to WordMiniGuide(
             "A wooden or metal craft that floats across water.",
@@ -383,13 +383,13 @@ object StoryWordOrigins {
             "The colorful, sweet-smelling part of a plant.",
             "پودے کا رنگ برنگا اور خوشبودار حصہ۔",
             "Urdu 'phool' comes from an old word meaning 'to blossom and open wide'.",
-            "'پھول' کا مطلب کھِل جانا اور اپنی خوشبو ہر طرف پھیلانا ہے۔"
+            "'پھول' کی پہچان اس کا کھِلنا اور ہر طرف خوشبو پھیلانا ہے۔"
         ),
         "alham_v4" to WordMiniGuide(
             "The first yummy meal you eat in the morning.",
             "صبح کی پہلی مزیدار غذا۔",
             "English 'breakfast' literally means 'to break your fast' after sleeping all night!",
-            "مزے کی بات! انگریزی 'Breakfast' کا مطلب ہے رات بھر کے بعد صبح پہلا کھانا کھانا۔"
+            "دلچسپ بات! انگریزی لفظ 'Breakfast' کا مطلب رات بھر کے بعد صبح کا پہلا کھانا ہے۔"
         ),
         "alham_v5" to WordMiniGuide(
             "Any wonderful gift Allah gives us, like eyes, health, or family.",
@@ -441,7 +441,7 @@ object StoryWordOrigins {
             "A tool with a wooden handle used for chopping wood.",
             "لکڑی کے دستے والا اوزار جو لکڑیاں کاٹنے کے کام آتا ہے۔",
             "English 'axe' is one of the oldest tool words in English, used for thousands of years!",
-            "'کلہاڑی' ایک قدیم اوزار ہے جس سے لکڑہارا محنت کرتا تھا۔"
+            "'کلہاڑی' ایک قدیم اوزار ہے جس سے لکڑی کاٹی جاتی ہے۔"
         ),
         "wood_v3" to WordMiniGuide(
             "A bright, shiny yellow metal that is very precious.",
@@ -453,7 +453,7 @@ object StoryWordOrigins {
             "A smooth shiny white-gray precious metal.",
             "چمکدار سفید رنگ کی قیمتی دھات۔",
             "Urdu 'chaandi' comes from 'chaand' (moon) because it glows softly like moonlight!",
-            "مزے کی بات! اُردو لفظ 'چاندی' کا نام 'چاند' کی سفید چمک کی وجہ سے پڑا ہے!"
+            "دلچسپ بات! اُردو لفظ 'چاندی' کا نام 'چاند' کی سفید چمک کی وجہ سے پڑا ہے!"
         ),
         "wood_v5" to WordMiniGuide(
             "Always telling the truth and never keeping what is not yours.",
@@ -503,9 +503,9 @@ object StoryWordOrigins {
         ),
         "cave_v2" to WordMiniGuide(
             "A tiny eight-legged creature that spins silky webs.",
-            "چھوٹا سا جاندار جو باریک ریشمی جالا بنتا ہے۔",
+            "چھوٹا سا جاندار جو باریک ریشمی جالا بُنتا ہے۔",
             "Urdu 'makri' is an old South Asian word for this clever little spinner!",
-            "'مکڑی' اپنی محنت اور ہنر سے بے حد خوبصورت جالا بناتی ہے۔"
+            "'مکڑی' اپنی محنت اور ہنر سے بے حد خوبصورت جالا بُنتی ہے۔"
         ),
         "cave_v3" to WordMiniGuide(
             "Fine silky threads woven like lace by a spider.",
@@ -563,11 +563,11 @@ object StoryWordOrigins {
             "Fresh, cool water bubbling straight up from beneath the ground.",
             "زمین کے اندر سے قدرتی طور پر پھوٹنے والا صاف پانی۔",
             "Urdu 'chashma' comes from Persian meaning 'source of clear flowing water'.",
-            "اُردو لفظ 'چشمہ' فارسی سے آیا ہے، یعنی صاف پانی کا قدرتی چشمہ۔"
+            "اُردو لفظ 'چشمہ' فارسی زبان سے آیا ہے، یعنی زمین سے پھوٹنے والا قدرتی صاف پانی۔"
         ),
         "zam_v2" to WordMiniGuide(
             "A gentle high mound of earth or stone, smaller than a mountain.",
-            "پہاڑ سے چھوٹی اونچی زمین یا ٹیلہ۔",
+            "پہاڑ سے چھوٹا اونچا ٹیلہ یا چٹان۔",
             "Urdu 'pahaari' is the smaller cousin of 'pahaar' (mountain)!",
             "'پہاڑی' لفظ 'پہاڑ' سے بنا ہے اور نسبتاً چھوٹی اونچائی کو کہتے ہیں۔"
         ),
@@ -593,13 +593,13 @@ object StoryWordOrigins {
         // Three Homes in One Heart
         "homes_v1" to WordMiniGuide(
             "A very tall, majestic peak of rock and snow rising high into the sky.",
-            "زمین سے بہت اونچا برف پوش یا پتھریلا پہاڑ جو بادلوں کو چھوتا ہے۔",
+            "زمین سے بہت بلند برف پوش یا چٹانی سلسلہ جو بادلوں کو چھوتا ہے۔",
             "Urdu 'pahaar' describes towering mountains like the snowy peaks of Kashmir!",
             "اُردو لفظ 'پہاڑ' بلند و بالا چوٹیوں کے لیے استعمال ہوتا ہے، جیسے کشمیر کے خوبصورت پہاڑ!"
         ),
         "homes_v2" to WordMiniGuide(
             "A drawing of land, rivers, and oceans that shows where countries and homes are.",
-            "دنیا، ملکوں، دریاؤں اور سمندروں کو دکھانے والی تصویری جھلک۔",
+            "دنیا کے ملکوں، دریاؤں اور سمندروں کو ظاہر کرنے والی تصویر۔",
             "Urdu 'naqsha' comes from Arabic meaning a 'drawn picture or chart' of the world!",
             "'نقشہ' عربی لفظ ہے جس کا مطلب دنیا اور شہروں کی خوبصورت تصویر یا خاکہ ہے۔"
         ),
@@ -643,7 +643,7 @@ object StoryWordOrigins {
             meaningEnglish = "A helpful word from the story: ${vocab.english}.",
             meaningUrdu = "کہانی کا نیا لفظ: ${vocab.urdu} (${vocab.english})",
             originEnglish = "Tap every letter below to see how '${vocab.english}' is spelled!",
-            originUrdu = "نیچے دیے گئے ہر حرف کو دبا کر '${vocab.urdu}' کے حروف سیکھیں!"
+            originUrdu = "نیچے دیے گئے ہر حرف کو چھو کر '${vocab.urdu}' کے حروف سیکھیں!"
         )
     }
 }

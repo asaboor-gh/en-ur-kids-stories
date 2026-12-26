@@ -267,7 +267,7 @@ fun WordMatchMiniGameCard(
                                 color = qaidaSuccessOnContainer(isDark)
                             )
                             UrduNastaliqText(
-                                text = "شاباش! آپ نے سارے الفاظ بالکل ٹھیک ملا دیے۔",
+                                text = "شاباش! آپ نے تمام الفاظ بالکل درست ملا دیے۔",
                                 fontSize = 14.sp,
                                 color = qaidaSuccessOnContainer(isDark),
                                 textAlign = TextAlign.Right,
@@ -451,7 +451,7 @@ fun TalkTogetherCard(
         } else {
             Pair(
                 "What would you do if you were in this story? Share one kind or smart idea!",
-                "اگر آپ اس کہانی میں ہوتے تو کیا کرتے؟ ایک اچھی یا سمجھدار بات بتائیں!"
+                "اگر آپ اس کہانی میں ہوتے تو کیا کرتے؟ ایک اچھی یا سمجھداری کی بات بتائیں!"
             )
         }
         listOf(

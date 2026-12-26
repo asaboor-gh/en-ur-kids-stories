@@ -26,51 +26,51 @@ object BilingualStoriesData {
             category = StoryCategory.GENERAL,
             lines = listOf(
                 StoryLine(
-                    urdu = "ایک روشن صبح کسی نے حاشر سے پوچھا، 'آپ کہاں سے ہیں؟' وہ مسکرا کر بولا، 'میں امریکہ، کشمیر، پاکستان—بلکہ ہر جگہ سے ہوں!'",
-                    ttsUrdu = "ایک روشَن صُبح کِسی نے حاشِر سے پُوچھا، آپ کَہاں سے ہیں؟ وہ مُسکُرا کَر بولا، مَیں اَمریکہ، کَشمیر، پاکِستان، بَلکِہ ہَر جَگہ سے ہُوں!",
-                    romanForTts = "Aik roshan subah kisi ne Hashir se poocha, aap kahan se hain? Woh muskura kar bola, mein America, Kashmir, Pakistan, balkeh har jagah se hoon!",
+                    urdu = "ایک روشن صبح کسی نے حاشر سے پوچھا، 'آپ کہاں سے ہیں؟' اس نے مسکرا کر کہا، 'میں امریکہ، کشمیر، پاکستان—ہر جگہ سے ہوں!'",
+                    ttsUrdu = "ایک روشَن صُبح کِسی نے حاشِر سے پُوچھا، آپ کَہاں سے ہیں؟ اُس نے مُسکُرا کَر کَہا، مَیں اَمریکہ، کَشمیر، پاکِستان، ہَر جَگہ سے ہُوں!",
+                    romanForTts = "Aik roshan subah kisi ne Hashir se poocha, aap kahan se hain? Us ne muskura kar kaha, mein America, Kashmir, Pakistan, har jagah se hoon!",
                     english = "One sunny morning, someone asked Hashir, “Where are you from?” He grinned wide: “I’m from the United States, Kashmir, Pakistan—everywhere!”"
                 ),
                 StoryLine(
-                    urdu = "میں اور میرا چھوٹا بھائی یہاں امریکہ میں پیدا ہوئے، جہاں ہم ہرے پارک میں کھیلتے اور سائیکل چلاتے ہیں۔",
-                    ttsUrdu = "مَیں اَور میرا چھوٹا بھائی یَہاں اَمریکہ میں پَیدا ہُوئے، جَہاں ہَم ہَرے پارک میں کھیلتے اَور سائیکِل چَلاتے ہیں۔",
-                    romanForTts = "Mein aur mera chhota bhai yahan America mein paida huay, jahan hum haray park mein kheltay aur cycle chalatay hain.",
+                    urdu = "میں اور میرا چھوٹا بھائی یہاں امریکہ میں پیدا ہوئے، جہاں ہم سرسبز پارک میں کھیلتے اور سائیکل چلاتے ہیں۔",
+                    ttsUrdu = "مَیں اَور میرا چھوٹا بھائی یَہاں اَمریکہ میں پَیدا ہُوئے، جَہاں ہَم سَرسَبز پارک میں کھیلتے اَور سائیکِل چَلاتے ہیں۔",
+                    romanForTts = "Mein aur mera chhota bhai yahan America mein paida huay, jahan hum sarsabz park mein kheltay aur cycle chalatay hain.",
                     english = "“My little brother and I were born right here in the United States, where we play in green parks and ride our bikes down sunny paths.”"
                 ),
                 StoryLine(
-                    urdu = "گھر پر ابو ہمیں کشمیر کی پیاری کہانیاں سناتے ہیں—جہاں برفیلے پہاڑ بادلوں کو چھوتے اور سرخ چنار لہراتے ہیں۔",
-                    ttsUrdu = "گھَر پَر اَبّو ہَمیں کَشمیر کی پیاری کَہانِیاں سُناتے ہیں، جَہاں بَرفیلے پَہاڑ بادَلوں کو چھُوتے اَور سُرخ چِنار لَہراتے ہیں۔",
-                    romanForTts = "Ghar par Abbu humein Kashmir ki pyari kahaniyan sunatay hain, jahan barfeelay pahaar baadalon ko chhootay aur surkh chinar lehratay hain.",
+                    urdu = "گھر میں ابو ہمیں کشمیر کی پیاری کہانیاں سناتے ہیں—جہاں برفیلے پہاڑ بادلوں کو چھوتے اور سرخ چنار لہراتے ہیں۔",
+                    ttsUrdu = "گھَر میں اَبّو ہَمیں کَشمیر کی پیاری کَہانِیاں سُناتے ہیں، جَہاں بَرفیلے پَہاڑ بادَلوں کو چھُوتے اَور سُرخ چِنار لَہراتے ہیں۔",
+                    romanForTts = "Ghar mein Abbu humein Kashmir ki pyari kahaniyan sunatay hain, jahan barfeelay pahaar baadalon ko chhootay aur surkh chinar lehratay hain.",
                     english = "At home, Dad tells us magical tales of Kashmir—where tall snowy mountains touch the clouds, red chinar leaves dance, and cool lakes shimmer."
                 ),
                 StoryLine(
-                    urdu = "امی ہمیں پاکستان کی میٹھی یادیں سناتی ہیں—سنہری آموں، خوشبودار آنگن، اور آسمان میں اڑتی رنگین پتنگوں کی۔",
-                    ttsUrdu = "اَمّی ہَمیں پاکِستان کی میٹھی یادیں سُناتی ہیں، سُنہری آموں، خُوشبُودار آنگَن، اَور آسمان میں اُڑتی رَنگین پَتَنگوں کی۔",
-                    romanForTts = "Ammi humein Pakistan ki meethi yaadein sunati hain, sunehri aamon, khushbudaar aangan, aur aasmaan mein urti rangeen patangon ki.",
+                    urdu = "امی ہمیں پاکستان کی پیاری باتیں سناتی ہیں—میٹھے سنہری آموں، خوشبودار آنگن اور آسمان پر اڑتی رنگین پتنگوں کی۔",
+                    ttsUrdu = "اَمّی ہَمیں پاکِستان کی پیاری باتیں سُناتی ہیں، میٹھے سُنَہری آموں، خُوشبُودار آنگَن اَور آسمان پَر اُڑتی رَنگین پَتَنگوں کی۔",
+                    romanForTts = "Ammi humein Pakistan ki pyari baatein sunati hain, meethay sunehri aamon, khushbudaar aangan aur aasmaan par urti rangeen patangon ki.",
                     english = "Mom shares warm stories of Pakistan—of sweet golden mangoes, flower-filled courtyards, family laughter, and bright kites dancing in the sky."
                 ),
                 StoryLine(
-                    urdu = "ایک دوپہر حاشر اور اس کے چھوٹے بھائی نے کمرے میں بڑا نقشہ بچھایا اور نیلے سمندروں پر انگلیاں پھیریں۔",
-                    ttsUrdu = "ایک دوپَہر حاشِر اَور اُس کے چھوٹے بھائی نے کَمرے میں بَڑا نَقشہ بِچھایا اَور نیلے سَمُندَروں پَر اُنگلِیاں پھیریں۔",
-                    romanForTts = "Aik dopehar Hashir aur us ke chhotay bhai ne kamray mein bara naqsha bichhaya aur neelay samandaron par ungliyan pherein.",
+                    urdu = "ایک دوپہر حاشر اور اس کے چھوٹے بھائی نے کمرے میں بڑا نقشہ بچھایا اور نیلے سمندروں کے پار امریکہ، پاکستان اور کشمیر کو دیکھا۔",
+                    ttsUrdu = "ایک دوپَہر حاشِر اَور اُس کے چھوٹے بھائی نے کَمرے میں بَڑا نَقشہ بِچھایا اَور نیلے سَمُندَروں کے پار اَمریکہ، پاکِستان اَور کَشمیر کو دیکھا۔",
+                    romanForTts = "Aik dopehar Hashir aur us ke chhotay bhai ne kamray mein bara naqsha bichhaya aur neelay samandaron ke paar America, Pakistan aur Kashmir ko dekha.",
                     english = "One afternoon, Hashir and his little brother spread a big map on the rug, tracing blue oceans between America, Pakistan, and Kashmir."
                 ),
                 StoryLine(
-                    urdu = "چھوٹے بھائی نے پوچھا، 'کیا کشمیر اور پاکستان بہت دور ہیں؟' حاشر نے دل پر ہاتھ رکھا، 'نہیں، یہ تو ہمارے دل میں ہیں!'",
-                    ttsUrdu = "چھوٹے بھائی نے پُوچھا، کیا کَشمیر اَور پاکِستان بَہُت دُور ہیں؟ حاشِر نے دِل پَر ہاتھ رَکھا، نَہیں، یِہ تو ہَمارے دِل میں ہیں!",
-                    romanForTts = "Chhotay bhai ne poocha, kya Kashmir aur Pakistan bohat door hain? Hashir ne dil par haath rakha, nahi, yeh to hamaray dil mein hain!",
+                    urdu = "چھوٹے بھائی نے پوچھا، 'کیا کشمیر اور پاکستان بہت دور ہیں؟' حاشر نے دل پر ہاتھ رکھ کر کہا، 'نہیں، یہ تو ہمارے دل میں بستے ہیں!'",
+                    ttsUrdu = "چھوٹے بھائی نے پُوچھا، کیا کَشمیر اَور پاکِستان بَہُت دُور ہیں؟ حاشِر نے دِل پَر ہاتھ رَکھ کَر کَہا، نَہیں، یِہ تو ہَمارے دِل میں بَستے ہیں!",
+                    romanForTts = "Chhotay bhai ne poocha, kya Kashmir aur Pakistan bohat door hain? Hashir ne dil par haath rakh kar kaha, nahi, yeh to hamaray dil mein bastay hain!",
                     english = "His little brother asked, “Are Kashmir and Pakistan really far away?” Hashir put his hand over his heart: “Never—we carry them right inside us!”"
                 ),
                 StoryLine(
-                    urdu = "ابو نے گرما گرم گلابی کشمیری چائے بنائی، امی میٹھے آم لے آئیں، اور سب انگریزی اور اُردو میں ہنس ہنس کر باتیں کرنے لگے!",
-                    ttsUrdu = "اَبّو نے گَرما گَرم گُلابی کَشمیری چائے بَنائی، اَمّی میٹھے آم لے آئیں، اَور سَب اَنگریزی اَور اُردو میں ہَنس ہَنس کَر باتیں کَرنے لَگے!",
-                    romanForTts = "Abbu ne garma garam gulaabi Kashmiri chai banayi, Ammi meethay aam le aayin, aur sab Angrezi aur Urdu mein hans hans kar baatein karnay lagay!",
+                    urdu = "ابو نے گرما گرم گلابی کشمیری چائے بنائی، امی میٹھے آم لے آئیں، اور سب ہنستے مسکراتے انگریزی اور اُردو میں باتیں کرنے لگے!",
+                    ttsUrdu = "اَبّو نے گَرما گَرم گُلابی کَشمیری چائے بَنائی، اَمّی میٹھے آم لے آئیں، اَور سَب ہَنستے مُسکُراتے اَنگریزی اَور اُردو میں باتیں کَرنے لَگے!",
+                    romanForTts = "Abbu ne garma garam gulaabi Kashmiri chai banayi, Ammi meethay aam le aayin, aur sab hanstay muskuratay Angrezi aur Urdu mein baatein karnay lagay!",
                     english = "Dad poured warm pink Kashmiri chai, Mom brought sweet sliced mangoes, and the whole family laughed together in both English and Urdu!"
                 ),
                 StoryLine(
-                    urdu = "مضبوط جڑوں اور ہری شاخوں والے درخت کی طرح، حاشر سمجھ گیا کہ تین پیارے گھروں نے اس کی دنیا تین گنا روشن کر دی ہے!",
-                    ttsUrdu = "مَضبوط جَڑوں اَور ہَری شاخوں والے دَرَخت کی طَرح، حاشِر سَمَجھ گَیا کِہ تین پیارے گھَروں نے اُس کی دُنیا تین گُنا روشَن کَر دی ہے!",
-                    romanForTts = "Mazboot jaron aur hari shaakhon walay darakht ki tarah, Hashir samajh gaya ke teen pyaray gharon ne us ki duniya teen guna roshan kar di hai!",
+                    urdu = "مضبوط جڑوں اور سرسبز شاخوں والے درخت کی طرح، حاشر سمجھ گیا کہ ان تین پیارے گھروں نے اس کی دنیا کو تین گنا روشن کر دیا ہے!",
+                    ttsUrdu = "مَضبوط جَڑوں اَور سَرسَبز شاخوں والے دَرَخت کی طَرَح، حاشِر سَمَجھ گَیا کِہ اِن تین پیارے گھَروں نے اُس کی دُنیا کو تین گُنا روشَن کَر دِیا ہے!",
+                    romanForTts = "Mazboot jaron aur sarsabz shaakhon walay darakht ki tarah, Hashir samajh gaya ke in teen pyaray gharon ne us ki duniya ko teen guna roshan kar diya hai!",
                     english = "Like a tall tree with deep roots and wide green branches, Hashir knew belonging to Kashmir, Pakistan, and America made his world three times brighter!"
                 )
             ),
@@ -79,16 +79,16 @@ object BilingualStoriesData {
             moralRomanForTts = "Apni jaron aur apnay ghar dono se mohabbat hamaray dil ko bara aur khoobsurat banati hai.",
             englishMoral = "Loving both our roots and our home makes our heart bigger, kinder, and proud of who we are.",
             vocabulary = listOf(
-                StoryVocabWord("homes_v1", "پہاڑ", "پَہاڑ", "Mountain", "Pahaar", "کشمیر کے پہاڑ برف سے ڈھکے ہیں۔", "کَشمیر کے پَہاڑ بَرف سے ڈھَکے ہیں۔", "The mountains of Kashmir wear snowy caps.", "🏔️"),
-                StoryVocabWord("homes_v2", "نقشہ", "نَقشہ", "Map", "Naqsha", "ہم نے نقشے پر تین پیارے ملک دیکھے۔", "ہَم نے نَقشے پَر تین پیارے مُلک دیکھے۔", "We found three special places on the map.", "🗺️"),
-                StoryVocabWord("homes_v3", "جڑیں", "جَڑیں", "Roots", "Jarein", "مضبوط جڑیں درخت کو اونچا رکھتی ہیں۔", "مَضبوط جَڑیں دَرَخت کو اونچا رَکھتی ہیں۔", "Deep roots help a tall tree stand strong.", "🌳"),
+                StoryVocabWord("homes_v1", "پہاڑ", "پَہاڑ", "Mountain", "Pahaar", "کشمیر کے پہاڑ برف سے ڈھکے ہوئے ہیں۔", "کَشمیر کے پَہاڑ بَرف سے ڈھَکے ہُوئے ہیں۔", "The mountains of Kashmir wear snowy caps.", "🏔️"),
+                StoryVocabWord("homes_v2", "نقشہ", "نَقشہ", "Map", "Naqsha", "ہم نے نقشے پر تین پیاری جگہیں دیکھیں۔", "ہَم نے نَقشے پَر تین پیاری جَگہیں دیکھیں۔", "We found three special places on the map.", "🗺️"),
+                StoryVocabWord("homes_v3", "جڑیں", "جَڑیں", "Roots", "Jarein", "گہری جڑیں درخت کو مضبوطی سے تھامے رکھتی ہیں۔", "گَہری جَڑیں دَرَخت کو مَضبوطی سے تھامے رَکھتی ہیں۔", "Deep roots help a tall tree stand strong.", "🌳"),
                 StoryVocabWord("homes_v4", "آم", "آم", "Mango", "Aam", "پاکستان کے میٹھے آم سب کو پسند ہیں۔", "پاکِستان کے میٹھے آم سَب کو پَسَند ہیں۔", "Everyone loves sweet mangoes from Pakistan.", "🥭"),
                 StoryVocabWord("homes_v5", "خاندان", "خاندان", "Family", "Khandaan", "پیارا خاندان ہر جگہ کو گھر بنا دیتا ہے۔", "پیارا خاندان ہَر جَگہ کو گھَر بَنا دیتا ہے۔", "A loving family makes any place feel like home.", "🏡")
             ),
             question = StoryQuestion(
                 promptUrdu = "حاشر نے کیوں کہا کہ کشمیر اور پاکستان کبھی دور نہیں؟",
                 promptEnglish = "Why did Hashir say Kashmir and Pakistan are never far away?",
-                optionsUrdu = listOf("کیونکہ وہ انہیں اپنے دل میں رکھتا ہے", "کیونکہ وہ راکٹ پر گیا", "کیونکہ نقشہ چھوٹا تھا"),
+                optionsUrdu = listOf("کیونکہ وہ انہیں اپنے دل میں رکھتا ہے", "کیونکہ وہ راکٹ میں بیٹھ کر گیا", "کیونکہ نقشہ چھوٹا تھا"),
                 optionsEnglish = listOf("Because he carries them in his heart", "Because he took a rocket", "Because the map was tiny"),
                 correctIndex = 0
             )
@@ -104,27 +104,27 @@ object BilingualStoriesData {
             category = StoryCategory.GENERAL,
             lines = listOf(
                 StoryLine(
-                    urdu = "گرمیوں کی ایک سخت گرم دوپہر میں ایک کوا بہت پیاسا تھا۔",
-                    ttsUrdu = "گَرمیوں کی ایک سَخت گَرم دوپَہر میں ایک کَوّا بَہُت پیاسا تھا۔",
-                    romanForTts = "Garmiyon ki aik sakht garam dopehar mein aik kawwa bohat pyasa tha.",
+                    urdu = "گرمیوں کی ایک تپتی دوپہر میں ایک کوا بہت پیاسا تھا۔",
+                    ttsUrdu = "گَرمیوں کی ایک تَپتی دوپَہر میں ایک کَوّا بَہُت پیاسا تھا۔",
+                    romanForTts = "Garmiyon ki aik tapti dopehar mein aik kawwa bohat pyasa tha.",
                     english = "On a hot summer afternoon, a little crow was very thirsty."
                 ),
                 StoryLine(
-                    urdu = "وہ پانی کی تلاش میں دیر تک اڑتا رہا، مگر ہر جگہ سوکھی تھی۔",
-                    ttsUrdu = "وہ پانی کی تَلاش میں دیر تَک اُڑتا رَہا، مَگَر ہَر جَگہ سُوکھی تھی۔",
-                    romanForTts = "Woh paani ki talaash mein der tak urta raha, magar har jagah sookhi thi.",
+                    urdu = "وہ پانی کی تلاش میں دیر تک اڑتا رہا، مگر کہیں پانی نظر نہ آیا۔",
+                    ttsUrdu = "وہ پانی کی تَلاش میں دیر تَک اُڑتا رَہا، مَگَر کَہیں پانی نَظَر نَہ آیا۔",
+                    romanForTts = "Woh paani ki talaash mein der tak urta raha, magar kahein paani nazar na aaya.",
                     english = "He flew over fields and rooftops, but every puddle had dried up."
                 ),
                 StoryLine(
-                    urdu = "آخرکار اسے ایک ٹھنڈے باغ میں مٹی کا ایک گھڑا ملا۔",
-                    ttsUrdu = "آخِرکار اُسے ایک ٹھَنڈے باغ میں مِٹّی کا ایک گھَڑا مِلا۔",
-                    romanForTts = "Aakhirkaar usay aik thanday baagh mein mitti ka aik ghara mila.",
+                    urdu = "آخرکار اسے ایک پرسکون باغ میں مٹی کا ایک گھڑا نظر آیا۔",
+                    ttsUrdu = "آخِرکار اُسے ایک پُرسُکون باغ میں مِٹّی کا ایک گھَڑا نَظَر آیا۔",
+                    romanForTts = "Aakhirkaar usay aik pursukoon baagh mein mitti ka aik ghara nazar aaya.",
                     english = "At last, he spotted a clay water pot resting in a quiet garden."
                 ),
                 StoryLine(
-                    urdu = "خوشی سے وہ گھڑے پر بیٹھا، مگر پانی بہت نیچے تھا۔",
-                    ttsUrdu = "خُوشی سے وہ گھَڑے پَر بیٹھا، مَگَر پانی بَہُت نیچے تھا۔",
-                    romanForTts = "Khushi se woh gharay par baitha, magar paani bohat neechay tha.",
+                    urdu = "وہ خوشی سے گھڑے کے کنارے پر جا بیٹھا، مگر پانی بہت نیچے تھا۔",
+                    ttsUrdu = "وہ خُوشی سے گھَڑے کے کِنارے پَر جا بیٹھا، مَگَر پانی بَہُت نیچے تھا۔",
+                    romanForTts = "Woh khushi se gharay ke kinaaray par ja baitha, magar paani bohat neechay tha.",
                     english = "He happily hopped onto the rim, but the water was far too low to reach."
                 ),
                 StoryLine(
@@ -146,9 +146,9 @@ object BilingualStoriesData {
                     english = "Plink, plink! With every pebble, the cool water rose higher and higher."
                 ),
                 StoryLine(
-                    urdu = "جلد ہی پانی کنارے تک آ گیا، کوے نے جی بھر کر پیا اور خوش ہو کر اڑ گیا۔",
-                    ttsUrdu = "جَلد ہی پانی کِنارے تَک آ گَیا، کَوّے نے جی بھَر کَر پیا اَور خُوش ہو کَر اُڑ گَیا۔",
-                    romanForTts = "Jald hi paani kinaaray tak aa gaya, kawway ne jee bhar kar piya aur khush ho kar ur gaya.",
+                    urdu = "جلد ہی پانی کنارے تک آ گیا، کوے نے جی بھر کر پانی پیا اور خوشی سے اڑ گیا۔",
+                    ttsUrdu = "جَلد ہی پانی کِنارے تَک آ گَیا، کَوّے نے جی بھَر کَر پانی پیا اَور خُوشی سے اُڑ گَیا۔",
+                    romanForTts = "Jald hi paani kinaaray tak aa gaya, kawway ne jee bhar kar paani piya aur khushi se ur gaya.",
                     english = "Soon it reached the top! The crow drank happily and flew home singing."
                 )
             ),
@@ -200,9 +200,9 @@ object BilingualStoriesData {
                     english = "On the way, he crossed a wooden bridge over a clear, sparkling river."
                 ),
                 StoryLine(
-                    urdu = "جب اس نے نیچے جھانکا تو پانی میں اسے اپنا عکس دکھائی دیا۔",
-                    ttsUrdu = "جَب اُس نے نیچے جھانکا تو پانی میں اُسے اَپنا عَکس دِکھائی دِیا۔",
-                    romanForTts = "Jab us ne neechay jhaanka to paani mein usay apna aks dikhayi diya.",
+                    urdu = "جب اس نے نیچے جھانکا تو پانی میں اسے اپنا عکس نظر آیا۔",
+                    ttsUrdu = "جَب اُس نے نیچے جھانکا تو پانی میں اُسے اَپنا عَکس نَظَر آیا۔",
+                    romanForTts = "Jab us ne neechay jhaanka to paani mein usay apna aks nazar aaya.",
                     english = "When he peeked down, he saw his own reflection in the water."
                 ),
                 StoryLine(
@@ -239,7 +239,7 @@ object BilingualStoriesData {
                 StoryVocabWord("dog_v2", "ہڈی", "ہَڈّی", "Bone", "Haddi", "کتے کے پاس ایک ہڈی تھی۔", "کُتّے کے پاس ایک ہَڈّی تھی۔", "The dog had a bone.", "🦴"),
                 StoryVocabWord("dog_v3", "پل", "پُل", "Bridge", "Pul", "ہم پل پر سے گزرے۔", "ہَم پُل پَر سے گُزرے۔", "We walked across the bridge.", "🌉"),
                 StoryVocabWord("dog_v4", "ندی", "نَدی", "River", "Nadi", "ندی کا پانی صاف ہے۔", "نَدی کا پانی صاف ہے۔", "The river water is clear.", "🏞️"),
-                StoryVocabWord("dog_v5", "عکس", "عَکس", "Shadow", "Aks", "پانی میں میرا عکس دکھا۔", "پانی میں میرا عَکس دِکھا۔", "I saw my shadow in the water.", "🪞")
+                StoryVocabWord("dog_v5", "عکس", "عَکس", "Shadow", "Aks", "پانی میں میرا عکس نظر آیا۔", "پانی میں میرا عَکس نَظَر آیا۔", "I saw my shadow in the water.", "🪞")
             ),
             question = StoryQuestion(
                 promptUrdu = "لالچی کتے نے پانی میں کیا دیکھا؟",
@@ -290,21 +290,21 @@ object BilingualStoriesData {
                     english = "He smiled and asked each son to try breaking the whole bundle at once."
                 ),
                 StoryLine(
-                    urdu = "تینوں نے پوری طاقت لگائی، مگر ایک بھی گٹھے کو نہ توڑ سکا۔",
-                    ttsUrdu = "تینوں نے پُوری طاقَت لَگائی، مَگَر ایک بھی گَٹّھے کو نَہ توڑ سَکا۔",
-                    romanForTts = "Teenon ne poori taaqat lagayi, magar aik bhi gatthay ko na tor saka.",
+                    urdu = "تینوں نے پورا زور لگایا، مگر کوئی بھی گٹھا نہ توڑ سکا۔",
+                    ttsUrdu = "تینوں نے پُورا زور لَگایا، مَگَر کوئی بھی گَٹّھا نَہ توڑ سَکا۔",
+                    romanForTts = "Teenon ne poora zor lagaya, magar koi bhi gattha na tor saka.",
                     english = "Each brother pulled and pushed with all his might, yet the bundle held firm."
                 ),
                 StoryLine(
-                    urdu = "پھر کسان نے رسی کھول دی اور سب کو ایک ایک لکڑی دی، جو فوراً ٹوٹ گئی۔",
-                    ttsUrdu = "پھِر کِسان نے رَسّی کھول دی اَور سَب کو ایک ایک لَکڑی دی، جو فَوراً ٹوٹ گَئی۔",
-                    romanForTts = "Phir kisan ne rassi khol di aur sab ko aik aik lakri di, jo fauran toot gayi.",
+                    urdu = "پھر کسان نے رسی کھول کر سب کو ایک ایک لکڑی دی، جو آسانی سے ٹوٹ گئی۔",
+                    ttsUrdu = "پھِر کِسان نے رَسّی کھول کَر سَب کو ایک ایک لَکڑی دی، جو آسانی سے ٹوٹ گَئی۔",
+                    romanForTts = "Phir kisan ne rassi khol kar sab ko aik aik lakri di, jo aasaani se toot gayi.",
                     english = "Then the farmer untied the rope and gave each son one stick — snap, it broke easily!"
                 ),
                 StoryLine(
-                    urdu = "بیٹوں نے سبق سیکھ لیا اور اس دن سے مل جل کر پیار سے رہنے لگے۔",
-                    ttsUrdu = "بیٹوں نے سَبَق سیکھ لِیا اَور اُس دِن سے مِل جُل کَر پیار سے رَہنے لَگے۔",
-                    romanForTts = "Beton ne sabaq seekh liya aur us din se mil jul kar pyaar se rehnay lagay.",
+                    urdu = "بیٹوں نے سبق سیکھ لیا اور اس دن سے آپس میں پیار و محبت سے رہنے لگے۔",
+                    ttsUrdu = "بیٹوں نے سَبَق سیکھ لِیا اَور اُس دِن سے آپَس میں پیار و مُحَبَّت سے رَہنے لَگے۔",
+                    romanForTts = "Beton ne sabaq seekh liya aur us din se aapas mein pyaar-o-mohabbat se rehnay lagay.",
                     english = "The brothers understood! From that day on, they worked together as a loving team."
                 )
             ),
@@ -362,15 +362,15 @@ object BilingualStoriesData {
                     english = "When he glanced back, the tortoise was still a tiny dot far behind."
                 ),
                 StoryLine(
-                    urdu = "خرگوش نے سوچا، ذرا سایہ دار درخت کے نیچے سو جاتا ہوں، اور آنکھ لگ گئی۔",
-                    ttsUrdu = "خَرگوش نے سوچا، ذَرا سایہ دار دَرَخت کے نیچے سو جاتا ہُوں، اَور آنکھ لَگ گَئی۔",
-                    romanForTts = "Khargosh ne socha, zara sayadaar darakht ke neechay so jaata hoon, aur aankh lag gayi.",
+                    urdu = "خرگوش نے سوچا، ذرا سایہ دار درخت کے نیچے آرام کر لوں، اور وہیں اس کی آنکھ لگ گئی۔",
+                    ttsUrdu = "خَرگوش نے سوچا، ذَرا سایہ دار دَرَخت کے نیچے آرام کَر لُوں، اَور وَہیں اُس کی آنکھ لَگ گَئی۔",
+                    romanForTts = "Khargosh ne socha, zara sayadaar darakht ke neechay aaram kar loon, aur wahein us ki aankh lag gayi.",
                     english = "“I have plenty of time for a nap!” said the hare, curling up under a shady tree."
                 ),
                 StoryLine(
-                    urdu = "مگر کچھوا ہمت نہ ہارا، وہ آہستہ آہستہ چلتا رہا اور ایک لمحہ بھی نہ رکا۔",
-                    ttsUrdu = "مَگَر کَچھوا ہِمَّت نَہ ہارا، وہ آہِستہ آہِستہ چَلتا رَہا اَور ایک لَمحہ بھی نَہ رُکا۔",
-                    romanForTts = "Magar kachhuwa himmat na haara, woh aahista aahista chalta raha aur aik lamha bhi na ruka.",
+                    urdu = "مگر کچھوے نے ہمت نہ ہاری، وہ آہستہ آہستہ چلتا رہا اور ایک لمحہ بھی نہ رکا۔",
+                    ttsUrdu = "مَگَر کَچھوے نے ہِمَّت نَہ ہاری، وہ آہِستہ آہِستہ چَلتا رَہا اَور ایک لَمحہ بھی نَہ رُکا۔",
+                    romanForTts = "Magar kachhuway ne himmat na haari, woh aahista aahista chalta raha aur aik lamha bhi na ruka.",
                     english = "Step by step, the tortoise kept going past the sleeping hare without ever stopping."
                 ),
                 StoryLine(
@@ -380,9 +380,9 @@ object BilingualStoriesData {
                     english = "When the hare finally woke up, the sun was low and he sprinted as fast as he could!"
                 ),
                 StoryLine(
-                    urdu = "مگر کچھوا پہلے ہی جیت کی لکیر پار کر چکا تھا اور سب دوست تالیاں بجا رہے تھے۔",
-                    ttsUrdu = "مَگَر کَچھوا پَہلے ہی جیت کی لَکیر پار کَر چُکا تھا اَور سَب دوست تالِیاں بَجا رَہے تھے۔",
-                    romanForTts = "Magar kachhuwa pehlay hi jeet ki lakeer paar kar chuka tha aur sab dost taaliyan baja rahay thay.",
+                    urdu = "مگر کچھوا پہلے ہی منزل پر پہنچ چکا تھا اور سب دوست خوشی سے تالیاں بجا رہے تھے۔",
+                    ttsUrdu = "مَگَر کَچھوا پَہلے ہی مَنزِل پَر پَہُنچ چُکا تھا اَور سَب دوست خُوشی سے تالِیاں بَجا رَہے تھے۔",
+                    romanForTts = "Magar kachhuwa pehlay hi manzil par pohanch chuka tha aur sab dost khushi se taaliyan baja rahay thay.",
                     english = "Too late! The tortoise had already crossed the finish line to everyone’s cheers."
                 )
             ),
@@ -434,15 +434,15 @@ object BilingualStoriesData {
                     english = "The lion woke up with a rumble and caught the tiny mouse under his big paw."
                 ),
                 StoryLine(
-                    urdu = "چوہا ڈر کر بولا، مجھے معاف کر دیں، ایک دن میں بھی آپ کی مدد کروں گا۔",
-                    ttsUrdu = "چُوہا ڈَر کَر بولا، مُجھے مُعاف کَر دیں، ایک دِن میں بھی آپ کی مَدَد کَروں گا۔",
-                    romanForTts = "Chooha dar kar bola, mujhay maaf kar dein, aik din main bhi aap ki madad karoon ga.",
+                    urdu = "چوہے نے ڈر کر کہا، مجھے معاف کر دیجیے، ایک دن میں بھی آپ کے کام آؤں گا۔",
+                    ttsUrdu = "چُوہے نے ڈَر کَر کَہا، مُجھے مُعاف کَر دیجیے، ایک دِن مَیں بھی آپ کے کام آؤں گا۔",
+                    romanForTts = "Choohay ne dar kar kaha, mujhay maaf kar dijiye, aik din main bhi aap ke kaam aaoon ga.",
                     english = "“Please forgive me!” squeaked the mouse. “One day, I will help you too!”"
                 ),
                 StoryLine(
-                    urdu = "شیر مسکرایا اور رحم کرتے ہوئے ننھے چوہے کو آزاد کر دیا۔",
-                    ttsUrdu = "شیر مُسکُرایا اَور رَحم کَرتے ہُوئے نَنھے چُوہے کو آزاد کَر دِیا۔",
-                    romanForTts = "Sher muskuraya aur rehm kartay huay nanhay choohay ko azaad kar diya.",
+                    urdu = "شیر مسکرایا اور اس نے رحم کھا کر ننھے چوہے کو آزاد کر دیا۔",
+                    ttsUrdu = "شیر مُسکُرایا اَور اُس نے رَحم کھا کَر نَنھے چُوہے کو آزاد کَر دِیا۔",
+                    romanForTts = "Sher muskuraya aur us ne rehm kha kar nanhay choohay ko azaad kar diya.",
                     english = "The lion smiled at such a tiny friend, felt kind, and gently let him go."
                 ),
                 StoryLine(
@@ -458,9 +458,9 @@ object BilingualStoriesData {
                     english = "The mouse heard him, rushed over, and nibbled the thick ropes with his sharp teeth."
                 ),
                 StoryLine(
-                    urdu = "جال کھل گیا اور دونوں دوست بن کر خوشی سے جنگل میں کھیلنے لگے۔",
-                    ttsUrdu = "جال کھُل گَیا اَور دونوں دوست بَن کَر خُوشی سے جَنگَل میں کھیلنے لَگے۔",
-                    romanForTts = "Jaal khul gaya aur donon dost ban kar khushi se jungle mein khelne lagay.",
+                    urdu = "شیر آزاد ہو گیا اور دونوں سچے دوست بن کر خوشی سے رہنے لگے۔",
+                    ttsUrdu = "شیر آزاد ہو گَیا اَور دونوں سَچّے دوست بَن کَر خُوشی سے رَہنے لَگے۔",
+                    romanForTts = "Sher azaad ho gaya aur donon sachay dost ban kar khushi se rehnay lagay.",
                     english = "The net fell open, and from that day on the lion and mouse were the very best of friends!"
                 )
             ),
@@ -472,7 +472,7 @@ object BilingualStoriesData {
                 StoryVocabWord("lion_v1", "شیر", "شیر", "Lion", "Sher", "شیر جنگل کا بادشاہ ہے۔", "شیر جَنگَل کا بادشاہ ہے۔", "The lion is the king of the forest.", "🦁"),
                 StoryVocabWord("lion_v2", "چوہا", "چُوہا", "Mouse", "Chooha", "ننھا چوہا بہت ہوشیار تھا۔", "نَنھا چُوہا بَہُت ہوشیار تھا۔", "The tiny mouse was very clever.", "🐭"),
                 StoryVocabWord("lion_v3", "جنگل", "جَنگَل", "Forest", "Jungle", "جنگل میں بہت سے درخت ہیں۔", "جَنگَل میں بَہُت سے دَرَخت ہیں۔", "There are many trees in the forest.", "🌲"),
-                StoryVocabWord("lion_v4", "جال", "جال", "Net", "Jaal", "چوہے نے جال کاٹ دیا۔", "چُوہے نے جال کاٹ دِیا۔", "The mouse chewed through the net.", "🕸️"),
+                StoryVocabWord("lion_v4", "جال", "جال", "Net", "Jaal", "چوہے نے جال کتر دیا۔", "چُوہے نے جال کُتَر دِیا۔", "The mouse chewed through the net.", "🕸️"),
                 StoryVocabWord("lion_v5", "معاف", "مُعاف", "Forgive", "Maaf", "غلطی پر معاف کر دینا اچھا ہے۔", "غَلَطی پَر مُعاف کَر دینا اَچّھا ہے۔", "It is kind to forgive mistakes.", "💛")
             ),
             question = StoryQuestion(
@@ -500,9 +500,9 @@ object BilingualStoriesData {
                     english = "Bilal was a cheerful boy who always tried to do the right thing."
                 ),
                 StoryLine(
-                    urdu = "ایک دوپہر وہ باورچی خانے سے پانی لینے گیا تو ہاتھ سے گلاس پھسل گیا۔",
-                    ttsUrdu = "ایک دوپَہر وہ باوَرچی خانے سے پانی لینے گَیا تو ہاتھ سے گِلاس پھِسَل گَیا۔",
-                    romanForTts = "Aik dopehar woh bawarchi khanay se paani lenay gaya to haath se glass phisal gaya.",
+                    urdu = "ایک دوپہر وہ باورچی خانے میں پانی لینے گیا تو اس کے ہاتھ سے گلاس پھسل گیا۔",
+                    ttsUrdu = "ایک دوپَہر وہ باوَرچی خانے میں پانی لینے گَیا تو اُس کے ہاتھ سے گِلاس پھِسَل گَیا۔",
+                    romanForTts = "Aik dopehar woh bawarchi khanay mein paani lenay gaya to us ke haath se glass phisal gaya.",
                     english = "One afternoon, as he poured water, a glass slipped right out of his hand."
                 ),
                 StoryLine(
@@ -524,15 +524,15 @@ object BilingualStoriesData {
                     english = "Then he remembered: hiding a mistake is wrong, and honesty is always best."
                 ),
                 StoryLine(
-                    urdu = "وہ سیدھا امی جان کے پاس گیا اور ہمت کر کے سارا سچ بتا دیا۔",
-                    ttsUrdu = "وہ سیدھا اَمّی جان کے پاس گَیا اَور ہِمَّت کَر کے سارا سَچ بَتا دِیا۔",
-                    romanForTts = "Woh seedha Ammi jaan ke paas gaya aur himmat kar ke saara sach bata diya.",
+                    urdu = "وہ سیدھا امی جان کے پاس گیا اور ہمت کر کے سچ سچ بتا دیا۔",
+                    ttsUrdu = "وہ سیدھا اَمّی جان کے پاس گَیا اَور ہِمَّت کَر کے سَچ سَچ بَتا دِیا۔",
+                    romanForTts = "Woh seedha Ammi jaan ke paas gaya aur himmat kar ke sach sach bata diya.",
                     english = "He walked straight to his mother, took a deep breath, and told the whole truth."
                 ),
                 StoryLine(
-                    urdu = "امی جان نے پیار سے اسے گلے لگایا اور ٹکڑے صاف کرنے میں مدد کی۔",
-                    ttsUrdu = "اَمّی جان نے پیار سے اُسے گَلے لَگایا اَور ٹُکڑے صاف کَرنے میں مَدَد کی۔",
-                    romanForTts = "Ammi jaan ne pyaar se usay galay lagaya aur tukray saaf karnay mein madad ki.",
+                    urdu = "امی جان نے پیار سے اسے گلے لگایا اور شیشے کے ٹکڑے سمیٹ دیے۔",
+                    ttsUrdu = "اَمّی جان نے پیار سے اُسے گَلے لَگایا اَور شیشے کے ٹُکڑے سَمیٹ دِیے۔",
+                    romanForTts = "Ammi jaan ne pyaar se usay galay lagaya aur sheeshay ke tukray samait diye.",
                     english = "His mother gave him a warm hug and safely swept up the broken pieces."
                 ),
                 StoryLine(
@@ -548,10 +548,10 @@ object BilingualStoriesData {
             englishMoral = "Always speak the truth; everyone trusts honest children.",
             vocabulary = listOf(
                 StoryVocabWord("truth_v1", "سچ", "سَچ", "Truth", "Sach", "ہمیشہ سچ بولنا چاہیے۔", "ہَمیشہ سَچ بولنا چاہِیے۔", "We should always tell the truth.", "✨"),
-                StoryVocabWord("truth_v2", "گلاس", "گِلاس", "Glass", "Glass", "مجھے ایک گلاس پانی دیں۔", "مُجھے ایک گِلاس پانی دیں۔", "Please give me a glass of water.", "🥛"),
+                StoryVocabWord("truth_v2", "گلاس", "گِلاس", "Glass", "Glass", "براہِ کرم مجھے ایک گلاس پانی دیجیے۔", "بَراہِ کَرَم مُجھے ایک گِلاس پانی دیجیے۔", "Please give me a glass of water.", "🥛"),
                 StoryVocabWord("truth_v3", "گھر", "گھَر", "Home", "Ghar", "میرا گھر صاف ستھرا ہے۔", "میرا گھَر صاف سُتھرا ہے۔", "My home is clean and neat.", "🏠"),
                 StoryVocabWord("truth_v4", "خوش", "خُوش", "Happy", "Khush", "سچ سن کر سب خوش ہوتے ہیں۔", "سَچ سُن کَر سَب خُوش ہوتے ہیں۔", "Everyone feels happy with honesty.", "😊"),
-                StoryVocabWord("truth_v5", "پیار", "پیار", "Love", "Pyaar", "امی جان مجھے بہت پیار کرتی ہیں۔", "اَمّی جان مُجھے بَہُت پیار کَرتی ہیں۔", "Mom loves me very much.", "❤️")
+                StoryVocabWord("truth_v5", "پیار", "پیار", "Love", "Pyaar", "امی جان مجھ سے بہت پیار کرتی ہیں۔", "اَمّی جان مُجھ سے بَہُت پیار کَرتی ہیں۔", "Mom loves me very much.", "❤️")
             ),
             question = StoryQuestion(
                 promptUrdu = "گلاس ٹوٹنے پر بلال نے کیا کیا؟",
@@ -608,9 +608,9 @@ object BilingualStoriesData {
                     english = "A few days later, a hunter crept quietly beneath the tree aiming at the dove."
                 ),
                 StoryLine(
-                    urdu = "چیونٹی نے دوڑ کر شکاری کے پاؤں پر کاٹا تو اس کا نشانہ چوک گیا۔",
-                    ttsUrdu = "چیونٹی نے دَوڑ کَر شِکاری کے پاؤں پَر کاٹا تو اُس کا نِشانہ چُوک گَیا۔",
-                    romanForTts = "Chyunti ne daur kar shikaari ke paon par kaata to us ka nishaana chook gaya.",
+                    urdu = "چیونٹی نے جلدی سے جا کر شکاری کے پاؤں پر کاٹ لیا، جس سے اس کا نشانہ خطا ہو گیا۔",
+                    ttsUrdu = "چیونٹی نے جَلدی سے جا کَر شِکاری کے پاؤں پَر کاٹ لِیا، جِس سے اُس کا نِشانہ خَطا ہو گَیا۔",
+                    romanForTts = "Chyunti ne jaldi se ja kar shikaari ke paon par kaat liya, jis se us ka nishaana khata ho gaya.",
                     english = "The brave little ant hurried over and nipped the hunter’s ankle just in time!"
                 ),
                 StoryLine(
@@ -625,7 +625,7 @@ object BilingualStoriesData {
             moralRomanForTts = "Aik neki ka badla hamesha doosri neki se milta hai.",
             englishMoral = "One kind deed always brings another kind deed in return.",
             vocabulary = listOf(
-                StoryVocabWord("ant_v1", "چیونٹی", "چیونٹی", "Ant", "Chyunti", "ننھی چیونٹی محنت سے چلتی ہے۔", "نَنھی چیونٹی مِحنت سے چَلتی ہے۔", "The tiny ant works hard.", "🐜"),
+                StoryVocabWord("ant_v1", "چیونٹی", "چیونٹی", "Ant", "Chyunti", "ننھی چیونٹی بڑی محنت سے کام کرتی ہے۔", "نَنھی چیونٹی بَڑی مِحنت سے کام کَرتی ہے۔", "The tiny ant works hard.", "🐜"),
                 StoryVocabWord("ant_v2", "فاختہ", "فاختہ", "Dove", "Faakhta", "سفید فاختہ امن کی نشانی ہے۔", "سُفید فاختہ اَمن کی نِشانی ہے۔", "A white dove is a sign of peace.", "🕊️"),
                 StoryVocabWord("ant_v3", "پتا", "پَتّا", "Leaf", "Patta", "سبز پتا پانی پر تیر رہا تھا۔", "سَبز پَتّا پانی پَر تیر رَہا تھا۔", "The green leaf floated on the water.", "🍃"),
                 StoryVocabWord("ant_v4", "شکاری", "شِکاری", "Hunter", "Shikaari", "شکاری جنگل میں آیا تھا۔", "شِکاری جَنگَل میں آیا تھا۔", "The hunter walked into the forest.", "🏹"),
@@ -668,9 +668,9 @@ object BilingualStoriesData {
                     english = "The water was too deep to reach, so he sat on a mossy stone feeling very sad."
                 ),
                 StoryLine(
-                    urdu = "اچانک پانی سے چمکدار روشنی نکلی اور سونے کی ایک خوبصورت کلہاڑی دکھائی دی۔",
-                    ttsUrdu = "اَچانَک پانی سے چَمَکدار روشنی نِکلی اَور سونے کی ایک خُوبصورَت کُلہاڑی دِکھائی دی۔",
-                    romanForTts = "Achanak paani se chamakdaar roshni nikli aur sonay ki aik khoobsurat kulhaari dikhayi di.",
+                    urdu = "اچانک پانی سے چمکدار روشنی ابھری اور سونے کی ایک خوبصورت کلہاڑی نظر آئی۔",
+                    ttsUrdu = "اَچانَک پانی سے چَمَکدار روشنی اُبھری اَور سونے کی ایک خُوبصورَت کُلہاڑی نَظَر آئی۔",
+                    romanForTts = "Achanak paani se chamakdaar roshni ubhri aur sonay ki aik khoobsurat kulhaari nazar aayi.",
                     english = "Then a shimmering golden axe appeared beside the ripples — bright as sunshine!"
                 ),
                 StoryLine(
@@ -680,9 +680,9 @@ object BilingualStoriesData {
                     english = "The woodcutter shook his head honestly: “No, thank you — that golden axe is not mine.”"
                 ),
                 StoryLine(
-                    urdu = "اس کے بعد چاندی کی کلہاڑی سامنے آئی، مگر اس نے اسے بھی سچائی سے لوٹا دیا۔",
-                    ttsUrdu = "اُس کے بَعد چاندی کی کُلہاڑی سامنے آئی، مَگَر اُس نے اُسے بھی سَچّائی سے لَوٹا دِیا۔",
-                    romanForTts = "Us ke baad chaandi ki kulhaari saamnay aayi, magar us ne usay bhi sachayi se lauta diya.",
+                    urdu = "اس کے بعد چاندی کی کلہاڑی سامنے آئی، مگر اس نے اسے بھی سچائی سے واپس کر دیا۔",
+                    ttsUrdu = "اُس کے بَعد چاندی کی کُلہاڑی سامنے آئی، مَگَر اُس نے اُسے بھی سَچّائی سے واپَس کَر دِیا۔",
+                    romanForTts = "Us ke baad chaandi ki kulhaari saamnay aayi, magar us ne usay bhi sachayi se waapas kar diya.",
                     english = "Next came a gleaming silver axe, yet once again he spoke the truth and declined."
                 ),
                 StoryLine(
@@ -706,7 +706,7 @@ object BilingualStoriesData {
                 StoryVocabWord("wood_v1", "لکڑہارا", "لَکڑہارا", "Woodcutter", "Lakarhaara", "لکڑہارا بہت ایماندار تھا۔", "لَکڑہارا بَہُت ایماندار تھا۔", "The woodcutter was very honest.", "🧑‍🌾"),
                 StoryVocabWord("wood_v2", "کلہاڑی", "کُلہاڑی", "Axe", "Kulhaari", "کلہاڑی پانی میں گر گئی تھی۔", "کُلہاڑی پانی میں گِر گَئی تھی۔", "The axe fell into the river.", "🪓"),
                 StoryVocabWord("wood_v3", "سونا", "سونا", "Gold", "Sona", "سونے کی کلہاڑی چمک رہی تھی۔", "سونے کی کُلہاڑی چَمَک رَہی تھی۔", "The golden axe shone brightly.", "🥇"),
-                StoryVocabWord("wood_v4", "چاندی", "چاندی", "Silver", "Chaandi", "چاندی کی کلہاڑی صاف چمکتی ہے۔", "چاندی کی کُلہاڑی صاف چَمَکتی ہے۔", "The silver axe sparkles cleanly.", "🥈"),
+                StoryVocabWord("wood_v4", "چاندی", "چاندی", "Silver", "Chaandi", "چاندی کی کلہاڑی خوب چمکتی ہے۔", "چاندی کی کُلہاڑی خُوب چَمَکتی ہے۔", "The silver axe sparkles cleanly.", "🥈"),
                 StoryVocabWord("wood_v5", "ایمانداری", "ایمانداری", "Honesty", "Imaandaari", "ایمانداری سے دل خوش رہتا ہے۔", "ایمانداری سے دِل خُوش رَہتا ہے۔", "Honesty keeps our hearts happy.", "💎")
             ),
             question = StoryQuestion(
@@ -740,15 +740,15 @@ object BilingualStoriesData {
                     english = "Overnight, tall waves had left hundreds of little starfish resting on the sand."
                 ),
                 StoryLine(
-                    urdu = "سورج تیز ہو رہا تھا، اور سعد کو فکر ہوئی کہ وہ پانی کے بغیر مرجھا جائیں گی۔",
-                    ttsUrdu = "سُورَج تیز ہو رَہا تھا، اَور سَعد کو فِکر ہُوئی کِہ وہ پانی کے بَغَیر مُرجھا جائیں گی۔",
-                    romanForTts = "Sooraj tez ho raha tha, aur Saad ko fikr hui ke woh paani ke baghair murjha jayein gi.",
+                    urdu = "دھوپ تیز ہو رہی تھی، اور سعد کو فکر ہوئی کہ پانی کے بغیر انہیں تکلیف ہو گی۔",
+                    ttsUrdu = "دھُوپ تیز ہو رَہی تھی، اَور سَعد کو فِکر ہُوئی کِہ پانی کے بَغَیر اُنہیں تَکلیف ہو گی۔",
+                    romanForTts = "Dhoop tez ho rahi thi, aur Saad ko fikr hui ke paani ke baghair unhein takleef ho gi.",
                     english = "The morning sun was warming up fast, and Saad worried about the little creatures."
                 ),
                 StoryLine(
-                    urdu = "اس نے فوراً ایک نارنجی ستارہ مچھلی پیار سے اٹھائی اور نیلی لہر میں واپس رکھ دی۔",
-                    ttsUrdu = "اُس نے فَوراً ایک نارَنجی سِتارہ مَچھلی پیار سے اُٹھائی اَور نیلی لَہر میں واپَس رَکھ دی۔",
-                    romanForTts = "Us ne fauran aik naaranji sitara machhli pyaar se uthayi aur neeli lehar mein waapas rakh di.",
+                    urdu = "اس نے فوراً ایک نارنجی ستارہ مچھلی پیار سے اٹھائی اور نیلی لہر میں واپس چھوڑ دی۔",
+                    ttsUrdu = "اُس نے فَوراً ایک نارَنجی سِتارہ مَچھلی پیار سے اُٹھائی اَور نیلی لَہر میں واپَس چھوڑ دی۔",
+                    romanForTts = "Us ne fauran aik naaranji sitara machhli pyaar se uthayi aur neeli lehar mein waapas chhor di.",
                     english = "He gently picked up an orange starfish and set it back into a cool blue wave."
                 ),
                 StoryLine(
@@ -758,21 +758,21 @@ object BilingualStoriesData {
                     english = "Dad smiled softly and asked, “The beach is so huge — can one boy make a difference?”"
                 ),
                 StoryLine(
-                    urdu = "سعد نے ایک اور ستارہ مچھلی پانی میں رکھی اور بولا، دیکھیے، اس ایک کی دنیا بچ گئی!",
-                    ttsUrdu = "سَعد نے ایک اَور سِتارہ مَچھلی پانی میں رَکھی اَور بولا، دیکھیے، اِس ایک کی دُنیا بَچ گَئی!",
-                    romanForTts = "Saad ne aik aur sitara machhli paani mein rakhi aur bola, dekhiye, is aik ki duniya bach gayi!",
+                    urdu = "سعد نے ایک اور ستارہ مچھلی پانی میں چھوڑی اور کہا، دیکھیے، اس ایک کی جان تو بچ گئی!",
+                    ttsUrdu = "سَعد نے ایک اَور سِتارہ مَچھلی پانی میں چھوڑی اَور کَہا، دیکھیے، اِس ایک کی جان تو بَچ گَئی!",
+                    romanForTts = "Saad ne aik aur sitara machhli paani mein chhori aur kaha, dekhiye, is aik ki jaan to bach gayi!",
                     english = "Saad placed another starfish in the water and smiled: “It mattered to this one!”"
                 ),
                 StoryLine(
-                    urdu = "اس پیاری بات کو سن کر ابو اور آس پاس کے بچے بھی اس کی مدد میں شامل ہو گئے۔",
-                    ttsUrdu = "اِس پیاری بات کو سُن کَر اَبّو اَور آس پاس کے بَچّے بھی اُس کی مَدَد میں شامِل ہو گَئے۔",
-                    romanForTts = "Is pyari baat ko sun kar Abbu aur aas paas ke bachay bhi us ki madad mein shaamil ho gaye.",
+                    urdu = "یہ پیاری بات سن کر ابو اور آس پاس کے بچے بھی اس کے ساتھ مل کر مدد کرنے لگے۔",
+                    ttsUrdu = "یِہ پیاری بات سُن کَر اَبّو اَور آس پاس کے بَچّے بھی اُس کے ساتھ مِل کَر مَدَد کَرنے لَگے۔",
+                    romanForTts = "Yeh pyari baat sun kar Abbu aur aas paas ke bachay bhi us ke saath mil kar madad karnay lagay.",
                     english = "Hearing him, Dad and nearby kids joined in, tossing starfish gently home together!"
                 ),
                 StoryLine(
-                    urdu = "سب کی چھوٹی کوشش سے درجنوں مچھلیاں لہروں میں تیرنے لگیں اور سعد کا دل خوش ہو گیا۔",
-                    ttsUrdu = "سَب کی چھوٹی کوشِش سے دَرجَنوں مَچھلِیاں لَہروں میں تیرنے لَگیں اَور سَعد کا دِل خُوش ہو گَیا۔",
-                    romanForTts = "Sab ki chhoti koshish se darjanon machhliyan lehron mein teernay lagin aur Saad ka dil khush ho gaya.",
+                    urdu = "سب کی اس چھوٹی سی کوشش سے درجنوں مچھلیاں واپس سمندر میں پہنچ گئیں اور سعد کا دل خوشی سے بھر گیا۔",
+                    ttsUrdu = "سَب کی اِس چھوٹی سی کوشِش سے دَرجَنوں مَچھلِیاں واپَس سَمُندَر میں پَہُنچ گَئیں اَور سَعد کا دِل خُوشی سے بھَر گَیا۔",
+                    romanForTts = "Sab ki is chhoti si koshish se darjanon machhliyan waapas samundar mein pohanch gayein aur Saad ka dil khushi se bhar gaya.",
                     english = "Thanks to their little teamwork, dozens swam happily back out into the shining sea!"
                 )
             ),
@@ -788,7 +788,7 @@ object BilingualStoriesData {
                 StoryVocabWord("beach_v5", "کوشش", "کوشِش", "Effort", "Koshish", "اچھی کوشش ہمیشہ رنگ لاتی ہے۔", "اَچّھی کوشِش ہَمیشہ رَنگ لاتی ہے۔", "Good effort always brings joy.", "💪")
             ),
             question = StoryQuestion(
-                promptUrdu = "سعد نے گیلی ریت پر سے کیا اٹھا کر پانی میں رکھا؟",
+                promptUrdu = "سعد نے گیلی ریت سے کیا اٹھا کر پانی میں چھوڑا؟",
                 promptEnglish = "What did Saad gently return to the ocean water?",
                 optionsUrdu = listOf("ستارہ مچھلیاں", "کاغذ کی کشتیاں", "پتے"),
                 optionsEnglish = listOf("Starfish", "Paper boats", "Leaves"),
@@ -827,21 +827,21 @@ object BilingualStoriesData {
                     english = "As Umar reached eagerly for his food, Dad gently reminded him to say Bismillah."
                 ),
                 StoryLine(
-                    urdu = "عمر نے مسکرا کر ہاتھ دھوئے اور پیاری آواز میں بسم اللہ پڑھا۔",
-                    ttsUrdu = "عُمَر نے مُسکُرا کَر ہاتھ دھوئے اَور پیاری آواز میں بِسمِ اللہ پَڑھا۔",
-                    romanForTts = "Umar ne muskura kar haath dhoye aur pyari awaaz mein Bismillah parha.",
+                    urdu = "عمر نے مسکرا کر ہاتھ دھوئے اور پیاری آواز میں بسم اللہ پڑھی۔",
+                    ttsUrdu = "عُمَر نے مُسکُرا کَر ہاتھ دھوئے اَور پیاری آواز میں بِسمِ اللہ پَڑھی۔",
+                    romanForTts = "Umar ne muskura kar haath dhoye aur pyari awaaz mein Bismillah parhi.",
                     english = "Umar smiled, washed his hands, and said Bismillah softly and clearly."
                 ),
                 StoryLine(
-                    urdu = "ابو جان نے بتایا کہ اللہ کے نام سے شروع کرنے میں برکت اور خیر آتی ہے۔",
-                    ttsUrdu = "اَبّو جان نے بَتایا کِہ اللہ کے نام سے شُروع کَرنے میں بَرکَت اَور خَیر آتی ہے۔",
-                    romanForTts = "Abbu jaan ne bataya ke Allah ke naam se shuru karnay mein barakah aur khair aati hai.",
+                    urdu = "ابو جان نے بتایا کہ ہر کام اللہ کے نام سے شروع کرنے سے برکت اور خیر ملتی ہے۔",
+                    ttsUrdu = "اَبّو جان نے بَتایا کِہ ہَر کام اللہ کے نام سے شُروع کَرنے سے بَرکَت اَور خَیر مِلتی ہے۔",
+                    romanForTts = "Abbu jaan ne bataya ke har kaam Allah ke naam se shuru karnay se barakah aur khair milti hai.",
                     english = "Dad explained that beginning in Allah’s name brings barakah and peace."
                 ),
                 StoryLine(
-                    urdu = "اس کے بعد عمر کتاب کھولنے، جوتے پہننے اور کھیلنے سے پہلے بھی بسم اللہ کہتا۔",
-                    ttsUrdu = "اُس کے بَعد عُمَر کِتاب کھولنے، جُوتے پَہَننے اَور کھیلنے سے پَہلے بھی بِسمِ اللہ کَہتا۔",
-                    romanForTts = "Us ke baad Umar kitaab kholnay, jootay pehnnay aur khelne se pehlay bhi Bismillah kehta.",
+                    urdu = "اس کے بعد عمر کتاب کھولنے، جوتے پہننے اور کھیلنے سے پہلے بھی بسم اللہ پڑھنے لگا۔",
+                    ttsUrdu = "اُس کے بَعد عُمَر کِتاب کھولنے، جُوتے پَہَننے اَور کھیلنے سے پَہلے بھی بِسمِ اللہ پَڑھنے لَگا۔",
+                    romanForTts = "Us ke baad Umar kitaab kholnay, jootay pehnnay aur khelne se pehlay bhi Bismillah parhnay laga.",
                     english = "Soon, Umar remembered to say Bismillah before reading, tying his shoes, or playing."
                 ),
                 StoryLine(
@@ -862,11 +862,11 @@ object BilingualStoriesData {
             moralRomanForTts = "Har acha kaam Bismillah se shuru karein aur Allah ka shukr ada karein.",
             englishMoral = "Start every good deed with Bismillah and end with Alhamdulillah.",
             vocabulary = listOf(
-                StoryVocabWord("bis_v1", "برکت", "بَرکَت", "Blessing", "Barakah", "بسم اللہ سے برکت آتی ہے۔", "بِسمِ اللہ سے بَرکَت آتی ہے۔", "Saying Bismillah brings blessing.", "✨"),
+                StoryVocabWord("bis_v1", "برکت", "بَرکَت", "Blessing", "Barakah", "بسم اللہ پڑھنے سے برکت ہوتی ہے۔", "بِسمِ اللہ پَڑھنے سے بَرکَت ہوتی ہے۔", "Saying Bismillah brings blessing.", "✨"),
                 StoryVocabWord("bis_v2", "کھانا", "کھانا", "Food", "Khaana", "کھانا صاف ہاتھوں سے کھائیں۔", "کھانا صاف ہاتھوں سے کھائیں۔", "Eat your food with clean hands.", "🍽️"),
                 StoryVocabWord("bis_v3", "پڑھائی", "پَڑھائی", "Study", "Parhai", "مجھے اپنی پڑھائی پسند ہے۔", "مُجھے اَپنی پَڑھائی پَسَند ہے۔", "I love my study time.", "📚"),
                 StoryVocabWord("bis_v4", "نام", "نام", "Name", "Naam", "اللہ کے نام سے شروع کریں۔", "اللہ کے نام سے شُروع کَریں۔", "Begin in the name of Allah.", "🌟"),
-                StoryVocabWord("bis_v5", "شکر", "شُکر", "Thanks", "Shukr", "نعمتوں پر اللہ کا شکر کریں۔", "نِعمَتوں پَر اللہ کا شُکر کَریں۔", "Give thanks to Allah for blessings.", "🤲")
+                StoryVocabWord("bis_v5", "شکر", "شُکر", "Thanks", "Shukr", "نعمتوں پر اللہ کا شکر ادا کریں۔", "نِعمَتوں پَر اللہ کا شُکر اَدا کَریں۔", "Give thanks to Allah for blessings.", "🤲")
             ),
             question = StoryQuestion(
                 promptUrdu = "کھانا شروع کرنے سے پہلے کیا پڑھنا چاہیے؟",
@@ -887,21 +887,21 @@ object BilingualStoriesData {
             category = StoryCategory.ISLAMIC,
             lines = listOf(
                 StoryLine(
-                    urdu = "ایک سخت گرمی کا دن تھا اور صحرا کی ریت آگ کی طرح گرم تھی۔",
-                    ttsUrdu = "ایک سَخت گَرمی کا دِن تھا اَور صَحرا کی ریت آگ کی طَرَح گَرم تھی۔",
-                    romanForTts = "Aik sakht garmi ka din tha aur sehra ki rait aag ki tarah garam thi.",
+                    urdu = "سخت گرمی کا دن تھا اور صحرا کی ریت آگ کی طرح تپ رہی تھی۔",
+                    ttsUrdu = "سَخت گَرمی کا دِن تھا اَور صَحرا کی ریت آگ کی طَرَح تَپ رَہی تھی۔",
+                    romanForTts = "Sakht garmi ka din tha aur sehra ki rait aag ki tarah tap rahi thi.",
                     english = "It was a blazing hot day, and the desert sand warmed beneath the bright sun."
                 ),
                 StoryLine(
-                    urdu = "ایک مسافر لمبے سفر کے بعد پیاسا ہوا اور کنویں سے پانی پی کر نکلا۔",
-                    ttsUrdu = "ایک مُسافِر لَمبے سَفَر کے بَعد پیاسا ہُوا اَور کُنویں سے پانی پی کَر نِکَلا۔",
-                    romanForTts = "Aik musafir lambay safar ke baad pyasa hua aur kunwein se paani pee kar nikla.",
+                    urdu = "ایک مسافر لمبے سفر کی وجہ سے پیاسا ہو گیا، اس نے کنویں میں اتر کر پانی پیا اور باہر آیا۔",
+                    ttsUrdu = "ایک مُسافِر لَمبے سَفَر کی وَجہ سے پیاسا ہو گَیا، اُس نے کُنویں میں اُتَر کَر پانی پیا اَور باہَر آیا۔",
+                    romanForTts = "Aik musafir lambay safar ki wajah se pyasa ho gaya, us ne kunwein mein utar kar paani piya aur bahar aaya.",
                     english = "A tired traveler drank cool water from a deep well and stepped back into the shade."
                 ),
                 StoryLine(
-                    urdu = "باہر اس نے دیکھا کہ ایک پیاسا کتا پیاس کی وجہ سے گیلی مٹی چاٹ رہا ہے۔",
-                    ttsUrdu = "باہَر اُس نے دیکھا کِہ ایک پیاسا کُتّا پیاس کی وَجہ سے گیلی مِٹّی چاٹ رَہا ہے۔",
-                    romanForTts = "Bahar us ne dekha ke aik pyasa kutta pyas ki wajah se geeli mitti chaat raha hai.",
+                    urdu = "باہر اس نے دیکھا کہ ایک کتا شدتِ پیاس سے گیلی مٹی چاٹ رہا ہے۔",
+                    ttsUrdu = "باہَر اُس نے دیکھا کِہ ایک کُتّا شِدَّتِ پیاس سے گیلی مِٹّی چاٹ رَہا ہے۔",
+                    romanForTts = "Bahar us ne dekha ke aik kutta shiddat-e-pyas se geeli mitti chaat raha hai.",
                     english = "There he saw a poor dog panting hard and licking the damp soil for water."
                 ),
                 StoryLine(
@@ -911,15 +911,15 @@ object BilingualStoriesData {
                     english = "The traveler felt deep mercy: “This little creature is just as thirsty as I was!”"
                 ),
                 StoryLine(
-                    urdu = "اس کے پاس بالٹی نہ تھی، مگر اس نے ہمت کر کے اپنے چمڑے کے جوتے میں پانی بھرا۔",
-                    ttsUrdu = "اُس کے پاس بالٹی نَہ تھی، مَگَر اُس نے ہِمَّت کَر کے اَپنے چَمڑے کے جُوتے میں پانی بھَرا۔",
-                    romanForTts = "Us ke paas balti na thi, magar us ne himmat kar ke apnay chamray ke jootay mein paani bhara.",
+                    urdu = "اس کے پاس بالٹی نہ تھی، چنانچہ وہ دوبارہ نیچے اترا اور اپنے چمڑے کے جوتے میں پانی بھر لایا۔",
+                    ttsUrdu = "اُس کے پاس بالٹی نَہ تھی، چُنانچہ وہ دوبارہ نیچے اُترا اَور اَپنے چَمڑے کے جُوتے میں پانی بھَر لایا۔",
+                    romanForTts = "Us ke paas balti na thi, chunanche woh dobara neechay utra aur apnay chamray ke jootay mein paani bhar laya.",
                     english = "He had no bucket, so he climbed back down and filled his leather shoe with fresh water."
                 ),
                 StoryLine(
-                    urdu = "پانی کو احتیاط سے اوپر لایا اور پیار سے پیاسے کتے کے آگے رکھ دیا۔",
-                    ttsUrdu = "پانی کو اِحتِیاط سے اوپَر لایا اَور پیار سے پیاسے کُتّے کے آگے رَکھ دِیا۔",
-                    romanForTts = "Paani ko ehtiyaat se oopar laya aur pyaar se pyasay kuttay ke aagay rakh diya.",
+                    urdu = "اس نے احتیاط سے پانی اوپر لا کر نرمی سے پیاسے کتے کو پلا دیا۔",
+                    ttsUrdu = "اُس نے اِحتِیاط سے پانی اوپَر لا کَر نَرمی سے پیاسے کُتّے کو پِلا دِیا۔",
+                    romanForTts = "Us ne ehtiyaat se paani oopar la kar narmi se pyasay kuttay ko pila diya.",
                     english = "Holding it carefully, he climbed up and gently offered the cool drink to the dog."
                 ),
                 StoryLine(
@@ -929,9 +929,9 @@ object BilingualStoriesData {
                     english = "The grateful dog drank until his thirst was gone and rested peacefully in the shade."
                 ),
                 StoryLine(
-                    urdu = "اللہ تعالیٰ مسافر کی اس مہربانی سے بہت خوش ہوئے اور اسے بڑا انعام عطا فرمایا۔",
-                    ttsUrdu = "اللہ تَعالیٰ مُسافِر کی اِس مِہربانی سے بَہُت خُوش ہُوئے اَور اُسے بَڑا اِنعام عَطا فَرمایا۔",
-                    romanForTts = "Allah Ta'ala musafir ki is mehrbani se bohat khush huay aur usay bara inaam ata farmaya.",
+                    urdu = "اللہ تعالیٰ نے مسافر کی اس مہربانی کو بہت پسند فرمایا اور اسے بڑا انعام عطا کیا۔",
+                    ttsUrdu = "اللہ تَعالیٰ نے مُسافِر کی اِس مِہربانی کو بَہُت پَسَند فَرمایا اَور اُسے بَڑا اِنعام عَطا کِیا۔",
+                    romanForTts = "Allah Ta'ala ne musafir ki is mehrbani ko bohat pasand farmaya aur usay bara inaam ata kiya.",
                     english = "Allah was deeply pleased with this mercy and gave the traveler a great reward!"
                 )
             ),
@@ -977,9 +977,9 @@ object BilingualStoriesData {
                     english = "One day, he boarded a wooden ship sailing across the wide blue sea."
                 ),
                 StoryLine(
-                    urdu = "بیچ سمندر میں تیز ہوا چلی، اونچی لہریں اٹھیں اور طوفان آ گیا۔",
-                    ttsUrdu = "بیچ سَمُندَر میں تیز ہَوا چَلی، اُونچی لَہریں اُٹھیں اَور طوفان آ گَیا۔",
-                    romanForTts = "Beech samundar mein tez hawa chali, oonchi lehrein uthein aur toofan aa gaya.",
+                    urdu = "سمندر کے بیچ تیز ہوا چلی، اونچی لہریں اٹھیں اور طوفان آ گیا۔",
+                    ttsUrdu = "سَمُندَر کے بیچ تیز ہَوا چَلی، اُونچی لَہریں اُٹھیں اَور طوفان آ گَیا۔",
+                    romanForTts = "Samundar ke beech tez hawa chali, oonchi lehrein uthein aur toofan aa gaya.",
                     english = "Far from shore, fierce winds blew and tall waves tossed the ship."
                 ),
                 StoryLine(
@@ -995,9 +995,9 @@ object BilingualStoriesData {
                     english = "By Allah’s command, a giant whale swallowed him gently without hurting him."
                 ),
                 StoryLine(
-                    urdu = "اندھیرے میں بھی وہ گھبرائے نہیں، بلکہ سچے دل سے اللہ کو یاد کر کے دعا مانگی۔",
-                    ttsUrdu = "اَندھیرے میں بھی وہ گھَبرائے نَہیں، بَلکِہ سَچّے دِل سے اللہ کو یاد کَر کے دُعا مانگی۔",
-                    romanForTts = "Andheray mein bhi woh ghabraye nahin, balkeh sachay dil se Allah ko yaad kar ke dua maangi.",
+                    urdu = "اندھیرے میں بھی وہ گھبرائے نہیں، بلکہ انہوں نے سچے دل سے اللہ کو یاد کر کے دعا مانگی۔",
+                    ttsUrdu = "اَندھیرے میں بھی وہ گھَبرائے نَہیں، بَلکِہ اُنہوں نے سَچّے دِل سے اللہ کو یاد کَر کے دُعا مانگی۔",
+                    romanForTts = "Andheray mein bhi woh ghabraye nahin, balkeh unhon ne sachay dil se Allah ko yaad kar ke dua maangi.",
                     english = "Even inside the dark belly, he stayed calm and prayed sincerely to Allah."
                 ),
                 StoryLine(
@@ -1007,9 +1007,9 @@ object BilingualStoriesData {
                     english = "Allah heard his heartfelt prayer and guided the great whale straight to shore."
                 ),
                 StoryLine(
-                    urdu = "وہ محفوظ ساحل پر آ گئے اور اللہ کا شکر ادا کر کے خوب خوش ہوئے۔",
-                    ttsUrdu = "وہ مَحفوظ ساحِل پَر آ گَئے اَور اللہ کا شُکر اَدا کَر کے خُوب خُوش ہُوئے۔",
-                    romanForTts = "Woh mehfooz sahil par aa gaye aur Allah ka shukr ada kar ke khoob khush huay.",
+                    urdu = "وہ بحفاظت ساحل پر پہنچ گئے اور انہوں نے دل سے اللہ کا شکر ادا کیا۔",
+                    ttsUrdu = "وہ بِحِفاظَت ساحِل پَر پَہُنچ گَئے اَور اُنہوں نے دِل سے اللہ کا شُکر اَدا کِیا۔",
+                    romanForTts = "Woh bahifaazat sahil par pohanch gaye aur unhon ne dil se Allah ka shukr ada kiya.",
                     english = "Safely on warm dry sand, Prophet Yunus thanked Allah with all his heart!"
                 )
             ),
@@ -1073,9 +1073,9 @@ object BilingualStoriesData {
                     english = "Saying Bismillah, all the believers stepped safely aboard the warm ark."
                 ),
                 StoryLine(
-                    urdu = "ہر پیارے جانور اور رنگ برنگے پرندے کا ایک جوڑا بھی ساتھ آ گیا۔",
-                    ttsUrdu = "ہَر پیارے جانوَر اَور رَنگ بَرَنگے پَرِندے کا ایک جوڑا بھی ساتھ آ گَیا۔",
-                    romanForTts = "Har pyaray jaanwar aur rang barangay parinday ka aik jora bhi saath aa gaya.",
+                    urdu = "ہر جانور اور رنگ برنگے پرندے کا ایک ایک جوڑا بھی کشتی میں سوار ہو گیا۔",
+                    ttsUrdu = "ہَر جانوَر اَور رَنگ بَرَنگے پَرِندے کا ایک ایک جوڑا بھی کَشتی میں سَوار ہو گَیا۔",
+                    romanForTts = "Har jaanwar aur rang barangay parinday ka aik aik jora bhi kashti mein sawaar ho gaya.",
                     english = "Pairs of gentle animals and colorful birds found cozy shelter inside too."
                 ),
                 StoryLine(
@@ -1085,9 +1085,9 @@ object BilingualStoriesData {
                     english = "The ark floated safely over the calm waters until at last the rain stopped."
                 ),
                 StoryLine(
-                    urdu = "سورج نکلا تو سب شکر کرتے ہوئے سرسبز خشک زمین پر خوشی خوشی اتر آئے۔",
-                    ttsUrdu = "سُورَج نِکَلا تو سَب شُکر کَرتے ہُوئے سَرسَبز خُشک زَمین پَر خُوشی خُوشی اُتَر آئے۔",
-                    romanForTts = "Sooraj nikla to sab shukr kartay huay sarsabz khushk zameen par khushi khushi utar aaye.",
+                    urdu = "جب سورج نکلا تو سب اللہ کا شکر ادا کرتے ہوئے خشک زمین پر اتر آئے۔",
+                    ttsUrdu = "جَب سُورَج نِکَلا تو سَب اللہ کا شُکر اَدا کَرتے ہُوئے خُشک زَمین پَر اُتَر آئے۔",
+                    romanForTts = "Jab sooraj nikla to sab Allah ka shukr ada kartay huay khushk zameen par utar aaye.",
                     english = "Beneath a bright rainbow sky, everyone stepped onto dry land thanking Allah!"
                 )
             ),
@@ -1127,9 +1127,9 @@ object BilingualStoriesData {
                     english = "One sunny evening, Ayesha’s dad brought home a basket of sweet, golden dates."
                 ),
                 StoryLine(
-                    urdu = "عائشہ کو کھجوریں بہت پسند تھیں، مگر اس کا دل بہت بڑا تھا۔",
-                    ttsUrdu = "عائِشہ کو کھَجوریں بَہُت پَسَند تھیں، مَگَر اُس کا دِل بَہُت بَڑا تھا۔",
-                    romanForTts = "Ayesha ko khajoorein bohat pasand thein, magar us ka dil bohat bara tha.",
+                    urdu = "عائشہ کو کھجوریں بہت پسند تھیں، اور اس کا دل بھی بہت بڑا تھا۔",
+                    ttsUrdu = "عائِشہ کو کھَجوریں بَہُت پَسَند تھیں، اَور اُس کا دِل بھی بَہُت بَڑا تھا۔",
+                    romanForTts = "Ayesha ko khajoorein bohat pasand thein, aur us ka dil bhi bohat bara tha.",
                     english = "Dates were Ayesha’s favorite treat, yet she also had a very generous heart."
                 ),
                 StoryLine(
@@ -1139,9 +1139,9 @@ object BilingualStoriesData {
                     english = "She asked Mom, “Instead of eating them alone, may we share them with everyone?”"
                 ),
                 StoryLine(
-                    urdu = "امی جان نے خوش ہو کر چھوٹی چھوٹی صاف پلیٹیں سجا دیں۔",
-                    ttsUrdu = "اَمّی جان نے خُوش ہو کَر چھوٹی چھوٹی صاف پَلیٹیں سَجا دیں۔",
-                    romanForTts = "Ammi jaan ne khush ho kar chhoti chhoti saaf platein saja deen.",
+                    urdu = "امی جان نے خوش ہو کر چھوٹی چھوٹی صاف پلیٹوں میں کھجوریں سجا دیں۔",
+                    ttsUrdu = "اَمّی جان نے خُوش ہو کَر چھوٹی چھوٹی صاف پَلیٹوں میں کھَجوریں سَجا دیں۔",
+                    romanForTts = "Ammi jaan ne khush ho kar chhoti chhoti saaf plateon mein khajoorein saja deen.",
                     english = "Mom beamed proudly and helped her arrange little plates wrapped neatly."
                 ),
                 StoryLine(
@@ -1151,15 +1151,15 @@ object BilingualStoriesData {
                     english = "First, Ayesha greeted her neighbors with Salaam and handed them a sweet plate."
                 ),
                 StoryLine(
-                    urdu = "پھر اس نے صحن میں اپنے کھیلنے والے دوستوں میں بھی کھجوریں تقسیم کیں۔",
-                    ttsUrdu = "پھِر اُس نے صَحن میں اَپنے کھیلنے والے دوستوں میں بھی کھَجوریں تَقسیم کیں۔",
-                    romanForTts = "Phir us ne sehan mein apnay khelne walay doston mein bhi khajoorein taqseem keen.",
+                    urdu = "پھر اس نے صحن میں کھیلنے والے اپنے دوستوں میں بھی کھجوریں تقسیم کیں۔",
+                    ttsUrdu = "پھِر اُس نے صَحن میں کھیلنے والے اَپنے دوستوں میں بھی کھَجوریں تَقسیم کیں۔",
+                    romanForTts = "Phir us ne sehan mein khelne walay apnay doston mein bhi khajoorein taqseem keen.",
                     english = "Next, she shared shiny sweet dates with her friends playing in the courtyard."
                 ),
                 StoryLine(
-                    urdu = "سب کے چہروں پر پیاری مسکراہٹ کھل گئی اور سب نے شکریہ اور دعا دی۔",
-                    ttsUrdu = "سَب کے چِہروں پَر پیاری مُسکُراہَٹ کھِل گَئی اَور سَب نے شُکریہ اَور دُعا دی۔",
-                    romanForTts = "Sab ke chehron par pyari muskurahat khil gayi aur sab ne shukriya aur dua di.",
+                    urdu = "سب کے چہروں پر مسکراہٹ بکھر گئی اور سب نے شکریہ ادا کیا اور دعائیں دیں۔",
+                    ttsUrdu = "سَب کے چِہروں پَر مُسکُراہَٹ بِکھَر گَئی اَور سَب نے شُکریہ اَدا کِیا اَور دُعائیں دیں۔",
+                    romanForTts = "Sab ke chehron par muskurahat bikhar gayi aur sab ne shukriya ada kiya aur duaayein deen.",
                     english = "Warm smiles bloomed on every face, and everyone thanked her with kind prayers."
                 ),
                 StoryLine(
@@ -1235,9 +1235,9 @@ object BilingualStoriesData {
                     english = "Zainab raised her hands happily and whispered, “Alhamdulillah! Thank you, Allah!”"
                 ),
                 StoryLine(
-                    urdu = "اس نے اپنی چھوٹی نعمتوں کی گنتی کی: آنکھیں، گھر، خاندان اور پیارے دوست۔",
-                    ttsUrdu = "اُس نے اَپنی چھوٹی نِعمَتوں کی گِنتی کی: آنکھیں، گھَر، خاندان اَور پیارے دوست۔",
-                    romanForTts = "Us ne apni chhoti neimaton ki ginti ki: aankhein, ghar, khaandaan aur pyaray dost.",
+                    urdu = "اس نے اللہ کی پیاری نعمتوں کو یاد کیا: آنکھیں، گھر، خاندان اور اچھے دوست۔",
+                    ttsUrdu = "اُس نے اللہ کی پیاری نِعمَتوں کو یاد کِیا: آنکھیں، گھَر، خاندان اَور اَچّھے دوست۔",
+                    romanForTts = "Us ne Allah ki pyari neimaton ko yaad kiya: aankhein, ghar, khaandaan aur achay dost.",
                     english = "She counted her blessings one by one: bright eyes, a cozy home, and her family."
                 ),
                 StoryLine(
@@ -1254,7 +1254,7 @@ object BilingualStoriesData {
             vocabulary = listOf(
                 StoryVocabWord("alham_v1", "صبح", "صُبح", "Morning", "Subah", "صبح جلدی اٹھنا اچھی عادت ہے۔", "صُبح جَلدی اُٹھنا اَچّھی عادَت ہے۔", "Waking up early in the morning is great.", "🌅"),
                 StoryVocabWord("alham_v2", "سورج", "سُورَج", "Sun", "Sooraj", "سورج ہمیں روشنی دیتا ہے۔", "سُورَج ہَمیں روشنی دیتا ہے۔", "The sun gives us bright light.", "☀️"),
-                StoryVocabWord("alham_v3", "پھول", "پھُول", "Flower", "Phool", "باغ میں لال پھول کھلا ہے۔", "باغ میں لال پھُول کھِلا ہے۔", "A red flower bloomed in the garden.", "🌸"),
+                StoryVocabWord("alham_v3", "پھول", "پھُول", "Flower", "Phool", "باغ میں سرخ پھول کھلا ہے۔", "باغ میں سُرخ پھُول کھِلا ہے۔", "A red flower bloomed in the garden.", "🌸"),
                 StoryVocabWord("alham_v4", "ناشتہ", "ناشتہ", "Breakfast", "Naashta", "ناشتہ کر کے سکول جائیں۔", "ناشتہ کَر کے سَکول جائیں۔", "Eat breakfast before going to school.", "🍳"),
                 StoryVocabWord("alham_v5", "نعمت", "نِعمَت", "Blessing", "Nemat", "صحت اللہ کی بڑی نعمت ہے۔", "صِحّت اللہ کی بَڑی نِعمَت ہے۔", "Good health is a huge blessing.", "🎁")
             ),
@@ -1307,9 +1307,9 @@ object BilingualStoriesData {
                     english = "By Allah’s command, a tiny spider wove a delicate web right across the doorway."
                 ),
                 StoryLine(
-                    urdu = "ایک سفید فاختہ بھی پاس آ کر بیٹھ گئی جس سے لگا کہ یہاں کوئی نہیں گیا۔",
-                    ttsUrdu = "ایک سُفید فاختہ بھی پاس آ کَر بیٹھ گَئی جِس سے لَگا کِہ یَہاں کوئی نَہیں گَیا۔",
-                    romanForTts = "Aik sufaid faakhta bhi paas aa kar baith gayi jis se laga ke yahan koi nahin gaya.",
+                    urdu = "ایک سفید فاختہ بھی قریب آ کر بیٹھ گئی جس سے یوں معلوم ہوا کہ یہاں کوئی نہیں آیا۔",
+                    ttsUrdu = "ایک سُفید فاختہ بھی قَریب آ کَر بیٹھ گَئی جِس سے یُوں مَعلوم ہُوا کِہ یَہاں کوئی نَہیں آیا۔",
+                    romanForTts = "Aik sufaid faakhta bhi qareeb aa kar baith gayi jis se yun maaloom hua ke yahan koi nahin aaya.",
                     english = "A peaceful dove rested nearby too, making the cave look quiet and untouched."
                 ),
                 StoryLine(
@@ -1331,13 +1331,13 @@ object BilingualStoriesData {
             englishMoral = "When we trust Allah, He protects us in ways we cannot even imagine.",
             vocabulary = listOf(
                 StoryVocabWord("cave_v1", "غار", "غار", "Cave", "Ghaar", "پہاڑ میں ایک پرسکون غار تھا۔", "پَہاڑ میں ایک پُرسُکون غار تھا۔", "There was a quiet cave in the hill.", "⛰️"),
-                StoryVocabWord("cave_v2", "مکڑی", "مَکڑی", "Spider", "Makri", "ننھی مکڑی نے باریک جالا بنایا۔", "نَنھی مَکڑی نے باریک جالا بَنایا۔", "The tiny spider wove a fine web.", "🕷️"),
+                StoryVocabWord("cave_v2", "مکڑی", "مَکڑی", "Spider", "Makri", "ننھی مکڑی نے باریک جالا بُنا۔", "نَنھی مَکڑی نے باریک جالا بُنا۔", "The tiny spider wove a fine web.", "🕷️"),
                 StoryVocabWord("cave_v3", "جالا", "جالا", "Web", "Jaala", "صبح کی شبنم سے جالا چمک رہا تھا۔", "صُبح کی شَبنَم سے جالا چَمَک رَہا تھا۔", "The web sparkled with morning dew.", "🕸️"),
                 StoryVocabWord("cave_v4", "حفاظت", "حِفاظَت", "Protection", "Hifaazat", "اللہ ہماری حفاظت فرماتا ہے۔", "اللہ ہَماری حِفاظَت فَرماتا ہے۔", "Allah keeps us under His protection.", "🛡️"),
                 StoryVocabWord("cave_v5", "بھروسہ", "بھَروسہ", "Trust", "Bharosa", "ہمیں ہمیشہ اللہ پر بھروسہ رکھنا چاہیے۔", "ہَمیں ہَمیشہ اللہ پَر بھَروسہ رَکھنا چاہِیے۔", "We should always trust in Allah.", "🤲")
             ),
             question = StoryQuestion(
-                promptUrdu = "اللہ کے حکم سے غار کے دروازے پر جالا کس نے بنا؟",
+                promptUrdu = "اللہ کے حکم سے غار کے دروازے پر جالا کس نے بُنا؟",
                 promptEnglish = "Who wove a delicate web across the cave doorway?",
                 optionsUrdu = listOf("ننھی مکڑی نے", "ایک بلی نے", "ایک مچھلی نے"),
                 optionsEnglish = listOf("A tiny spider", "A cat", "A fish"),
@@ -1355,9 +1355,9 @@ object BilingualStoriesData {
             category = StoryCategory.ISLAMIC,
             lines = listOf(
                 StoryLine(
-                    urdu = "ایک شام امی جان سارے گھر کے کاموں کے بعد کافی تھک گئی تھیں۔",
-                    ttsUrdu = "ایک شام اَمّی جان سارے گھَر کے کاموں کے بَعد کافی تھَک گَئی تھیں۔",
-                    romanForTts = "Aik shaam Ammi jaan saaray ghar ke kaamon ke baad kaafi thak gayi thein.",
+                    urdu = "ایک شام امی جان گھر کے سارے کاموں کے بعد بہت تھک گئی تھیں۔",
+                    ttsUrdu = "ایک شام اَمّی جان گھَر کے سارے کاموں کے بَعد بَہُت تھَک گَئی تھیں۔",
+                    romanForTts = "Aik shaam Ammi jaan ghar ke saaray kaamon ke baad bohat thak gayi thein.",
                     english = "One evening, Ammi felt very tired after a long, busy day at home."
                 ),
                 StoryLine(
@@ -1385,9 +1385,9 @@ object BilingualStoriesData {
                     english = "When Ammi stepped inside, both children greeted her warmly with Assalamu Alaikum!"
                 ),
                 StoryLine(
-                    urdu = "صاف ستھرا کمرہ دیکھ کر امی کے چہرے پر ایک خوبصورت مسکراہٹ آ گئی۔",
-                    ttsUrdu = "صاف سُتھرا کَمرہ دیکھ کَر اَمّی کے چِہرے پَر ایک خُوبصورَت مُسکُراہَٹ آ گَئی۔",
-                    romanForTts = "Saaf suthra kamra dekh kar Ammi ke chehray par aik khoobsurat muskurahat aa gayi.",
+                    urdu = "صاف ستھرا کمرہ دیکھ کر امی جان کے چہرے پر خوبصورت مسکراہٹ بکھر گئی۔",
+                    ttsUrdu = "صاف سُتھرا کَمرہ دیکھ کَر اَمّی جان کے چِہرے پَر خُوبصورَت مُسکُراہَٹ بِکھَر گَئی۔",
+                    romanForTts = "Saaf suthra kamra dekh kar Ammi jaan ke chehray par khoobsurat muskurahat bikhar gayi.",
                     english = "Seeing the neat room and kind drink, a huge glowing smile spread across Ammi’s face."
                 ),
                 StoryLine(
@@ -1397,9 +1397,9 @@ object BilingualStoriesData {
                     english = "Abbu smiled proudly: “Serving and respecting our parents brings Allah’s greatest love.”"
                 ),
                 StoryLine(
-                    urdu = "دونوں بچوں نے امی ابو کو گلے لگایا اور خوشی سے پیاری دعائیں وصول کیں۔",
-                    ttsUrdu = "دونوں بَچّوں نے اَمّی اَبّو کو گَلے لَگایا اَور خُوشی سے پیاری دُعائیں وُصول کِیں۔",
-                    romanForTts = "Donon bachon ne Ammi Abbu ko galay lagaya aur khushi se pyari duaayein wasool kein.",
+                    urdu = "دونوں بچوں نے امی ابو کو گلے لگایا اور ان سے ڈھیروں پیاری دعائیں لیں۔",
+                    ttsUrdu = "دونوں بَچّوں نے اَمّی اَبّو کو گَلے لَگایا اَور اُن سے ڈھیروں پیاری دُعائیں لِیں۔",
+                    romanForTts = "Donon bachon ne Ammi Abbu ko galay lagaya aur un se dheron pyari duaayein lein.",
                     english = "Ayesha and Bilal hugged their parents tight and beamed at their loving prayers!"
                 )
             ),
@@ -1469,9 +1469,9 @@ object BilingualStoriesData {
                     english = "Seeing the sparkling fresh spring, Hazrat Hajrah thanked Allah with tears of joy!"
                 ),
                 StoryLine(
-                    urdu = "اس بابرکت پانی کی خوشبو اور ٹھنڈک دیکھ کر آسمان کے پرندے بھی وہاں آ کر بس گئے۔",
-                    ttsUrdu = "اِس بابَرکَت پانی کی خُوشبو اَور ٹھَنڈَک دیکھ کَر آسمان کے پَرِندے بھی وَہاں آ کَر بَس گَئے۔",
-                    romanForTts = "Is baabarkat paani ki khushboo aur thandak dekh kar aasmaan ke parinday bhi wahan aa kar bas gaye.",
+                    urdu = "یہ بابرکت چشمہ دیکھ کر فضا کے پرندے بھی وہاں آ کر بس گئے۔",
+                    ttsUrdu = "یِہ بابَرکَت چَشمہ دیکھ کَر فَضا کے پَرِندے بھی وَہاں آ کَر بَس گَئے۔",
+                    romanForTts = "Yeh baabarkat chashma dekh kar faza ke parinday bhi wahan aa kar bas gaye.",
                     english = "Gentle white birds fluttered down to drink, and life bloomed around the blessed spring."
                 ),
                 StoryLine(
@@ -1488,7 +1488,7 @@ object BilingualStoriesData {
             vocabulary = listOf(
                 StoryVocabWord("zam_v1", "چشمہ", "چَشمہ", "Spring", "Chashma", "زم زم ایک بابرکت چشمہ ہے۔", "زَم زَم ایک بابَرکَت چَشمہ ہے۔", "Zamzam is a blessed spring.", "⛲"),
                 StoryVocabWord("zam_v2", "پہاڑی", "پَہاڑی", "Hill", "Pahaari", "صفا اور مروہ دو پیاری پہاڑیاں ہیں۔", "صَفا اَور مَروہ دو پیاری پَہاڑِیاں ہیں۔", "Safa and Marwah are two special hills.", "⛰️"),
-                StoryVocabWord("zam_v3", "امید", "اُمّید", "Hope", "Ummeed", "ہمیں اللہ کی رحمت سے امید رکھنی چاہیے۔", "ہَمیں اللہ کی رَحمَت سے اُمّید رَکھنی چاہِیے۔", "We should keep hope in Allah’s mercy.", "🌅"),
+                StoryVocabWord("zam_v3", "امید", "اُمّید", "Hope", "Ummeed", "ہمیں ہمیشہ اللہ کی رحمت کی امید رکھنی چاہیے۔", "ہَمیں ہَمیشہ اللہ کی رَحمَت کی اُمّید رَکھنی چاہِیے۔", "We should keep hope in Allah’s mercy.", "🌅"),
                 StoryVocabWord("zam_v4", "میٹھا", "میٹھا", "Sweet", "Meetha", "چشمے کا پانی صاف اور میٹھا تھا۔", "چَشمے کا پانی صاف اَور میٹھا تھا۔", "The spring water was clean and sweet.", "💧"),
                 StoryVocabWord("zam_v5", "شکرانہ", "شُکرانہ", "Gratitude", "Shukraana", "ہر نعمت پر شکرانہ ادا کریں۔", "ہَر نِعمَت پَر شُکرانہ اَدا کَریں۔", "Give gratitude for every blessing.", "🤲")
             ),
