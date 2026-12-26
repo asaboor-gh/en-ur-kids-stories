@@ -58,6 +58,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -71,10 +72,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
@@ -372,10 +376,15 @@ private fun StoryShelfPane(
                         .fillMaxWidth()
                         .testTag("stories_hero_banner")
                 ) {
+                    val showEn = languageMode == "both" || languageMode == "en"
+                    val showUr = languageMode == "both" || languageMode == "ur"
+                    val isUrduOnly = !showEn && showUr
+                    val readCount = readStoryIds.size.coerceAtMost(allStoriesCount)
+
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 162.dp)
+                            .heightIn(min = 176.dp)
                     ) {
                         StoryIllustrationImage(
                             drawableRes = R.drawable.img_qaida_hero_1797532212397,
@@ -389,54 +398,56 @@ private fun StoryShelfPane(
                                 .background(
                                     Brush.verticalGradient(
                                         colors = listOf(
-                                            Color(0x380B3B36),
-                                            Color(0xEA072C29)
+                                            Color(0x2E0B3B36),
+                                            Color(0x8808312D),
+                                            Color(0xEC072C29)
                                         )
                                     )
                                 )
                         )
-                        Surface(
-                            shape = RoundedCornerShape(50),
-                            color = Color(0xA6072C29),
-                            border = BorderStroke(1.dp, QaidaGoldStar.copy(alpha = 0.65f)),
+                        Column(
                             modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .padding(12.dp)
-                                .testTag("hero_stars_badge")
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 14.dp)
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End
                             ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Star,
-                                    contentDescription = "Total stars earned",
-                                    tint = QaidaGoldStar,
-                                    modifier = Modifier.size(15.dp)
-                                )
-                                Text(
-                                    text = "$starsCount",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = Color.White
-                                )
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = Color(0xA6072C29),
+                                    border = BorderStroke(1.dp, QaidaGoldStar.copy(alpha = 0.65f)),
+                                    modifier = Modifier.testTag("hero_stars_badge")
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Filled.Star,
+                                            contentDescription = "Total stars earned",
+                                            tint = QaidaGoldStar,
+                                            modifier = Modifier.size(15.dp)
+                                        )
+                                        Text(
+                                            text = "$starsCount",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = Color.White
+                                        )
+                                    }
+                                }
                             }
-                        }
-                        Row(
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 14.dp),
-                            verticalAlignment = Alignment.Bottom,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
+
+                            Spacer(modifier = Modifier.height(if (showEn && showUr) 16.dp else 26.dp))
+
+                            // Full-width header block so titles never compete horizontally with the Start button
                             Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(3.dp)
                             ) {
-                                val showEn = languageMode == "both" || languageMode == "en"
-                                val showUr = languageMode == "both" || languageMode == "ur"
                                 if (showEn) {
                                     Text(
                                         text = if (showUr) "English & Urdu Stories" else "English Stories for Kids",
@@ -444,7 +455,10 @@ private fun StoryShelfPane(
                                             textDirection = TextDirection.Ltr
                                         ),
                                         fontWeight = FontWeight.ExtraBold,
-                                        color = Color.White
+                                        color = Color.White,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.fillMaxWidth()
                                     )
                                 }
                                 if (showUr) {
@@ -454,71 +468,120 @@ private fun StoryShelfPane(
                                         } else {
                                             "اُردو کی سبق آموز اور اسلامی کہانیاں"
                                         },
-                                        fontSize = if (showEn) 14.sp else 20.sp,
+                                        fontSize = if (showEn) 15.sp else 20.sp,
                                         fontWeight = if (showEn) FontWeight.Normal else FontWeight.Bold,
                                         color = Color.White.copy(alpha = if (showEn) 0.94f else 1f),
                                         textAlign = TextAlign.Right,
-                                        maxLines = 1,
-                                        lineHeightMultiplier = 1.42f,
+                                        maxLines = 2,
+                                        lineHeightMultiplier = 1.48f,
                                         modifier = Modifier.fillMaxWidth()
                                     )
                                 }
-                                val readCount = readStoryIds.size.coerceAtMost(allStoriesCount)
-                                if (allStoriesCount > 0) {
-                                    val animatedProgress by animateFloatAsState(
-                                        targetValue = readCount.toFloat() / allStoriesCount.toFloat(),
-                                        animationSpec = tween(durationMillis = 550),
-                                        label = "hero_reading_progress"
-                                    )
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    androidx.compose.material3.LinearProgressIndicator(
-                                        progress = { animatedProgress },
-                                        color = Color(0xFF4ADE80),
-                                        trackColor = Color.White.copy(alpha = 0.28f),
-                                        modifier = Modifier
-                                            .fillMaxWidth(0.85f)
-                                            .height(5.dp)
-                                            .clip(RoundedCornerShape(50))
-                                    )
-                                    Text(
-                                        text = if (readCount == 0) {
-                                            "Start your first story today!"
-                                        } else {
-                                            "$readCount of $allStoriesCount stories read"
-                                        },
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = Color.White.copy(alpha = 0.88f),
-                                        fontSize = 11.sp
-                                    )
-                                }
                             }
-                            if (nextUnreadStory != null) {
-                                Spacer(modifier = Modifier.width(10.dp))
-                                Surface(
-                                    onClick = { onOpenStory(nextUnreadStory) },
-                                    shape = RoundedCornerShape(50),
-                                    color = Color(0xFFF59E0B),
-                                    modifier = Modifier
-                                        .heightIn(min = 48.dp)
-                                        .testTag("stories_hero_read_now_button")
+
+                            Spacer(modifier = Modifier.height(10.dp))
+
+                            // Dedicated bottom row for reading progress + Start/Read action button
+                            CompositionLocalProvider(
+                                LocalLayoutDirection provides if (isUrduOnly) {
+                                    LayoutDirection.Rtl
+                                } else {
+                                    LayoutDirection.Ltr
+                                }
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        verticalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
-                                        Icon(
-                                            imageVector = Icons.Filled.PlayArrow,
-                                            contentDescription = null,
-                                            tint = Color(0xFF1E293B),
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                        Text(
-                                            text = "Read",
-                                            style = MaterialTheme.typography.labelLarge,
-                                            fontWeight = FontWeight.ExtraBold,
-                                            color = Color(0xFF1E293B)
-                                        )
+                                        if (allStoriesCount > 0) {
+                                            val animatedProgress by animateFloatAsState(
+                                                targetValue = readCount.toFloat() / allStoriesCount.toFloat(),
+                                                animationSpec = tween(durationMillis = 550),
+                                                label = "hero_reading_progress"
+                                            )
+                                            androidx.compose.material3.LinearProgressIndicator(
+                                                progress = { animatedProgress },
+                                                color = Color(0xFF4ADE80),
+                                                trackColor = Color.White.copy(alpha = 0.28f),
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .height(6.dp)
+                                                    .clip(RoundedCornerShape(50))
+                                            )
+                                            if (isUrduOnly) {
+                                                UrduNastaliqText(
+                                                    text = if (readCount == 0) {
+                                                        "آج اپنی پہلی کہانی پڑھیں!"
+                                                    } else {
+                                                        "$allStoriesCount میں سے $readCount کہانیاں مکمل"
+                                                    },
+                                                    fontSize = 13.sp,
+                                                    color = Color.White.copy(alpha = 0.90f),
+                                                    textAlign = TextAlign.Right,
+                                                    lineHeightMultiplier = 1.42f,
+                                                    maxLines = 1,
+                                                    modifier = Modifier.fillMaxWidth()
+                                                )
+                                            } else {
+                                                Text(
+                                                    text = if (readCount == 0) {
+                                                        "Start your first story today!"
+                                                    } else {
+                                                        "$readCount of $allStoriesCount stories read"
+                                                    },
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = Color.White.copy(alpha = 0.90f),
+                                                    fontSize = 11.5.sp,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                            }
+                                        }
+                                    }
+                                    if (nextUnreadStory != null) {
+                                        Surface(
+                                            onClick = { onOpenStory(nextUnreadStory) },
+                                            shape = RoundedCornerShape(50),
+                                            color = Color(0xFFF59E0B),
+                                            modifier = Modifier
+                                                .heightIn(min = 48.dp)
+                                                .testTag("stories_hero_read_now_button")
+                                        ) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Filled.PlayArrow,
+                                                    contentDescription = null,
+                                                    tint = Color(0xFF1E293B),
+                                                    modifier = Modifier.size(18.dp)
+                                                )
+                                                if (isUrduOnly) {
+                                                    UrduNastaliqText(
+                                                        text = "پڑھیں",
+                                                        fontSize = 15.sp,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = Color(0xFF1E293B),
+                                                        lineHeightMultiplier = 1.42f,
+                                                        maxLines = 1
+                                                    )
+                                                } else {
+                                                    Text(
+                                                        text = "Read",
+                                                        style = MaterialTheme.typography.labelLarge,
+                                                        fontWeight = FontWeight.ExtraBold,
+                                                        color = Color(0xFF1E293B)
+                                                    )
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -656,7 +719,18 @@ private fun StoryShelfPane(
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text(text = "Read All", maxLines = 1)
+                            if (!showEnSaved) {
+                                UrduNastaliqText(
+                                    text = "سب سنیں",
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White,
+                                    lineHeightMultiplier = 1.42f,
+                                    maxLines = 1
+                                )
+                            } else {
+                                Text(text = "Read All", maxLines = 1)
+                            }
                         }
                     }
                 }
@@ -664,6 +738,7 @@ private fun StoryShelfPane(
 
             if (savedVocabEntries.isEmpty()) {
                 item {
+                    val isUrduOnlySaved = languageMode == "ur"
                     Surface(
                         shape = RoundedCornerShape(20.dp),
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
@@ -675,21 +750,59 @@ private fun StoryShelfPane(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(text = "🔖", fontSize = 36.sp)
-                            Text(
-                                text = "No saved words yet!",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = "Open any story and tap the bookmark icon on new words below the story to save them here.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                textAlign = TextAlign.Center,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                            if (isUrduOnlySaved) {
+                                UrduNastaliqText(
+                                    text = "ابھی کوئی لفظ محفوظ نہیں!",
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    textAlign = TextAlign.Center,
+                                    lineHeightMultiplier = 1.45f
+                                )
+                                UrduNastaliqText(
+                                    text = "کسی بھی کہانی کے نیچے نئے الفاظ پر بُک مارک کو چھو کر انہیں یہاں محفوظ کریں۔",
+                                    fontSize = 15.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center,
+                                    lineHeightMultiplier = 1.5f
+                                )
+                            } else {
+                                Text(
+                                    text = "No saved words yet!",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = "Open any story and tap the bookmark icon on new words below the story to save them here.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    textAlign = TextAlign.Center,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                     }
                 }
             } else {
+                if (savedVocabEntries.size >= 3) {
+                    item(key = "saved_words_games_hub") {
+                        val savedVocabList = remember(savedVocabEntries) {
+                            savedVocabEntries.map { it.vocab }
+                        }
+                        val allowOnlineForSaved = remember(savedVocabEntries) {
+                            savedVocabEntries.any { it.allowOnlineAudio }
+                        }
+                        VocabGamesHubCard(
+                            hubKey = "saved_words_${savedVocabList.size}",
+                            vocabulary = savedVocabList,
+                            languageMode = languageMode,
+                            showAerab = showAerab,
+                            accent = MaterialTheme.colorScheme.primary,
+                            isDark = isDark,
+                            onSpeakText = { text, lang -> onSpeakText(text, lang, allowOnlineForSaved) },
+                            onSpeakLetter = onSpeakLetter
+                        )
+                    }
+                }
                 items(savedVocabEntries, key = { it.key }) { item ->
                     ExpandableStoryVocabCard(
                         vocab = item.vocab,

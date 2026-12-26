@@ -2,7 +2,7 @@ package com.example
 
 import com.example.audio.GeminiTtsCache
 import com.example.data.BilingualStoriesData
-import com.example.data.StoryCategory
+import com.example.data.StorySparks
 import com.example.data.StoryWordOrigins
 import com.example.ui.StoriesViewModel
 import org.junit.Assert.assertTrue
@@ -111,39 +111,13 @@ class QaidaAudioManifestExporterTest {
                 add("story_quiz_en", q.promptEnglish, "en-US")
             }
 
-            // Talk Together reflection prompts (exact strings from PostStoryActivities.kt)
-            add(
-                "talk_together_en",
-                "What is your favorite part of \"${story.englishTitle}\" and why?",
-                "en-US"
-            )
-            add(
-                "talk_together_ur",
-                "آپ کو \"${story.titleUrdu}\" کا سب سے اچھا حصہ کون سا لگا اور کیوں؟",
-                "ur-PK"
-            )
-            if (story.category == StoryCategory.ISLAMIC) {
-                add(
-                    "talk_together_en",
-                    "How can we remember this good habit or dua in our day today?",
-                    "en-US"
-                )
-                add(
-                    "talk_together_ur",
-                    "ہم آج اپنے دن میں اس اچھی عادت یا دعا کو کیسے یاد رکھ سکتے ہیں؟",
-                    "ur-PK"
-                )
-            } else {
-                add(
-                    "talk_together_en",
-                    "What would you do if you were in this story? Share one kind or smart idea!",
-                    "en-US"
-                )
-                add(
-                    "talk_together_ur",
-                    "اگر آپ اس کہانی میں ہوتے تو کیا کرتے؟ ایک اچھی یا سمجھداری کی بات بتائیں!",
-                    "ur-PK"
-                )
+            // Interactive story-specific "What Would You Pick?" spark & reactions (from StorySparks.kt)
+            val spark = StorySparks.sparkFor(story)
+            add("talk_together_en", spark.questionEn, "en-US")
+            add("talk_together_ur", spark.questionUr, "ur-PK")
+            for (choice in spark.choices) {
+                add("talk_together_en", choice.reactionEn, "en-US")
+                add("talk_together_ur", choice.reactionUr, "ur-PK")
             }
         }
 

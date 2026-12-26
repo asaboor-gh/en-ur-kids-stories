@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.Spring
@@ -28,14 +29,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Extension
-import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Replay
@@ -68,8 +68,8 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.data.StoryCategory
 import com.example.data.StoryLesson
+import com.example.data.StorySparks
 import com.example.data.StoryVocabWord
 import com.example.ui.components.UrduNastaliqText
 import com.example.ui.components.withAerab
@@ -97,9 +97,14 @@ fun WordMatchMiniGameCard(
     isDark: Boolean,
     onSpeakText: (String, String) -> Unit,
     onAllMatchedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    languageMode: String = "both",
+    embedded: Boolean = false
 ) {
     if (vocabulary.size < 3) return
+    val isUrduOnly = languageMode == "ur"
+    val showEn = languageMode != "ur"
+    val showUr = languageMode != "en"
 
     var roundSeed by rememberSaveable(storyId) { mutableIntStateOf(0) }
     var matchedIds by remember(storyId, roundSeed) { mutableStateOf(emptySet<String>()) }
@@ -117,18 +122,26 @@ fun WordMatchMiniGameCard(
         }
     }
 
-    val shuffledEnglish = remember(storyId, vocabulary, roundSeed) {
+    val roundVocab = remember(storyId, vocabulary, roundSeed) {
+        if (vocabulary.size <= 5) {
+            vocabulary
+        } else {
+            vocabulary.shuffled(Random(storyId.hashCode() + roundSeed * 17 + 3)).take(5)
+        }
+    }
+
+    val shuffledEnglish = remember(storyId, roundVocab, roundSeed) {
         val rng = Random(storyId.hashCode() + roundSeed * 31 + 7)
-        val list = vocabulary.shuffled(rng)
+        val list = roundVocab.shuffled(rng)
         // Avoid identical ordering to left column so matching feels playful
-        if (list.map { it.id } == vocabulary.map { it.id } && list.size > 1) {
+        if (list.map { it.id } == roundVocab.map { it.id } && list.size > 1) {
             list.drop(1) + list.first()
         } else {
             list
         }
     }
 
-    val allMatched = matchedIds.size == vocabulary.size
+    val allMatched = matchedIds.size == roundVocab.size
     val successColor = qaidaSuccessAccent(isDark)
 
     fun evaluatePair(urId: String?, enId: String?) {
@@ -139,7 +152,7 @@ fun WordMatchMiniGameCard(
             selectedUrduId = null
             selectedEnglishId = null
             wrongPair = null
-            if (updated.size == vocabulary.size) {
+            if (updated.size == roundVocab.size) {
                 onAllMatchedChange(true)
             }
         } else {
@@ -150,49 +163,41 @@ fun WordMatchMiniGameCard(
         }
     }
 
-    Surface(
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(
-            width = 1.5.dp,
-            color = if (allMatched) successColor else accent.copy(alpha = 0.45f)
-        ),
-        modifier = modifier
-            .fillMaxWidth()
-            .testTag("story_word_match_card")
-    ) {
+    val cardContent: @Composable () -> Unit = {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = if (embedded) Modifier.fillMaxWidth().testTag("story_word_match_card") else Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Extension,
-                    contentDescription = null,
-                    tint = if (allMatched) successColor else accent,
-                    modifier = Modifier.size(20.dp)
-                )
-                Text(
-                    text = if (allMatched) "All Matched! 🎉" else "Word Match Game",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = if (allMatched) successColor else accent
-                )
-                Spacer(modifier = Modifier.weight(1f))
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = (if (allMatched) successColor else accent).copy(alpha = 0.14f)
+            if (!embedded) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Text(
-                        text = "${matchedIds.size} / ${vocabulary.size}",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = if (allMatched) successColor else accent,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    Icon(
+                        imageVector = Icons.Filled.Extension,
+                        contentDescription = null,
+                        tint = if (allMatched) successColor else accent,
+                        modifier = Modifier.size(20.dp)
                     )
+                    Text(
+                        text = if (allMatched) "All Matched! 🎉" else "Word Match Game",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = if (allMatched) successColor else accent
+                    )
+                    Spacer(modifier = Modifier.weight(1f))
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = (if (allMatched) successColor else accent).copy(alpha = 0.14f)
+                    ) {
+                        Text(
+                            text = "${matchedIds.size} / ${roundVocab.size}",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = if (allMatched) successColor else accent,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                    }
                 }
             }
 
@@ -201,12 +206,38 @@ fun WordMatchMiniGameCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "Tap an Urdu word, then match its English word!",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f)
-                )
+                if (isUrduOnly) {
+                    UrduNastaliqText(
+                        text = "اُردو لفظ کو چھوئیں، پھر اس کا انگریزی لفظ ملائیں!",
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Right,
+                        lineHeightMultiplier = 1.42f,
+                        modifier = Modifier.weight(1f)
+                    )
+                } else {
+                    Text(
+                        text = "Tap an Urdu word, then match its English word!",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                if (embedded) {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = (if (allMatched) successColor else accent).copy(alpha = 0.14f)
+                    ) {
+                        Text(
+                            text = "${matchedIds.size} / ${roundVocab.size}",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = if (allMatched) successColor else accent,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                    }
+                }
                 if (allMatched || matchedIds.isNotEmpty()) {
                     IconButton(
                         onClick = {
@@ -230,13 +261,26 @@ fun WordMatchMiniGameCard(
                     color = qaidaErrorContainer(isDark),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(
-                        text = "Almost! Listen to the words and try another pair.",
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = qaidaErrorAccent(isDark),
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-                    )
+                    if (isUrduOnly) {
+                        UrduNastaliqText(
+                            text = "قریب تھے! الفاظ سنیں اور دوسرا جوڑا ملائیں۔",
+                            fontSize = 14.sp,
+                            color = qaidaErrorAccent(isDark),
+                            textAlign = TextAlign.Right,
+                            lineHeightMultiplier = 1.42f,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 8.dp)
+                        )
+                    } else {
+                        Text(
+                            text = "Almost! Listen to the words and try another pair.",
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = qaidaErrorAccent(isDark),
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                        )
+                    }
                 }
             }
 
@@ -260,20 +304,25 @@ fun WordMatchMiniGameCard(
                     ) {
                         Text(text = "🌟", fontSize = 22.sp)
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "Wonderful matching!",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = qaidaSuccessOnContainer(isDark)
-                            )
-                            UrduNastaliqText(
-                                text = "شاباش! آپ نے تمام الفاظ بالکل درست ملا دیے۔",
-                                fontSize = 14.sp,
-                                color = qaidaSuccessOnContainer(isDark),
-                                textAlign = TextAlign.Right,
-                                lineHeightMultiplier = 1.42f,
-                                modifier = Modifier.fillMaxWidth()
-                            )
+                            if (showEn) {
+                                Text(
+                                    text = "Wonderful matching!",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = qaidaSuccessOnContainer(isDark)
+                                )
+                            }
+                            if (showUr) {
+                                UrduNastaliqText(
+                                    text = "شاباش! آپ نے تمام الفاظ بالکل درست ملا دیے۔",
+                                    fontSize = if (showEn) 14.sp else 16.sp,
+                                    fontWeight = if (showEn) FontWeight.Normal else FontWeight.Bold,
+                                    color = qaidaSuccessOnContainer(isDark),
+                                    textAlign = TextAlign.Right,
+                                    lineHeightMultiplier = 1.42f,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
                         }
                     }
                 }
@@ -284,8 +333,8 @@ fun WordMatchMiniGameCard(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.graphicsLayer { translationX = shakeX.value }
             ) {
-                vocabulary.indices.forEach { idx ->
-                    val urVocab = vocabulary[idx]
+                roundVocab.indices.forEach { idx ->
+                    val urVocab = roundVocab[idx]
                     val enVocab = shuffledEnglish[idx]
 
                     val urMatched = urVocab.id in matchedIds
@@ -367,6 +416,24 @@ fun WordMatchMiniGameCard(
             }
         }
     }
+
+    if (embedded) {
+        cardContent()
+    } else {
+        Surface(
+            shape = RoundedCornerShape(22.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(
+                width = 1.5.dp,
+                color = if (allMatched) successColor else accent.copy(alpha = 0.45f)
+            ),
+            modifier = modifier
+                .fillMaxWidth()
+                .testTag("story_word_match_card")
+        ) {
+            cardContent()
+        }
+    }
 }
 
 @Composable
@@ -428,8 +495,9 @@ private fun MatchChip(
 }
 
 /**
- * Thoughtful parent–child reflection card ("Talk Together") encouraging real-life comprehension
- * and speaking practice after finishing a story.
+ * Interactive story-specific "What Would You Pick?" adventure card.
+ * Replaces generic discussion bullets with playful, no-wrong-answer choices tailored
+ * to each story and a warm bilingual reaction that sparks real parent-child conversation.
  */
 @Composable
 fun TalkTogetherCard(
@@ -442,55 +510,52 @@ fun TalkTogetherCard(
     onSpeakBilingualPair: (String, String, String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val prompts = remember(story.id, story.category, story.englishMoral) {
-        val secondPrompt = if (story.category == StoryCategory.ISLAMIC) {
-            Pair(
-                "How can we remember this good habit or dua in our day today?",
-                "ہم آج اپنے دن میں اس اچھی عادت یا دعا کو کیسے یاد رکھ سکتے ہیں؟"
-            )
-        } else {
-            Pair(
-                "What would you do if you were in this story? Share one kind or smart idea!",
-                "اگر آپ اس کہانی میں ہوتے تو کیا کرتے؟ ایک اچھی یا سمجھداری کی بات بتائیں!"
-            )
-        }
-        listOf(
-            Pair(
-                "What is your favorite part of \"${story.englishTitle}\" and why?",
-                "آپ کو \"${story.titleUrdu}\" کا سب سے اچھا حصہ کون سا لگا اور کیوں؟"
-            ),
-            secondPrompt
-        )
+    val spark = remember(story.id, story.englishTitle, story.titleUrdu, story.category) {
+        StorySparks.sparkFor(story)
     }
+    var selectedChoiceIdx by rememberSaveable(story.id) { mutableIntStateOf(-1) }
+    val selectedChoice = spark.choices.getOrNull(selectedChoiceIdx)
 
     val amberBorder = qaidaAmberBorder(isDark)
     val amberTitle = qaidaAmberTitle(isDark)
+    val successColor = qaidaSuccessAccent(isDark)
 
     Surface(
         shape = RoundedCornerShape(22.dp),
         color = qaidaAmberContainer(isDark),
-        border = BorderStroke(1.2.dp, amberBorder.copy(alpha = 0.55f)),
+        border = BorderStroke(
+            width = 1.4.dp,
+            color = if (selectedChoice != null) amberBorder else amberBorder.copy(alpha = 0.55f)
+        ),
         modifier = modifier
             .fillMaxWidth()
+            .animateContentSize(
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                )
+            )
             .testTag("story_talk_together_card")
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+            // Card Header
             Row(
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Filled.Forum,
+                    imageVector = Icons.Filled.AutoAwesome,
                     contentDescription = null,
                     tint = amberTitle,
                     modifier = Modifier.size(20.dp)
                 )
                 if (showEnglish) {
                     Text(
-                        text = "Talk Together",
+                        text = "What Would You Pick?",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.ExtraBold,
                         color = amberTitle
@@ -499,8 +564,8 @@ fun TalkTogetherCard(
                 }
                 if (showUrdu) {
                     UrduNastaliqText(
-                        text = "آئیں بات کریں",
-                        fontSize = 15.sp,
+                        text = "آپ کیا چُنیں گے؟",
+                        fontSize = if (showEnglish) 15.sp else 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = amberTitle,
                         textAlign = TextAlign.Right,
@@ -509,70 +574,190 @@ fun TalkTogetherCard(
                         modifier = if (showEnglish) Modifier else Modifier.weight(1f)
                     )
                 }
+                IconButton(
+                    onClick = {
+                        onSpeakBilingualPair(spark.questionEn, spark.questionUr, languageMode)
+                    },
+                    modifier = Modifier.testTag("talk_together_speak_0")
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.VolumeUp,
+                        contentDescription = "Read question aloud",
+                        tint = amberTitle,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
             }
 
-            prompts.forEachIndexed { idx, (en, ur) ->
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = if (isDark) 0.55f else 0.85f),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
+            // Story-specific prompt text
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                if (showEnglish) {
+                    Text(
+                        text = spark.questionEn,
+                        style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Ltr),
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+                if (showUrdu) {
+                    UrduNastaliqText(
+                        text = spark.questionUr.withAerab(showAerab),
+                        fontSize = if (showEnglish) 16.sp else 18.sp,
+                        fontWeight = if (showEnglish) FontWeight.Normal else FontWeight.Bold,
+                        color = if (showEnglish) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Right,
+                        lineHeightMultiplier = 1.48f,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+
+            // 3 Playful Tap-to-Pick Choices
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                spark.choices.forEachIndexed { idx, choice ->
+                    val isSelected = selectedChoiceIdx == idx
+                    val choiceBg by animateColorAsState(
+                        targetValue = if (isSelected) {
+                            qaidaSuccessContainer(isDark)
+                        } else {
+                            MaterialTheme.colorScheme.surface.copy(alpha = if (isDark) 0.62f else 0.90f)
+                        },
+                        animationSpec = tween(180),
+                        label = "spark_choice_bg_$idx"
+                    )
+                    val choiceBorder by animateColorAsState(
+                        targetValue = if (isSelected) {
+                            successColor
+                        } else {
+                            amberBorder.copy(alpha = 0.32f)
+                        },
+                        animationSpec = tween(180),
+                        label = "spark_choice_border_$idx"
+                    )
+                    Surface(
+                        onClick = {
+                            selectedChoiceIdx = idx
+                            onSpeakBilingualPair(choice.reactionEn, choice.reactionUr, languageMode)
+                        },
+                        shape = RoundedCornerShape(14.dp),
+                        color = choiceBg,
+                        border = BorderStroke(if (isSelected) 1.8.dp else 1.dp, choiceBorder),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            .heightIn(min = 54.dp)
+                            .testTag("talk_together_choice_$idx")
                     ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = amberBorder.copy(alpha = 0.2f),
-                            modifier = Modifier.size(28.dp)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text(
-                                    text = "${idx + 1}",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = amberTitle
+                            Text(text = choice.emoji, fontSize = 24.sp)
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                if (showEnglish) {
+                                    Text(
+                                        text = choice.labelEn,
+                                        style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Ltr),
+                                        fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold,
+                                        color = if (isSelected) qaidaSuccessOnContainer(isDark) else MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                                if (showUrdu) {
+                                    UrduNastaliqText(
+                                        text = choice.labelUr.withAerab(showAerab),
+                                        fontSize = if (showEnglish) 15.sp else 17.sp,
+                                        fontWeight = if (isSelected || !showEnglish) FontWeight.Bold else FontWeight.Normal,
+                                        color = if (isSelected) qaidaSuccessOnContainer(isDark) else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        textAlign = TextAlign.Right,
+                                        lineHeightMultiplier = 1.45f,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                }
+                            }
+                            if (isSelected) {
+                                Icon(
+                                    imageVector = Icons.Filled.CheckCircle,
+                                    contentDescription = "Selected pick",
+                                    tint = successColor,
+                                    modifier = Modifier.size(20.dp)
                                 )
                             }
                         }
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                    }
+                }
+            }
+
+            // Tailored joyful reaction card
+            AnimatedVisibility(
+                visible = selectedChoice != null,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically()
+            ) {
+                if (selectedChoice != null) {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.2.dp, successColor.copy(alpha = 0.65f)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("talk_together_reaction_card")
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 12.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            if (showEnglish) {
-                                Text(
-                                    text = en,
-                                    style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Ltr),
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurface
+                            Text(text = "💬", fontSize = 22.sp)
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                if (showEnglish) {
+                                    Text(
+                                        text = selectedChoice.reactionEn,
+                                        style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Ltr),
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                                if (showUrdu) {
+                                    UrduNastaliqText(
+                                        text = selectedChoice.reactionUr.withAerab(showAerab),
+                                        fontSize = if (showEnglish) 15.sp else 17.sp,
+                                        color = if (showEnglish) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                                        textAlign = TextAlign.Right,
+                                        lineHeightMultiplier = 1.45f,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                }
+                            }
+                            IconButton(
+                                onClick = {
+                                    onSpeakBilingualPair(
+                                        selectedChoice.reactionEn,
+                                        selectedChoice.reactionUr,
+                                        languageMode
+                                    )
+                                },
+                                modifier = Modifier.testTag("talk_together_speak_reaction")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.VolumeUp,
+                                    contentDescription = "Read response aloud",
+                                    tint = successColor,
+                                    modifier = Modifier.size(18.dp)
                                 )
                             }
-                            if (showUrdu) {
-                                UrduNastaliqText(
-                                    text = ur.withAerab(showAerab),
-                                    fontSize = 16.sp,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    textAlign = TextAlign.Right,
-                                    lineHeightMultiplier = 1.45f,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            }
-                        }
-                        IconButton(
-                            onClick = {
-                                onSpeakBilingualPair(en, ur, languageMode)
-                            },
-                            modifier = Modifier.testTag("talk_together_speak_$idx")
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.VolumeUp,
-                                contentDescription = "Read question aloud",
-                                tint = amberTitle,
-                                modifier = Modifier.size(18.dp)
-                            )
                         }
                     }
                 }
@@ -595,6 +780,7 @@ fun StoryCompletionCard(
     totalPages: Int,
     quizSolved: Boolean,
     wordMatchSolved: Boolean,
+    gamesSolvedCount: Int = if (wordMatchSolved) 1 else 0,
     nextStoryTitle: String?,
     isDark: Boolean,
     onMarkRead: () -> Unit,
@@ -632,16 +818,35 @@ fun StoryCompletionCard(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                val isUrduOnlyCompletion = !showEnglish && showUrdu
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceEvenly
                 ) {
-                    MiniCheckPill(label = "Pages $pagesVisited/$totalPages", done = allPagesVisited, successColor = successColor)
+                    MiniCheckPill(
+                        label = if (isUrduOnlyCompletion) "صفحات $pagesVisited/$totalPages" else "Pages $pagesVisited/$totalPages",
+                        done = allPagesVisited,
+                        successColor = successColor
+                    )
                     if (story.question != null) {
-                        MiniCheckPill(label = "Quiz", done = quizSolved, successColor = successColor)
+                        MiniCheckPill(
+                            label = if (isUrduOnlyCompletion) "سوال" else "Quiz",
+                            done = quizSolved,
+                            successColor = successColor
+                        )
                     }
                     if (story.vocabulary.size >= 3) {
-                        MiniCheckPill(label = "Match", done = wordMatchSolved, successColor = successColor)
+                        val gamePillLabel = when {
+                            isUrduOnlyCompletion && gamesSolvedCount > 0 -> "کھیل $gamesSolvedCount/4"
+                            isUrduOnlyCompletion -> "کھیل"
+                            gamesSolvedCount > 0 -> "Games $gamesSolvedCount/4"
+                            else -> "Games"
+                        }
+                        MiniCheckPill(
+                            label = gamePillLabel,
+                            done = gamesSolvedCount > 0 || wordMatchSolved,
+                            successColor = successColor
+                        )
                     }
                 }
 
@@ -658,95 +863,128 @@ fun StoryCompletionCard(
                             .heightIn(min = 54.dp)
                             .testTag("story_mark_read_button")
                     ) {
-                    Icon(
-                        imageVector = Icons.Filled.Star,
-                        contentDescription = null,
-                        tint = QaidaGoldStar,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "I Read This Story! (+1 Star)",
-                        fontWeight = FontWeight.ExtraBold
-                    )
-                }
-            } else {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    if (showEnglish) {
-                        Text(
-                            text = "Story Complete! Great Job! ⭐",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = qaidaSuccessOnContainer(isDark)
-                        )
-                    }
-                    if (showUrdu) {
-                        UrduNastaliqText(
-                            text = "شاباش! آپ نے پوری کہانی مکمل کر لی۔",
-                            fontSize = if (showEnglish) 15.sp else 18.sp,
-                            fontWeight = if (showEnglish) FontWeight.Normal else FontWeight.Bold,
-                            color = qaidaSuccessOnContainer(isDark),
-                            lineHeightMultiplier = 1.45f
-                        )
-                    }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    OutlinedButton(
-                        onClick = onReadAgain,
-                        shape = RoundedCornerShape(14.dp),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 48.dp)
-                            .testTag("story_read_again_button")
-                    ) {
                         Icon(
-                            imageVector = Icons.Filled.Replay,
+                            imageVector = Icons.Filled.Star,
                             contentDescription = null,
-                            modifier = Modifier.size(18.dp)
+                            tint = QaidaGoldStar,
+                            modifier = Modifier.size(20.dp)
                         )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = "Read Again",
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-
-                    if (onReadNext != null && !nextStoryTitle.isNullOrBlank()) {
-                        Button(
-                            onClick = onReadNext,
-                            shape = RoundedCornerShape(14.dp),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = successColor),
-                            modifier = Modifier
-                                .weight(1.2f)
-                                .heightIn(min = 48.dp)
-                                .testTag("story_read_next_button")
-                        ) {
-                            Text(
-                                text = "Next Story",
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                fontWeight = FontWeight.ExtraBold
+                        Spacer(modifier = Modifier.width(8.dp))
+                        if (isUrduOnlyCompletion) {
+                            UrduNastaliqText(
+                                text = "میں نے یہ کہانی پڑھ لی! (+1 ستارہ)",
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White,
+                                lineHeightMultiplier = 1.42f,
+                                maxLines = 1
                             )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
+                        } else {
+                            Text(
+                                text = "I Read This Story! (+1 Star)",
+                                fontWeight = FontWeight.ExtraBold
                             )
                         }
                     }
-                }
+                } else {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        if (showEnglish) {
+                            Text(
+                                text = "Story Complete! Great Job! ⭐",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = qaidaSuccessOnContainer(isDark)
+                            )
+                        }
+                        if (showUrdu) {
+                            UrduNastaliqText(
+                                text = "شاباش! آپ نے پوری کہانی مکمل کر لی۔",
+                                fontSize = if (showEnglish) 15.sp else 18.sp,
+                                fontWeight = if (showEnglish) FontWeight.Normal else FontWeight.Bold,
+                                color = qaidaSuccessOnContainer(isDark),
+                                lineHeightMultiplier = 1.45f
+                            )
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = onReadAgain,
+                            shape = RoundedCornerShape(14.dp),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .testTag("story_read_again_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Replay,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            if (isUrduOnlyCompletion) {
+                                UrduNastaliqText(
+                                    text = "دوبارہ پڑھیں",
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    lineHeightMultiplier = 1.42f,
+                                    maxLines = 1
+                                )
+                            } else {
+                                Text(
+                                    text = "Read Again",
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+
+                        if (onReadNext != null && !nextStoryTitle.isNullOrBlank()) {
+                            Button(
+                                onClick = onReadNext,
+                                shape = RoundedCornerShape(14.dp),
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = successColor),
+                                modifier = Modifier
+                                    .weight(1.2f)
+                                    .heightIn(min = 48.dp)
+                                    .testTag("story_read_next_button")
+                            ) {
+                                if (isUrduOnlyCompletion) {
+                                    UrduNastaliqText(
+                                        text = "اگلی کہانی",
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White,
+                                        lineHeightMultiplier = 1.42f,
+                                        maxLines = 1
+                                    )
+                                } else {
+                                    Text(
+                                        text = "Next Story",
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        fontWeight = FontWeight.ExtraBold
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+                    }
                 }
             }
 

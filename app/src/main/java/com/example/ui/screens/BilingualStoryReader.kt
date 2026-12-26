@@ -75,6 +75,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -168,6 +169,7 @@ fun BilingualStoryReader(
     var selectedVocabId by rememberSaveable(story.id) { mutableStateOf<String?>(null) }
     var visitedPages by remember(story.id) { mutableStateOf(setOf(0)) }
     var wordMatchSolved by rememberSaveable(story.id) { mutableStateOf(false) }
+    var gamesSolvedCount by rememberSaveable(story.id) { mutableIntStateOf(0) }
     val showEnglish = languageMode == "both" || languageMode == "en"
     val showUrdu = languageMode == "both" || languageMode == "ur"
     val isThisStoryPlaying = isStoryPlaying && activeStoryId == story.id
@@ -879,17 +881,22 @@ fun BilingualStoryReader(
                 }
             }
 
-            // 5. Interactive Bilingual Word Match Game
+            // 5. Interactive Play & Learn Vocabulary Games Hub (Match, Listen, Build, Memory Flip)
             if (story.vocabulary.size >= 3) {
                 item {
-                    WordMatchMiniGameCard(
-                        storyId = story.id,
+                    VocabGamesHubCard(
+                        hubKey = story.id,
                         vocabulary = story.vocabulary,
+                        languageMode = languageMode,
                         showAerab = showAerab,
                         accent = accent,
                         isDark = isDark,
                         onSpeakText = onSpeakText,
-                        onAllMatchedChange = { wordMatchSolved = it }
+                        onSpeakLetter = onSpeakLetter,
+                        onSolvedCountChange = { count ->
+                            gamesSolvedCount = count
+                            wordMatchSolved = count > 0
+                        }
                     )
                 }
             }
@@ -937,6 +944,7 @@ fun BilingualStoryReader(
                     totalPages = totalBookPages,
                     quizSolved = quizSolved,
                     wordMatchSolved = wordMatchSolved,
+                    gamesSolvedCount = gamesSolvedCount,
                     nextStoryTitle = nextStoryTitle,
                     isDark = isDark,
                     onMarkRead = { onMarkStoryRead(story.id) },
