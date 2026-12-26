@@ -743,6 +743,9 @@ def process_batch_result_item(
 
     pcm, sample_rate = extracted
     pcm, trimmed_burst = clean_tts_pcm(pcm, sample_rate)
+    duration_sec = (len(pcm) // 2) / max(1, sample_rate)
+    if duration_sec > 25.0:
+        return False, 0, False, f"{clip_hash[:10]}: runaway audio ({duration_sec:.1f}s) — re-run to regenerate"
     if is_swallowed_pcm(pcm, sample_rate):
         return False, 0, False, f"{clip_hash[:10]}: audio swallowed/too quiet — re-run to regenerate"
     out_path = out_dir / f"{clip_hash}.{fmt}"

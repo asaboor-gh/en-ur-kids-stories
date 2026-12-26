@@ -394,7 +394,7 @@ class StoriesViewModel(application: Application) : AndroidViewModel(application)
 
     fun markStoryRead(storyId: String) {
         clearStoryPlaybackState()
-        soundEngine.speakShabash("بہت خوب!", "Great reading!")
+        soundEngine.speakShabash("بہت خوب!", "Great reading!", _languageMode.value)
         viewModelScope.launch { progressStore.markStoryRead(storyId) }
     }
 
@@ -404,7 +404,7 @@ class StoriesViewModel(application: Application) : AndroidViewModel(application)
         _storyQuestionAnswers.update { it + (story.id to selectedIndex) }
         if (isCorrect) {
             clearStoryPlaybackState()
-            soundEngine.speakShabash("بالکل درست جواب!", "Correct answer!")
+            soundEngine.speakShabash("بالکل درست جواب!", "Correct answer!", _languageMode.value)
             if (rewardedStoryQuestions.add(story.id)) {
                 viewModelScope.launch { progressStore.addQuizStar(1) }
             }

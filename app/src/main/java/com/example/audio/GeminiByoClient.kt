@@ -234,7 +234,7 @@ class GeminiByoClient {
         }
 
         val jsonInstruction =
-            FirebaseAiClient.buildBilingualStoryPrompt(category, topicHint, avoidTitles) +
+            BilingualStoryParser.buildBilingualStoryPrompt(category, topicHint, avoidTitles) +
                 " Return ONLY valid JSON matching this exact structure (no markdown fences): " +
                 """{"titleUrdu":"...","englishTitle":"...","subtitleUrdu":"...","englishSubtitle":"...","emoji":"...","lines":[{"urdu":"...","ttsUrdu":"...","roman":"...","english":"..."}],"moralUrdu":"...","moralTtsUrdu":"...","moralRoman":"...","englishMoral":"...","vocabulary":[{"urdu":"...","ttsUrdu":"...","english":"...","roman":"...","exampleUrdu":"...","exampleEnglish":"...","meaningEnglish":"...","meaningUrdu":"...","originEnglish":"...","originUrdu":"...","emoji":"..."}],"question":{"promptUrdu":"...","promptEnglish":"...","optionsUrdu":["...","...","..."],"optionsEnglish":["...","...","..."],"correctIndex":0}}"""
 
@@ -282,7 +282,7 @@ class GeminiByoClient {
                                 .removePrefix("```")
                                 .removeSuffix("```")
                                 .trim()
-                            val story = FirebaseAiClient.parseBilingualStoryJson(cleanJson, category)
+                            val story = BilingualStoryParser.parseBilingualStoryJson(cleanJson, category)
                             if (story != null) {
                                 return@withContext DailyGenResult.Success(story)
                             }

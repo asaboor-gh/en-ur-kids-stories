@@ -276,29 +276,37 @@ class QaidaSoundEngine(
         )
     }
 
-    fun speakShabash(extraUrdu: String = "", extraPhonetic: String = "") {
+    fun speakShabash(
+        extraUrdu: String = "",
+        extraEnglish: String = "",
+        languageMode: String = "both"
+    ) {
         if (!soundEnabled) return
         playSuccessFanfare()
-        val hasBundledShabash = speechPlayer.isBundled("شاباش!")
-        val urdu = if (hasBundledShabash) {
-            "شاباش!"
-        } else if (extraUrdu.isNotBlank()) {
-            "شاباش! $extraUrdu"
-        } else {
-            "شاباش!"
+        if (languageMode == "en") {
+            val englishPraise = extraEnglish.ifBlank { "Great job!" }
+            speechPlayer.speak(
+                urduText = englishPraise,
+                phoneticFallback = englishPraise,
+                initialDelayMs = 360L,
+                allowGeminiTts = false,
+                languageCode = "en-US"
+            )
+            return
         }
-        val phonetic = if (hasBundledShabash) {
-            "Shabash!"
-        } else if (extraPhonetic.isNotBlank()) {
-            "Shabash! $extraPhonetic"
-        } else {
-            "Shabash!"
+        val combinedUrdu = if (extraUrdu.isNotBlank()) "شاباش! $extraUrdu" else "شاباش!"
+        val urdu = when {
+            speechPlayer.isBundled(combinedUrdu, "ur-PK") -> combinedUrdu
+            speechPlayer.isBundled("شاباش!", "ur-PK") -> "شاباش!"
+            else -> combinedUrdu
         }
+        val phonetic = if (extraEnglish.isNotBlank()) "Shabash! $extraEnglish" else "Shabash!"
         speechPlayer.speak(
             urduText = urdu,
             phoneticFallback = phonetic,
             initialDelayMs = 360L,
-            allowGeminiTts = false
+            allowGeminiTts = false,
+            languageCode = "ur-PK"
         )
     }
 

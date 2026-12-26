@@ -21,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.audio.configureAppCheck
 import com.example.data.BilingualStoriesData
 import com.example.ui.StoriesViewModel
 import com.example.ui.components.LocalSpeechStatus
@@ -33,7 +32,6 @@ import com.example.ui.theme.UrduQaidaTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        configureAppCheck(this, intent)
         enableEdgeToEdge()
         setContent {
             UrduQaidaTheme {

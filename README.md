@@ -1,144 +1,89 @@
-# Urdu Qaida (اُردو قاعدہ)
+# English Urdu Stories for Kids
 
-An interactive, RTL-first **Urdu Qaida** Android app built with Kotlin and Jetpack Compose (Material 3) for young learners (Grade 1–2 foundational Urdu curriculum). Features Nastaleeq typography, offline-first phonics and practice, a calligraphy tracing slate, moral stories with comprehension checks, interactive quiz games, a kid-safe **Gup Shup** chat tutor, and PIN-protected parent controls.
+An illustrated, offline-first **bilingual English & Urdu storybook** Android app built with Kotlin and Jetpack Compose (Material 3) for young readers. Features **18 handcrafted Classic & Islamic stories**, authentic **Mehr Nastaliq** Urdu typography, bundled offline **Gemini TTS** narration, interactive vocabulary & word-origin cards, post-story activities, and PIN-protected Parent Controls.
 
 ## Features
 
-### 1. Home (`گھر`)
-- Welcoming Urdu Nastaleeq dashboard featuring **Mithu** the mascot, daily word highlight, star milestones, and quick progress tracking (letters learned, traced letters, and words built).
-- Adaptive layout supporting phones, foldables, and tablets (`NavigationBar` on compact screens, `NavigationRail` on expanded screens).
+### 1. Bilingual Story Library (18 Offline Stories)
+- **9 General Moral Stories** (e.g., *The Thirsty Crow*, *The Greedy Dog*, *Unity Is Strength*, *The Lion and the Mouse*, *The Truthful Boy*, *The Ant and the Dove*, *The Honest Woodcutter*, and more).
+- **9 Islamic Stories** (e.g., *Starting with Bismillah*, *Saying Alhamdulillah*, *Kindness to a Thirsty Dog*, *Prophet Yunus & the Whale*, *Prophet Nuh's Ark*, *The Spring of Zamzam*, *Helping Parents*, and more).
+- **Instant Category & Language Switching**: Filter between **All**, **General**, and **Islamic** stories, and read in **Both (English + Urdu)**, **English Only**, or **Urdu Only** mode.
+- **Optional Aerab (`اِعراب`) Toggle**: Show or hide Urdu short-vowel diacritics while reading in Urdu or Bilingual mode.
 
-### 2. Letters & Sounds (`حروف`)
-- **Alphabet Board (`حروفِ تہجی`)**: Full Urdu letter board and detail cards with phonics audio, initial/medial/final half-shapes, letter families, and Qaida vocabulary words.
-- **Sounds (`بھاری، حرکات و عِلّت`)**: Dedicated interactive practice for aspirated *Bhaari* letters (`بھ`, `پھ`, etc.), *Harkaat* (short vowels / diacritics), and long vowels (*Huroof-e-Illat*).
+### 2. Illustrated Page-by-Page Story Reader
+- Custom watercolor illustrations for every story scene.
+- **Full Story Read-Aloud** with synchronized page highlighting, adjustable speed (**Slow**, **Normal**, **Fast**), and tap-to-hear narration on every English line, Urdu line, and illustration.
+- **Moral of the Story** page at the end of every tale.
 
-### 3. Reading (`پڑھیں`)
-- **Word Building (`جوڑ توڑ`)**: Switch between *Jorh* (join letters to build a word) and *Torh* (break a word into its ordered letters) with hints and audio playback.
-- **Sentences (`جملے`)**: Short, vocalized Urdu sentences with English translations (LTR-aligned punctuation) and read-tracking.
-- **Moral Stories (`کہانیاں`)**: Multi-line stories with full playback, story morals, and end-of-story comprehension questions with an animated **Shabash (`شاباش!`)** star celebration on correct answers.
+### 3. Interactive Word Learning & Post-Story Activities
+- **Story Vocabulary Cards**: Expandable 3-tab learning cards (**Origin**, **Letters**, **Example**) with tappable English A–Z and Urdu letter tiles, audio pronunciation, and personal bookmarking (**Saved Words**).
+- **Match the Words Mini-Game**: Connect English and Urdu story words with instant audio feedback.
+- **Story Quiz**: Bilingual comprehension check with star rewards and praise audio.
+- **Talk Together**: Parent–child reflection questions with read-aloud narration.
 
-### 4. Basics Library (`خزانہ`)
-- Contiguous reference library covering Urdu **Counting 1–20**, **Shapes**, **Colors**, **Days of the Week**, **Themed Vocabulary**, **Word Pairs & Rhyme Families**, and **Good Manners (`آداب`)**.
+### 4. Offline-First Audio Architecture
+- **100% Offline Built-In Stories**: Pre-generated **Gemini TTS (`Aoede` voice)** `.m4a` clips are bundled directly inside `app/src/main/assets/qaida_audio/` for all 18 built-in stories, vocabulary words, example sentences, word origins, letters, quiz prompts, Talk Together prompts, and praise—playing instantly offline with zero network calls.
+- **On-Device Fallback**: Any unbundled phrase gracefully falls back to on-device Android Text-to-Speech (`en-US` / `ur-PK`).
+- **Optional "Today's New Story" (Parent BYOK)**: Parents can optionally add their own Gemini API key in Parent Controls to create fresh kid-safe bilingual stories on demand. Newly generated stories use the parent's key for story text and cached Gemini TTS audio (memory + persistent disk LRU cache).
 
-### 5. Practice & Gup Shup (`مشق`)
-- **Interactive Games (`کھیل اور مشق`)**: Listen-and-pick quizzes, memory match, category sort, cloze fill-in-the-blank, sentence builder, count-and-pick, and more.
-- **Gup Shup (`گپ شپ • بولنے اور لکھنے کی مشق`)**: RTL chat and speaking practice powered offline by a built-in Urdu engine, or optionally upgraded with a parent's own Gemini API key. Includes whole-word kid-safety filtering on inputs and outputs to reduce false positives.
-
-### 6. Calligraphy Tracing Slate (`لکھائی کی تختی`)
-- Full-screen slanted *Qalam* (calligraphy nib) and simple marker tracing canvas with optional guide overlays, undo, clear, audio playback, and completion stars.
-
-## Voice, Caching & Offline-First Design
-
-- **Bundled-First Static Lessons**: Pre-generated Gemini `Aoede` clips placed in `app/src/main/assets/qaida_audio/` always play **first** (0 ms, offline, 0 tokens) for all static lessons, stories, games, and `"شاباش!"`—even with no API key or with Device TTS selected.
-- **Offline Core**: Every unbundled or fallback phrase also works completely offline using on-device Android Text-to-Speech (TTS).
-- **Exclusive Live/Unbundled Voice Mode**: For dynamic speech (such as **Gup Shup** replies) or any unbundled clip, parents choose strictly between **Device TTS** or **Gemini AI Voice** (never both silently burning tokens).
-- **Persistent Two-Tier Audio Cache**: When Gemini AI voice is enabled for dynamic speech, synthesized clips are cached in memory (24 MB LRU) and persistently on device disk (80 MB LRU under `cacheDir/gemini_tts_cache/`), keeping API usage conservative across app restarts.
-
-## Parent Controls & Security
-
-All parent settings live inside a **PIN-protected** dialog (always rendered LTR English for smooth key/PIN entry):
-- **Bring-Your-Own-Key (BYOK) Gemini Setup**: No developer API key is bundled in the app or APK. Parents can optionally enter their own Gemini API key, which is:
-  - Encrypted at rest with **Android Keystore (`AES/GCM/NoPadding`)**
-  - Excluded from Android cloud backup and device transfer (`backup_rules.xml` & `data_extraction_rules.xml`)
-  - Sent exclusively via the `x-goog-api-key` HTTP header (never in URLs or logs)
-- **Parent PIN Protection**: 4–8 digit PIN stored as a salted `PBKDF2WithHmacSHA256` hash with attempt limiting and temporary lockout. Biometric authentication support is available where supported by the device.
-- **Daily App Screen Timer**: Parents can set a daily foreground usage limit (presets: Off, 15, 30, 45, 60 min), monitor time used, and reset today's timer at any time. When time is up, a calm break screen pauses audio and prompts for parent unlock.
+### 5. Parent Controls & Kid-Safety
+All parent settings live inside a **PIN-protected** dialog (with optional Biometric unlock):
+- **Bring-Your-Own-Key (BYOK) Gemini Setup**: No developer API key is bundled in the APK. Parent keys are encrypted at rest with **Android Keystore (`AES/GCM/NoPadding`)**, excluded from cloud backup (`backup_rules.xml` & `data_extraction_rules.xml`), and sent exclusively in the `x-goog-api-key` HTTP header.
+- **Parent PIN**: 4–8 digit PIN stored as a salted `PBKDF2WithHmacSHA256` hash with lockout protection.
+- **Reading Stats & Cache Management**: View stories read, stars earned, saved words, and clear cached AI-story audio at any time.
 
 ## Tech Stack
 
 - **Language**: Kotlin
 - **UI**: Jetpack Compose + Material Design 3 (M3), **Mehr Nastaliq Web v2.0** (Urdu) & **Nunito** (English) bundled fonts
-- **Architecture**: MVVM (`ViewModel`, `StateFlow`, `collectAsStateWithLifecycle`)
-- **Navigation**: Jetpack Navigation Compose (5-tab hub + full-screen Tracing Slate)
-- **Persistence**: `SharedPreferences` (progress, timer, Android Keystore-encrypted BYOK config) and DataStore Preferences
+- **Architecture**: MVVM (`StoriesViewModel`, `StateFlow`, `collectAsStateWithLifecycle`)
+- **Media & Images**: Coil Compose, Android `MediaPlayer`, `AudioTrack`, and `TextToSpeech`
+- **Persistence**: DataStore Preferences (progress, saved words, reading settings) and Android Keystore-encrypted `SharedPreferences` (parent PIN & optional BYOK key)
 - **Testing**: JUnit 4, Kotlinx Coroutines Test, Robolectric
 
 ## Project Structure
 
 ```text
 app/src/main/java/com/example/
-├── MainActivity.kt              # 5-tab adaptive shell, lifecycle timer hook & overlays
-├── audio/                       # Gemini BYOK REST client, 2-tier TTS cache, offline Urdu engine, pronunciation & voice recorder
-├── data/                        # Curriculum repositories, progress store, daily timer store & encrypted key/PIN store
+├── MainActivity.kt              # Top-level scaffold, top bar & story shell
+├── audio/                       # Bundled .m4a player, UnifiedSpeechPlayer, Gemini BYOK client, TTS cache & Urdu vocalizer
+├── data/                        # 18 bilingual stories, word origins, models, DataStore progress & encrypted parent store
 └── ui/
-    ├── QaidaViewModel.kt        # Central state & business logic
-    ├── components/              # Gup Shup chat, Parent settings dialog, break overlay, games & RTL helpers
-    ├── screens/                 # Home, Letters & Sounds, Reading, Library, Practice & Tracing screens
+    ├── StoriesViewModel.kt      # Central state, playback sequencing, quiz/vocab logic & parent actions
+    ├── components/              # Top bar, Parent Controls dialog, biometric auth & RTL/Nastaliq helpers
+    ├── screens/                 # Story library, page-by-page reader, vocab cards, activities & illustrations
     └── theme/                   # Material 3 color schemes, typography & shapes
 ```
 
-## Running Locally & Building a Signed APK
+## Running Locally & Building for Release
 
 **Prerequisites:** [Android Studio](https://developer.android.com/studio) (AGP 9.x / JDK 11+)
 
-1. Open the exported project root folder in Android Studio and let Gradle sync (no `google-services.json` or `.env` key is required; `googleServices.missing.passthrough=true` is already enabled).
-2. **Debug run:** Click **Run (▶)** on an emulator or device (`minSdk 24`, `targetSdk 36`, `versionCode 31`).
-3. **Signed Release APK / Play Store Bundle (minimal effort):**
-   - **Recommended (Android Studio UI):** Open **Build → Generate Signed App Bundle / APK…**, choose **APK** (for direct install) or **Android App Bundle** (for Play Store), select your `.jks` keystore (or click **Create new…**), pick the **`release`** build variant, and click **Finish**. Android Studio signs the output directly without modifying `app/build.gradle.kts`.
-   - **Or CLI / CI:** Export `KEYSTORE_PATH`, `STORE_PASSWORD`, and `KEY_PASSWORD` (alias `upload`), then run `./gradlew :app:assembleRelease` or `./gradlew :app:bundleRelease`.
-4. **Keystores & security:** Keystores (`debug.keystore`, `*.jks`) and `local.properties` stay excluded from Git. All static offline audio (1,017 `.m4a` clips) is already bundled in `app/src/main/assets/qaida_audio/`.
-5. *(Optional)* Parents can enter their own Gemini API key inside the app's **Parent Settings** dialog (encrypted at rest via Android Keystore).
+1. Open the project root in Android Studio and let Gradle sync (no `.env` or `google-services.json` is required).
+2. **Debug run:** Click **Run (▶)** on an emulator or device (`minSdk 24`, `targetSdk 36`).
+3. **Signed Release APK / App Bundle:**
+   - Open **Build → Generate Signed App Bundle / APK…**, choose **Android App Bundle** (for Google Play) or **APK**, select your `.jks` keystore, choose the **`release`** build variant, and click **Finish**.
+   - Or via CLI/CI: export `KEYSTORE_PATH`, `STORE_PASSWORD`, and `KEY_PASSWORD` (alias `upload`), then run `./gradlew :app:bundleRelease` or `./gradlew :app:assembleRelease`.
 
-### Running Tests
+### Running Tests & Manifest Audit
 
 ```bash
 ./gradlew :app:testDebugUnitTest
 ```
 
-### Bundled Offline Audio (Build Voices Inside Android Studio)
+`QaidaAudioManifestExporterTest` automatically regenerates `scripts/qaida_audio_manifest.json` from the Kotlin curriculum and prints an `AUDIO_AUDIT` summary verifying bundled `.m4a` coverage.
 
-Static Urdu lessons, stories, games, and `"شاباش!"` can be pre-generated once with your own Gemini API key (`Aoede` voice) and committed into `app/src/main/assets/qaida_audio/` so they play instantly offline with **0 tokens** while keeping live Gemini for **Gup Shup chat**.
+### Regenerating or Updating Bundled Offline Audio
 
-**You do not need to install Gradle separately** — Android Studio already includes it, and `scripts/qaida_audio_manifest.json` is already kept up to date in the repo.
-
-#### Prerequisites
-- **Python 3.9+** (standard library only — no `pip install` needed)
-- **ffmpeg** (compresses audio into tiny `.m4a` files; optional if you pass `--format wav`):
-  - macOS: `brew install ffmpeg`
-  - Windows: `winget install ffmpeg`
-  - Ubuntu/Debian: `sudo apt install ffmpeg`
-- Your own **Gemini API key** (kept only in your terminal environment — never committed to Git)
-
-#### Step 1 (Only when lessons change): Refresh the Sound Manifest
-If you added or edited Urdu text in the Kotlin curriculum:
-- **Inside Android Studio (Windows, macOS, or Linux):** Open `app/src/test/java/com/example/QaidaAudioManifestExporterTest.kt` and click the green **Run (▶)** button next to the class name. Android Studio runs its built-in Gradle and updates `scripts/qaida_audio_manifest.json`.
-- **Or on macOS / Linux terminal:** Pass `--refresh` to the Python command below (which runs `./gradlew` automatically; Windows users should use the green **Run (▶)** button in Android Studio since this repo does not include `gradlew.bat`).
-
-#### Step 2: Generate the Voices in Android Studio's Terminal
-Open the **Terminal** tab at the bottom of Android Studio and run:
-
-- **macOS / Linux:**
-  ```bash
-  export GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
-  python3 scripts/generate_qaida_audio.py --dry-run        # preview count (0 API calls)
-  python3 scripts/generate_qaida_audio.py --limit 5        # quick sync test of 5 clips
-  python3 scripts/generate_qaida_audio.py --batch          # RECOMMENDED: generate ALL remaining clips in 1 Batch API job (50% cost, bypasses 100 RPD cap)
-  ```
-
-- **Windows (PowerShell):**
-  ```powershell
-  $env:GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
-  python3 scripts/generate_qaida_audio.py --dry-run        # preview count (0 API calls)
-  python3 scripts/generate_qaida_audio.py --limit 5        # quick sync test of 5 clips
-  python3 scripts/generate_qaida_audio.py --batch          # RECOMMENDED: generate ALL remaining clips in 1 Batch API job (50% cost, bypasses 100 RPD cap)
-  ```
-
-- **Resuming a Batch Job:** You can press `Ctrl+C` (or pass `--batch-no-wait`) after submitting, then come back anytime and run `python3 scripts/generate_qaida_audio.py --batch-resume` to download, clean, and encode all finished `.m4a` clips automatically.
-
-#### Useful Options & Updating Later
-- **Resumable:** Already-generated files in `app/src/main/assets/qaida_audio/` are skipped automatically, so if you add new lessons later, re-running only generates missing or new clips (pass `--force` to regenerate existing clips).
-- **Models & Formats:** Defaults to `gemini-3.8-flash-tts` and `.m4a` (AAC 32 kbps) with automatic end-of-clip static-burst trimming; use `--model gemini-3.8-flash-lite-tts`, `--format ogg` (Opus 24 kbps), or `--format wav` (no `ffmpeg` needed) if desired.
-- **Categories & Cleanup:** Filter with `--category praise --category letters`, or pass `--prune` to remove audio files whose phrases were removed or edited.
-- **Sync back:** Commit and push `app/src/main/assets/qaida_audio/` (and `scripts/qaida_audio_manifest.json` if refreshed) to GitHub — **never** commit your API key — then sync in AI Studio or rebuild in Android Studio. See [`scripts/README.md`](scripts/README.md) for the script reference.
+- **GitHub Actions (Recommended):** Add `GEMINI_API_KEY` in GitHub **Settings → Secrets and variables → Actions**, then run **Actions → Bundle Offline Story Audio (Gemini Batch TTS)** (uses `gemini-3.8-flash-tts` via Gemini Batch API at 50% cost and commits new `.m4a` clips automatically).
+- **Local Terminal:** See [`scripts/README.md`](scripts/README.md) for Python/ffmpeg usage.
 
 ## Permissions Used
 
-- `INTERNET` — Used only when a parent explicitly configures their own Gemini API key for Gup Shup chat or Gemini AI voice.
-- `RECORD_AUDIO` — Requested at runtime only when a user taps the microphone for voice practice in Gup Shup.
-- `USE_BIOMETRIC` — Optional convenience unlock for parent settings.
+- `INTERNET` — Used strictly when a parent adds their own Gemini API key to generate a new story ("Today's New Story") and stream/cache its narration. All 18 built-in stories work 100% offline.
+- `USE_BIOMETRIC` — Optional convenience unlock for Parent Controls.
 
 ## Typography & Licenses
 
 - **Mehr Nastaliq Web (v2.0)** (`app/src/main/res/font/mehr_nastaliq_web.ttf`) — Used for Urdu script across the app. Calligraphy by **Nasrullah Mher**, OpenType development by **M. Zeeshan Nasar** ([Mehr Type](https://mehrtype.blogspot.com/)) in collaboration with the **Center for Speech and Language Technologies (CSaLT), Information Technology University (ITU), Lahore, Pakistan**. Licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-- **Nunito** (`app/src/main/res/font/nunito.ttf`) — Used for English UI labels and embedded Latin text inside Urdu strings, licensed under the SIL Open Font License 1.1.
-
+- **Nunito** (`app/src/main/res/font/nunito.ttf`) — Used for English UI labels and story text, licensed under the SIL Open Font License 1.1.
