@@ -15,13 +15,13 @@ class BilingualStoriesTest {
     private val devanagariRegex = Regex("[\\u0900-\\u097F]")
 
     @Test
-    fun allEighteenBilingualStoriesAreCompleteAndClean() {
+    fun allBuiltInBilingualStoriesAreCompleteAndClean() {
         val stories = BilingualStoriesData.allStories
-        assertEquals("Expected 18 bilingual stories", 18, stories.size)
+        assertEquals("Expected 19 bilingual stories", 19, stories.size)
 
         val generalCount = stories.count { it.category == StoryCategory.GENERAL }
         val islamicCount = stories.count { it.category == StoryCategory.ISLAMIC }
-        assertEquals("Expected 9 General stories", 9, generalCount)
+        assertEquals("Expected 10 General stories", 10, generalCount)
         assertEquals("Expected 9 Islamic stories", 9, islamicCount)
 
         stories.forEach { story ->

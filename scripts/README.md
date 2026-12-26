@@ -1,8 +1,8 @@
 # Bundled Offline Bilingual Stories Audio Generator
 
-Generate all static English & Urdu audio clips for the **18 built-in stories** (titles, pages, morals, learning words, example sentences, word origins, quiz questions, Talk Together prompts, Urdu & English letters, and praise) **once** via the Gemini TTS Batch API (`Aoede` voice) and bundle them directly inside `app/src/main/assets/qaida_audio/`.
+Generate all static English & Urdu audio clips for the **19 built-in stories** (titles, pages, morals, learning words, example sentences, word origins, quiz questions, Talk Together prompts, Urdu & English letters, and praise) **once** via the Gemini TTS Batch API (`Aoede` voice) and bundle them directly inside `app/src/main/assets/qaida_audio/`.
 
-- **18 built-in stories & words:** play **100% offline** (bundled `.m4a` clips first, instant on-device TTS fallback, zero API calls).
+- **19 built-in stories & words:** play **100% offline** (bundled `.m4a` clips first, instant on-device TTS fallback, zero API calls).
 - **Today's New Story:** connects online only when a parent adds their own personal Gemini API key in Parent Settings, and caches its generated clips locally.
 
 ## Option 1: Zero-Laptop Cloud Bundling (GitHub Actions)
@@ -10,7 +10,7 @@ Generate all static English & Urdu audio clips for the **18 built-in stories** (
 2. In your GitHub repo, open **Settings → Secrets and variables → Actions** and add **`GEMINI_API_KEY`**.
 3. Open the **Actions** tab → **Bundle Offline Story Audio (Gemini Batch TTS)** → tap **Run workflow** (uses `gemini-3.8-flash-tts` by default).
 4. GitHub Actions runs `python3 scripts/generate_qaida_audio.py --batch --prune` in the cloud and commits all `.m4a` clips directly into `app/src/main/assets/qaida_audio/`.
-5. Pull/sync back in AI Studio — your app now has all 960 clips bundled offline with zero API keys in the APK.
+5. Pull/sync back in AI Studio — your app now has all clips bundled offline with zero API keys in the APK.
 
 ## Option 2: Running Locally (Terminal)
 Prerequisites: **Python 3.9+** and **ffmpeg**.

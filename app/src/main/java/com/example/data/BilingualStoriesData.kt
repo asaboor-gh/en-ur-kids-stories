@@ -4,7 +4,7 @@ package com.example.data
  * Rich bilingual English & Urdu short story library designed for a 6-year-old reader.
  *
  * Includes:
- * - 9 classic General moral stories (flowing 8-line story arcs with connected beginnings, middles, & endings)
+ * - 10 classic & family General moral stories (flowing 8-line story arcs with connected beginnings, middles, & endings)
  * - 9 heartwarming Islamic stories (authentic, respectful, child-friendly 8-line narratives)
  *
  * Every story includes:
@@ -15,6 +15,84 @@ package com.example.data
 object BilingualStoriesData {
 
     val generalStories: List<StoryLesson> = listOf(
+        StoryLesson(
+            id = "story_three_homes",
+            titleUrdu = "ایک دل میں تین گھر",
+            subtitleUrdu = "خاندانی کہانی • کشمیر، پاکستان اور امریکہ",
+            englishTitle = "Three Homes in One Heart",
+            englishSubtitle = "Family Story • Kashmir, Pakistan & USA",
+            emoji = "🗺️",
+            colorHex = 0xFF0284C7,
+            category = StoryCategory.GENERAL,
+            lines = listOf(
+                StoryLine(
+                    urdu = "ایک روشن صبح کسی نے حاشر سے پوچھا، 'آپ کہاں سے ہیں؟' وہ مسکرا کر بولا، 'میں امریکہ، کشمیر، پاکستان—بلکہ ہر جگہ سے ہوں!'",
+                    ttsUrdu = "ایک روشَن صُبح کِسی نے حاشِر سے پُوچھا، آپ کَہاں سے ہیں؟ وہ مُسکُرا کَر بولا، مَیں اَمریکہ، کَشمیر، پاکِستان، بَلکِہ ہَر جَگہ سے ہُوں!",
+                    romanForTts = "Aik roshan subah kisi ne Hashir se poocha, aap kahan se hain? Woh muskura kar bola, mein America, Kashmir, Pakistan, balkeh har jagah se hoon!",
+                    english = "One sunny morning, someone asked Hashir, “Where are you from?” He grinned wide: “I’m from the United States, Kashmir, Pakistan—everywhere!”"
+                ),
+                StoryLine(
+                    urdu = "میں اور میرا چھوٹا بھائی یہاں امریکہ میں پیدا ہوئے، جہاں ہم ہرے پارک میں کھیلتے اور سائیکل چلاتے ہیں۔",
+                    ttsUrdu = "مَیں اَور میرا چھوٹا بھائی یَہاں اَمریکہ میں پَیدا ہُوئے، جَہاں ہَم ہَرے پارک میں کھیلتے اَور سائیکِل چَلاتے ہیں۔",
+                    romanForTts = "Mein aur mera chhota bhai yahan America mein paida huay, jahan hum haray park mein kheltay aur cycle chalatay hain.",
+                    english = "“My little brother and I were born right here in the United States, where we play in green parks and ride our bikes down sunny paths.”"
+                ),
+                StoryLine(
+                    urdu = "گھر پر ابو ہمیں کشمیر کی پیاری کہانیاں سناتے ہیں—جہاں برفیلے پہاڑ بادلوں کو چھوتے اور سرخ چنار لہراتے ہیں۔",
+                    ttsUrdu = "گھَر پَر اَبّو ہَمیں کَشمیر کی پیاری کَہانِیاں سُناتے ہیں، جَہاں بَرفیلے پَہاڑ بادَلوں کو چھُوتے اَور سُرخ چِنار لَہراتے ہیں۔",
+                    romanForTts = "Ghar par Abbu humein Kashmir ki pyari kahaniyan sunatay hain, jahan barfeelay pahaar baadalon ko chhootay aur surkh chinar lehratay hain.",
+                    english = "At home, Dad tells us magical tales of Kashmir—where tall snowy mountains touch the clouds, red chinar leaves dance, and cool lakes shimmer."
+                ),
+                StoryLine(
+                    urdu = "امی ہمیں پاکستان کی میٹھی یادیں سناتی ہیں—سنہری آموں، خوشبودار آنگن، اور آسمان میں اڑتی رنگین پتنگوں کی۔",
+                    ttsUrdu = "اَمّی ہَمیں پاکِستان کی میٹھی یادیں سُناتی ہیں، سُنہری آموں، خُوشبُودار آنگَن، اَور آسمان میں اُڑتی رَنگین پَتَنگوں کی۔",
+                    romanForTts = "Ammi humein Pakistan ki meethi yaadein sunati hain, sunehri aamon, khushbudaar aangan, aur aasmaan mein urti rangeen patangon ki.",
+                    english = "Mom shares warm stories of Pakistan—of sweet golden mangoes, flower-filled courtyards, family laughter, and bright kites dancing in the sky."
+                ),
+                StoryLine(
+                    urdu = "ایک دوپہر حاشر اور اس کے چھوٹے بھائی نے کمرے میں بڑا نقشہ بچھایا اور نیلے سمندروں پر انگلیاں پھیریں۔",
+                    ttsUrdu = "ایک دوپَہر حاشِر اَور اُس کے چھوٹے بھائی نے کَمرے میں بَڑا نَقشہ بِچھایا اَور نیلے سَمُندَروں پَر اُنگلِیاں پھیریں۔",
+                    romanForTts = "Aik dopehar Hashir aur us ke chhotay bhai ne kamray mein bara naqsha bichhaya aur neelay samandaron par ungliyan pherein.",
+                    english = "One afternoon, Hashir and his little brother spread a big map on the rug, tracing blue oceans between America, Pakistan, and Kashmir."
+                ),
+                StoryLine(
+                    urdu = "چھوٹے بھائی نے پوچھا، 'کیا کشمیر اور پاکستان بہت دور ہیں؟' حاشر نے دل پر ہاتھ رکھا، 'نہیں، یہ تو ہمارے دل میں ہیں!'",
+                    ttsUrdu = "چھوٹے بھائی نے پُوچھا، کیا کَشمیر اَور پاکِستان بَہُت دُور ہیں؟ حاشِر نے دِل پَر ہاتھ رَکھا، نَہیں، یِہ تو ہَمارے دِل میں ہیں!",
+                    romanForTts = "Chhotay bhai ne poocha, kya Kashmir aur Pakistan bohat door hain? Hashir ne dil par haath rakha, nahi, yeh to hamaray dil mein hain!",
+                    english = "His little brother asked, “Are Kashmir and Pakistan really far away?” Hashir put his hand over his heart: “Never—we carry them right inside us!”"
+                ),
+                StoryLine(
+                    urdu = "ابو نے گرما گرم گلابی کشمیری چائے بنائی، امی میٹھے آم لے آئیں، اور سب انگریزی اور اُردو میں ہنس ہنس کر باتیں کرنے لگے!",
+                    ttsUrdu = "اَبّو نے گَرما گَرم گُلابی کَشمیری چائے بَنائی، اَمّی میٹھے آم لے آئیں، اَور سَب اَنگریزی اَور اُردو میں ہَنس ہَنس کَر باتیں کَرنے لَگے!",
+                    romanForTts = "Abbu ne garma garam gulaabi Kashmiri chai banayi, Ammi meethay aam le aayin, aur sab Angrezi aur Urdu mein hans hans kar baatein karnay lagay!",
+                    english = "Dad poured warm pink Kashmiri chai, Mom brought sweet sliced mangoes, and the whole family laughed together in both English and Urdu!"
+                ),
+                StoryLine(
+                    urdu = "مضبوط جڑوں اور ہری شاخوں والے درخت کی طرح، حاشر سمجھ گیا کہ تین پیارے گھروں نے اس کی دنیا تین گنا روشن کر دی ہے!",
+                    ttsUrdu = "مَضبوط جَڑوں اَور ہَری شاخوں والے دَرَخت کی طَرح، حاشِر سَمَجھ گَیا کِہ تین پیارے گھَروں نے اُس کی دُنیا تین گُنا روشَن کَر دی ہے!",
+                    romanForTts = "Mazboot jaron aur hari shaakhon walay darakht ki tarah, Hashir samajh gaya ke teen pyaray gharon ne us ki duniya teen guna roshan kar di hai!",
+                    english = "Like a tall tree with deep roots and wide green branches, Hashir knew belonging to Kashmir, Pakistan, and America made his world three times brighter!"
+                )
+            ),
+            moralUrdu = "اپنی جڑوں اور اپنے گھر دونوں سے محبت ہمارے دل کو بڑا اور خوبصورت بناتی ہے۔",
+            moralTtsUrdu = "اَپنی جَڑوں اَور اَپنے گھَر دونوں سے مُحَبَّت ہَمارے دِل کو بَڑا اَور خُوبصُورَت بَناتی ہے۔",
+            moralRomanForTts = "Apni jaron aur apnay ghar dono se mohabbat hamaray dil ko bara aur khoobsurat banati hai.",
+            englishMoral = "Loving both our roots and our home makes our heart bigger, kinder, and proud of who we are.",
+            vocabulary = listOf(
+                StoryVocabWord("homes_v1", "پہاڑ", "پَہاڑ", "Mountain", "Pahaar", "کشمیر کے پہاڑ برف سے ڈھکے ہیں۔", "کَشمیر کے پَہاڑ بَرف سے ڈھَکے ہیں۔", "The mountains of Kashmir wear snowy caps.", "🏔️"),
+                StoryVocabWord("homes_v2", "نقشہ", "نَقشہ", "Map", "Naqsha", "ہم نے نقشے پر تین پیارے ملک دیکھے۔", "ہَم نے نَقشے پَر تین پیارے مُلک دیکھے۔", "We found three special places on the map.", "🗺️"),
+                StoryVocabWord("homes_v3", "جڑیں", "جَڑیں", "Roots", "Jarein", "مضبوط جڑیں درخت کو اونچا رکھتی ہیں۔", "مَضبوط جَڑیں دَرَخت کو اونچا رَکھتی ہیں۔", "Deep roots help a tall tree stand strong.", "🌳"),
+                StoryVocabWord("homes_v4", "آم", "آم", "Mango", "Aam", "پاکستان کے میٹھے آم سب کو پسند ہیں۔", "پاکِستان کے میٹھے آم سَب کو پَسَند ہیں۔", "Everyone loves sweet mangoes from Pakistan.", "🥭"),
+                StoryVocabWord("homes_v5", "خاندان", "خاندان", "Family", "Khandaan", "پیارا خاندان ہر جگہ کو گھر بنا دیتا ہے۔", "پیارا خاندان ہَر جَگہ کو گھَر بَنا دیتا ہے۔", "A loving family makes any place feel like home.", "🏡")
+            ),
+            question = StoryQuestion(
+                promptUrdu = "حاشر نے کیوں کہا کہ کشمیر اور پاکستان کبھی دور نہیں؟",
+                promptEnglish = "Why did Hashir say Kashmir and Pakistan are never far away?",
+                optionsUrdu = listOf("کیونکہ وہ انہیں اپنے دل میں رکھتا ہے", "کیونکہ وہ راکٹ پر گیا", "کیونکہ نقشہ چھوٹا تھا"),
+                optionsEnglish = listOf("Because he carries them in his heart", "Because he took a rocket", "Because the map was tiny"),
+                correctIndex = 0
+            )
+        ),
         StoryLesson(
             id = "story_thirsty_crow",
             titleUrdu = "پیاسا کوا",

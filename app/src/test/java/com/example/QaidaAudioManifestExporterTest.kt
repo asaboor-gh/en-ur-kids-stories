@@ -10,7 +10,7 @@ import org.junit.Test
 import java.io.File
 
 /**
- * Exports every spoken English & Urdu phrase from all 18 built-in bilingual stories
+ * Exports every spoken English & Urdu phrase from all 19 built-in bilingual stories
  * (titles, lines, morals, vocabulary words, example sentences, word origin summaries,
  * quiz prompts, Talk Together prompts, Urdu letter names, English A-Z letters, and praise)
  * into `scripts/qaida_audio_manifest.json` using the exact runtime cache hash function.
@@ -62,7 +62,7 @@ class QaidaAudioManifestExporterTest {
             add("urdu_letters", namePair.first, "ur-PK")
         }
 
-        // 4. All 18 built-in bilingual stories (every tappable / narrated phrase)
+        // 4. All 19 built-in bilingual stories (every tappable / narrated phrase)
         val unmappedUrduLetters = linkedSetOf<String>()
         for (story in BilingualStoriesData.allStories) {
             add("story_titles_ur", story.titleUrdu, "ur-PK")
@@ -89,10 +89,14 @@ class QaidaAudioManifestExporterTest {
                     add("vocab_examples_en", vocab.exampleEnglish, "en-US")
                 }
 
-                // Word Origin spoken summary (exact string from StoryVocabCard.kt)
+                // Word Origin spoken summaries (exact strings from StoryVocabCard.kt)
                 val guide = StoryWordOrigins.guideFor(vocab)
-                val originSpoken = "${vocab.english}. ${guide.meaningEnglish} ${guide.originEnglish}"
-                add("vocab_origins_en", originSpoken, "en-US")
+                val originSpokenEn = "${vocab.english}. ${guide.meaningEnglish} ${guide.originEnglish}"
+                add("vocab_origins_en", originSpokenEn, "en-US")
+                val originSpokenUr = "${guide.meaningUrdu} ${guide.originUrdu}".trim()
+                if (originSpokenUr.isNotBlank()) {
+                    add("vocab_origins_ur", originSpokenUr, "ur-PK")
+                }
 
                 for (letter in vocab.urduLetters) {
                     if (letter !in StoriesViewModel.URDU_LETTER_NAMES) {
@@ -196,7 +200,7 @@ class QaidaAudioManifestExporterTest {
             )
         }
 
-        assertTrue("Manifest should contain all 18 bilingual story entries", byHash.size > 400)
+        assertTrue("Manifest should contain all 19 bilingual story entries", byHash.size > 400)
     }
 
     private fun jsonEscape(value: String): String = buildString(value.length + 2) {

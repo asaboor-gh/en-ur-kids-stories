@@ -1,11 +1,11 @@
 # English Urdu Stories for Kids
 
-An illustrated, offline-first **bilingual English & Urdu storybook** Android app built with Kotlin and Jetpack Compose (Material 3) for young readers. Features **18 handcrafted Classic & Islamic stories**, authentic **Mehr Nastaliq** Urdu typography, bundled offline **Gemini TTS** narration, interactive vocabulary & word-origin cards, post-story activities, and PIN-protected Parent Controls.
+An illustrated, offline-first **bilingual English & Urdu storybook** Android app built with Kotlin and Jetpack Compose (Material 3) for young readers. Features **19 handcrafted Classic, Family & Islamic stories**, authentic **Mehr Nastaliq** Urdu typography, bundled offline **Gemini TTS** narration, interactive vocabulary & word-origin cards, post-story activities, and PIN-protected Parent Controls.
 
 ## Features
 
-### 1. Bilingual Story Library (18 Offline Stories)
-- **9 General Moral Stories** (e.g., *The Thirsty Crow*, *The Greedy Dog*, *Unity Is Strength*, *The Lion and the Mouse*, *The Truthful Boy*, *The Ant and the Dove*, *The Honest Woodcutter*, and more).
+### 1. Bilingual Story Library (19 Offline Stories)
+- **10 General & Family Stories** (e.g., *Three Homes in One Heart*, *The Thirsty Crow*, *The Greedy Dog*, *Unity Is Strength*, *The Lion and the Mouse*, *The Truthful Boy*, *The Ant and the Dove*, *The Honest Woodcutter*, and more).
 - **9 Islamic Stories** (e.g., *Starting with Bismillah*, *Saying Alhamdulillah*, *Kindness to a Thirsty Dog*, *Prophet Yunus & the Whale*, *Prophet Nuh's Ark*, *The Spring of Zamzam*, *Helping Parents*, and more).
 - **Instant Category & Language Switching**: Filter between **All**, **General**, and **Islamic** stories, and read in **Both (English + Urdu)**, **English Only**, or **Urdu Only** mode.
 - **Optional Aerab (`اِعراب`) Toggle**: Show or hide Urdu short-vowel diacritics while reading in Urdu or Bilingual mode.
@@ -22,7 +22,7 @@ An illustrated, offline-first **bilingual English & Urdu storybook** Android app
 - **Talk Together**: Parent–child reflection questions with read-aloud narration.
 
 ### 4. Offline-First Audio Architecture
-- **100% Offline Built-In Stories**: Pre-generated **Gemini TTS (`Aoede` voice)** `.m4a` clips are bundled directly inside `app/src/main/assets/qaida_audio/` for all 18 built-in stories, vocabulary words, example sentences, word origins, letters, quiz prompts, Talk Together prompts, and praise—playing instantly offline with zero network calls.
+- **100% Offline Built-In Stories**: Pre-generated **Gemini TTS (`Aoede` voice)** `.m4a` clips are bundled directly inside `app/src/main/assets/qaida_audio/` for the built-in stories, vocabulary words, example sentences, word origins, letters, quiz prompts, Talk Together prompts, and praise—playing instantly offline with zero network calls.
 - **On-Device Fallback**: Any unbundled phrase gracefully falls back to on-device Android Text-to-Speech (`en-US` / `ur-PK`).
 - **Optional "Today's New Story" (Parent BYOK)**: Parents can optionally add their own Gemini API key in Parent Controls to create fresh kid-safe bilingual stories on demand. Newly generated stories use the parent's key for story text, cached Gemini TTS audio, and optional modest watercolor scene drawings (strictly kid-safe, never depicting Prophets or God, displayed completely unobstructed with a parent-only redraw option at the bottom of the story).
 
@@ -47,7 +47,7 @@ All parent settings live inside a **PIN-protected** dialog (with optional Biomet
 app/src/main/java/com/example/
 ├── MainActivity.kt              # Top-level scaffold, top bar & story shell
 ├── audio/                       # Bundled .m4a player, UnifiedSpeechPlayer, Gemini BYOK client, TTS cache & Urdu vocalizer
-├── data/                        # 18 bilingual stories, word origins, models, DataStore progress & encrypted parent store
+├── data/                        # 19 bilingual stories, word origins, models, DataStore progress & encrypted parent store
 └── ui/
     ├── StoriesViewModel.kt      # Central state, playback sequencing, quiz/vocab logic & parent actions
     ├── components/              # Top bar, Parent Controls dialog, biometric auth & RTL/Nastaliq helpers
@@ -80,7 +80,7 @@ app/src/main/java/com/example/
 
 ## Permissions Used
 
-- `INTERNET` — Used strictly when a parent adds their own Gemini API key to generate a new story ("Today's New Story") and stream/cache its narration. All 18 built-in stories work 100% offline.
+- `INTERNET` — Used strictly when a parent adds their own Gemini API key to generate a new story ("Today's New Story") and stream/cache its narration. All 19 built-in stories work 100% offline.
 - `USE_BIOMETRIC` — Optional convenience unlock for Parent Controls.
 
 ## Typography & Licenses

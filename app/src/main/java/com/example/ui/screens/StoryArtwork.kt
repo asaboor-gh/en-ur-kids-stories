@@ -14,13 +14,14 @@ import com.example.data.StoryLesson
 import java.io.File
 
 /**
- * Every built-in story (all 18: 9 General + 9 Islamic) maps 1-to-1 to its own unique
+ * Every built-in story (all 19: 10 General + 9 Islamic) maps 1-to-1 to its own unique
  * watercolor storybook cover illustration so zero duplicate drawings appear on the bookshelf.
  */
 @DrawableRes
 fun storyArtworkRes(story: StoryLesson): Int {
     return when (story.id) {
-        // 9 General Stories
+        // 10 General Stories
+        "story_three_homes" -> R.drawable.img_story_three_homes
         "story_thirsty_crow" -> R.drawable.img_story_thirsty_crow
         "story_greedy_dog" -> R.drawable.img_story_greedy_dog
         "story_unity_strength" -> R.drawable.img_story_unity_strength
@@ -143,14 +144,25 @@ fun storySceneSlot(story: StoryLesson, pageIndex: Int, isMoralPage: Boolean): In
 
 /**
  * Resolves the exact scene watercolor illustration matching the current story page narrative.
- * Every built-in story (all 18: 9 General + 9 Islamic) transitions through 4–5 distinct watercolor
+ * Every built-in story (all 19: 10 General + 9 Islamic) transitions through 4–5 distinct watercolor
  * scenes as the tale unfolds, and AI-generated "Today's Story" tales cycle through neutral,
  * character-free scenic watercolors so no mismatched characters ever appear.
  */
 @DrawableRes
 fun storyPageArtworkRes(story: StoryLesson, pageIndex: Int, isMoralPage: Boolean): Int {
     return when (story.id) {
-        // 9 General Stories
+        // 10 General Stories
+        "story_three_homes" -> when {
+            isMoralPage -> R.drawable.img_homes_scene_moral
+            pageIndex == 0 -> R.drawable.img_homes_scene_morning
+            pageIndex == 1 -> R.drawable.img_story_three_homes
+            pageIndex == 2 -> R.drawable.img_homes_scene_kashmir
+            pageIndex == 3 -> R.drawable.img_homes_scene_pakistan
+            pageIndex == 4 -> R.drawable.img_homes_scene_map
+            pageIndex == 5 -> R.drawable.img_homes_scene_heart
+            pageIndex == 6 -> R.drawable.img_homes_scene_family
+            else -> R.drawable.img_homes_scene_tree
+        }
         "story_thirsty_crow" -> when {
             isMoralPage || pageIndex >= 7 -> R.drawable.img_crow_scene_drink
             pageIndex <= 1 -> R.drawable.img_crow_scene_fly

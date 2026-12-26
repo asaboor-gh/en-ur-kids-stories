@@ -588,6 +588,38 @@ object StoryWordOrigins {
             "نعمت ملنے پر دل سے اللہ کا شکر اور خوشی کا اظہار۔",
             "Urdu 'shukraana' comes from Arabic 'shukr' (thankfulness) — saying thanks with joy!",
             "'شکرانہ' لفظ 'شکر' سے بنا ہے جس کا مطلب نعمت پر ممنونیت کا اظہار ہے۔"
+        ),
+
+        // Three Homes in One Heart
+        "homes_v1" to WordMiniGuide(
+            "A very tall, majestic peak of rock and snow rising high into the sky.",
+            "زمین سے بہت اونچا برف پوش یا پتھریلا پہاڑ جو بادلوں کو چھوتا ہے۔",
+            "Urdu 'pahaar' describes towering mountains like the snowy peaks of Kashmir!",
+            "اُردو لفظ 'پہاڑ' بلند و بالا چوٹیوں کے لیے استعمال ہوتا ہے، جیسے کشمیر کے خوبصورت پہاڑ!"
+        ),
+        "homes_v2" to WordMiniGuide(
+            "A drawing of land, rivers, and oceans that shows where countries and homes are.",
+            "دنیا، ملکوں، دریاؤں اور سمندروں کو دکھانے والی تصویری جھلک۔",
+            "Urdu 'naqsha' comes from Arabic meaning a 'drawn picture or chart' of the world!",
+            "'نقشہ' عربی لفظ ہے جس کا مطلب دنیا اور شہروں کی خوبصورت تصویر یا خاکہ ہے۔"
+        ),
+        "homes_v3" to WordMiniGuide(
+            "The strong hidden part of a tree underground — and also where our family stories begin!",
+            "درخت کا مضبوط حصہ جو مٹی میں گہرا ہوتا ہے، اور ہمارے خاندان کی پیاری پہچان بھی۔",
+            "Urdu 'jarein' means both tree roots and the loving heritage connecting our grandparents and us!",
+            "'جڑیں' درخت کو مضبوط رکھتی ہیں اور ہمارے دادا دادی، نانا نانی اور وطن سے جڑے ہونے کی علامت بھی ہیں۔"
+        ),
+        "homes_v4" to WordMiniGuide(
+            "A juicy, golden, sweet summer fruit often called the 'King of Fruits'!",
+            "گرمیوں کا رسیلا، سنہری اور میٹھا پھل جسے پھلوں کا بادشاہ کہا جاتا ہے۔",
+            "Urdu 'aam' is famous across Pakistan and South Asia as summer's happiest family treat!",
+            "اُردو لفظ 'آم' پاکستان کے مشہور اور سب سے میٹھے گرمیوں کے پھل کا نام ہے۔"
+        ),
+        "homes_v5" to WordMiniGuide(
+            "The loving people who care for us — Mom, Dad, brothers, sisters, and grandparents.",
+            "امی، ابو، بہن بھائی اور دادا دادی سب مل کر ایک پیارا گھرانہ بناتے ہیں۔",
+            "Urdu 'khandaan' comes from Persian meaning 'household of love, warmth, and togetherness'!",
+            "'خاندان' فارسی سے آیا ہوا خوبصورت لفظ ہے جس کا مطلب محبت اور ساتھ والا پیارا گھرانہ ہے۔"
         )
     )
 

@@ -88,7 +88,7 @@ import java.util.Locale
 
 data class ParentReadingStats(
     val storiesRead: Int = 0,
-    val totalStories: Int = 18,
+    val totalStories: Int = 19,
     val starsEarned: Int = 0,
     val savedWords: Int = 0,
     val offlineStoriesCount: Int = 0,
@@ -253,14 +253,14 @@ fun ParentApiKeyDialog(
                                         apiKeyConfig.hasKey ->
                                             "Bundled Offline Stories + Parent Story Key Ready"
                                         else ->
-                                            "18 Built-in Stories Ready Offline"
+                                            "19 Built-in Stories Ready Offline"
                                     },
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = "All 18 built-in stories and learning words play 100% offline using ${speechStatus.bundledClipCount} bundled clips and on-device voice. Adding a parent Gemini key unlocks Today's New Story with online voices and kid-safe watercolor drawings.",
+                                    text = "All 19 built-in stories and learning words play 100% offline using ${speechStatus.bundledClipCount} bundled clips and on-device voice. Adding a parent Gemini key unlocks Today's New Story with online voices and kid-safe watercolor drawings.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     lineHeight = 17.sp
@@ -541,7 +541,7 @@ fun ParentApiKeyDialog(
                                     AnimatedVisibility(visible = showAdvancedKey) {
                                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                             Text(
-                                                text = "Used strictly for Today's New Story (story text, online Gemini voice & optional watercolor drawings) using your own key (encrypted with Android Keystore). All 18 built-in stories work 100% offline without a key.",
+                                                text = "Used strictly for Today's New Story (story text, online Gemini voice & optional watercolor drawings) using your own key (encrypted with Android Keystore). All 19 built-in stories work 100% offline without a key.",
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 lineHeight = 16.sp
@@ -878,7 +878,7 @@ fun ParentApiKeyDialog(
                                             color = successColor
                                         )
                                         Text(
-                                            text = "18 illustrated English & Urdu stories (9 General, 9 Islamic), word origins, quizzes, word matching, and gentle Today's Story creation — no ads or purchases.",
+                                            text = "19 illustrated English & Urdu stories (10 General, 9 Islamic), word origins, quizzes, word matching, and gentle Today's Story creation — no ads or purchases.",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             lineHeight = 16.sp
