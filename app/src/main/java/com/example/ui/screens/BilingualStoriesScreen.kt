@@ -97,7 +97,7 @@ private enum class StoryShelfFilter(val labelEn: String, val labelUr: String = "
     ALL("All", "سب"),
     ISLAMIC("Islamic", "اسلامی"),
     GENERAL("General", "سبق آموز"),
-    SAVED_WORDS("Saved Words", "")
+    SAVED_WORDS("Saved Words", "محفوظ")
 }
 
 private data class SavedVocabItem(
@@ -435,19 +435,28 @@ private fun StoryShelfPane(
                                 modifier = Modifier.weight(1f),
                                 verticalArrangement = Arrangement.spacedBy(2.dp)
                             ) {
-                                Text(
-                                    text = "English & Urdu Stories",
-                                    style = MaterialTheme.typography.titleLarge.copy(
-                                        textDirection = TextDirection.Ltr
-                                    ),
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = Color.White
-                                )
-                                if (languageMode != "en") {
+                                val showEn = languageMode == "both" || languageMode == "en"
+                                val showUr = languageMode == "both" || languageMode == "ur"
+                                if (showEn) {
+                                    Text(
+                                        text = if (showUr) "English & Urdu Stories" else "English Stories for Kids",
+                                        style = MaterialTheme.typography.titleLarge.copy(
+                                            textDirection = TextDirection.Ltr
+                                        ),
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = Color.White
+                                    )
+                                }
+                                if (showUr) {
                                     UrduNastaliqText(
-                                        text = "انگریزی اور اُردو کی سبق آموز و اسلامی کہانیاں",
-                                        fontSize = 14.sp,
-                                        color = Color.White.copy(alpha = 0.94f),
+                                        text = if (showEn) {
+                                            "انگریزی اور اُردو کی سبق آموز و اسلامی کہانیاں"
+                                        } else {
+                                            "اُردو کی سبق آموز اور اسلامی کہانیاں"
+                                        },
+                                        fontSize = if (showEn) 14.sp else 20.sp,
+                                        fontWeight = if (showEn) FontWeight.Normal else FontWeight.Bold,
+                                        color = Color.White.copy(alpha = if (showEn) 0.94f else 1f),
                                         textAlign = TextAlign.Right,
                                         maxLines = 1,
                                         lineHeightMultiplier = 1.42f,
@@ -542,19 +551,28 @@ private fun StoryShelfPane(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(5.dp)
                                 ) {
-                                    Text(
-                                        text = if (filter == StoryShelfFilter.SAVED_WORDS) {
-                                            "Saved (${savedVocabEntries.size})"
+                                    val showEnChip = languageMode != "ur"
+                                    val showUrChip = languageMode != "en" && filter.labelUr.isNotEmpty()
+                                    if (showEnChip) {
+                                        Text(
+                                            text = if (filter == StoryShelfFilter.SAVED_WORDS) {
+                                                "Saved (${savedVocabEntries.size})"
+                                            } else {
+                                                filter.labelEn
+                                            },
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                    if (showUrChip) {
+                                        val urLabel = if (filter == StoryShelfFilter.SAVED_WORDS) {
+                                            "${filter.labelUr} (${savedVocabEntries.size})"
                                         } else {
-                                            filter.labelEn
-                                        },
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    if (filter.labelUr.isNotEmpty() && languageMode != "en") {
+                                            filter.labelUr
+                                        }
                                         UrduNastaliqText(
-                                            text = filter.labelUr,
-                                            fontSize = 13.sp,
+                                            text = urLabel,
+                                            fontSize = if (showEnChip) 13.sp else 15.sp,
                                             color = MaterialTheme.colorScheme.onSurface,
                                             lineHeightMultiplier = 1.42f,
                                             maxLines = 1,
@@ -574,33 +592,49 @@ private fun StoryShelfPane(
 
         if (selectedFilter == StoryShelfFilter.SAVED_WORDS) {
             item {
+                val showEnSaved = languageMode != "ur"
+                val showUrSaved = languageMode != "en"
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "My Saved Words",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        if (languageMode != "en") {
+                        if (showEnSaved) {
+                            Text(
+                                text = "My Saved Words",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        if (showUrSaved) {
                             UrduNastaliqText(
                                 text = "میرے محفوظ الفاظ",
-                                fontSize = 15.sp,
+                                fontSize = if (showEnSaved) 15.sp else 19.sp,
+                                fontWeight = if (showEnSaved) FontWeight.Normal else FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
                                 textAlign = TextAlign.Right,
                                 lineHeightMultiplier = 1.42f,
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
-                        Text(
-                            text = "Tap any word to hear it, spell its letters, or read its story.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        if (showEnSaved) {
+                            Text(
+                                text = "Tap any word to hear it, spell its letters, or read its story.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        } else {
+                            UrduNastaliqText(
+                                text = "لفظ سننے یا اس کے حروف اور مثال دیکھنے کے لیے کسی بھی لفظ کو چھوئیں۔",
+                                fontSize = 13.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Right,
+                                lineHeightMultiplier = 1.42f,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
                     }
                     if (savedVocabEntries.isNotEmpty()) {
                         Button(
@@ -776,7 +810,8 @@ private fun StoryShelfCard(
             ) {
                 CategoryBadge(
                     category = story.category,
-                    isAiGenerated = story.isAiGenerated
+                    isAiGenerated = story.isAiGenerated,
+                    languageMode = languageMode
                 )
                 if (isRead) {
                     Surface(
@@ -902,24 +937,50 @@ private fun TodaysStoryCard(
                     tint = qaidaAmberTitle(isDark),
                     modifier = Modifier.size(19.dp)
                 )
+                val showEnToday = languageMode != "ur"
+                val showUrToday = languageMode != "en"
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = if (isGenerating) "Creating Today's Story..." else "Today's New Story",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = qaidaAmberTitle(isDark),
-                        maxLines = 1
-                    )
-                    if (!isOpen) {
+                    if (showEnToday) {
                         Text(
-                            text = "Tap to create a fresh story with drawings",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = qaidaAmberBody(isDark).copy(alpha = 0.85f),
+                            text = if (isGenerating) "Creating Today's Story..." else "Today's New Story",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = qaidaAmberTitle(isDark),
                             maxLines = 1
                         )
+                        if (!isOpen) {
+                            Text(
+                                text = "Tap to create a fresh story with drawings",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = qaidaAmberBody(isDark).copy(alpha = 0.85f),
+                                maxLines = 1
+                            )
+                        }
+                    } else if (showUrToday) {
+                        UrduNastaliqText(
+                            text = if (isGenerating) "آج کی کہانی تیار ہو رہی ہے..." else "آج کی نئی کہانی",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = qaidaAmberTitle(isDark),
+                            textAlign = TextAlign.Right,
+                            lineHeightMultiplier = 1.42f,
+                            maxLines = 1,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        if (!isOpen) {
+                            UrduNastaliqText(
+                                text = "نئی کہانی اور تصویریں بنانے کے لیے چھوئیں",
+                                fontSize = 12.sp,
+                                color = qaidaAmberBody(isDark).copy(alpha = 0.85f),
+                                textAlign = TextAlign.Right,
+                                lineHeightMultiplier = 1.4f,
+                                maxLines = 1,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
                     }
                 }
-                if (languageMode != "en") {
+                if (showEnToday && showUrToday) {
                     UrduNastaliqText(
                         text = "آج کی کہانی",
                         fontSize = 14.sp,

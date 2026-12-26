@@ -4,10 +4,10 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -38,6 +38,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -70,8 +71,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -84,6 +88,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
@@ -111,6 +117,9 @@ import com.example.ui.theme.qaidaSuccessAccent
 import com.example.ui.theme.qaidaSuccessContainer
 import com.example.ui.theme.qaidaSuccessOnContainer
 import kotlinx.coroutines.launch
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlin.math.roundToInt
 import kotlin.random.Random
 
 @Composable
@@ -258,6 +267,55 @@ fun BilingualStoryReader(
                 val inkColor = if (isDark) Color(0xFFF3EFE4) else Color(0xFF231F1A)
                 val activeInkColor = if (isDark) Color(0xFFFCD34D) else accent
 
+                val density = LocalDensity.current
+                val pageHeights = remember(story.id) { mutableStateMapOf<Int, Int>() }
+                LaunchedEffect(story.id, languageMode, showAerab, isSideBySide) {
+                    // Retain the current page's height so language/aerab toggles glide smoothly from it
+                    val current = bookPagerState.currentPage
+                    pageHeights.keys.retainAll(setOf(current))
+                }
+                val targetPagerHeightPx by remember(story.id, totalBookPages) {
+                    derivedStateOf {
+                        val exactPos = (bookPagerState.currentPage + bookPagerState.currentPageOffsetFraction)
+                            .coerceIn(0f, (totalBookPages - 1).toFloat())
+                        val leftIdx = floor(exactPos).toInt()
+                        val rightIdx = ceil(exactPos).toInt()
+                        val fraction = exactPos - leftIdx
+                        val leftH = pageHeights[leftIdx]
+                        val rightH = pageHeights[rightIdx]
+                        when {
+                            leftH != null && rightH != null -> (leftH + (rightH - leftH) * fraction).roundToInt()
+                            leftH != null -> leftH
+                            rightH != null -> rightH
+                            else -> pageHeights[bookPagerState.currentPage]
+                        }
+                    }
+                }
+                var hasInitializedHeight by remember(story.id) { mutableStateOf(false) }
+                val measuredTargetPx = targetPagerHeightPx
+                val animatedPagerHeightPx by animateFloatAsState(
+                    targetValue = (measuredTargetPx ?: 0).toFloat(),
+                    animationSpec = if (hasInitializedHeight) {
+                        spring(
+                            dampingRatio = Spring.DampingRatioNoBouncy,
+                            stiffness = Spring.StiffnessMediumLow
+                        )
+                    } else {
+                        snap()
+                    },
+                    label = "story_pager_height"
+                )
+                SideEffect {
+                    if (!hasInitializedHeight && measuredTargetPx != null && measuredTargetPx > 0) {
+                        hasInitializedHeight = true
+                    }
+                }
+                val resolvedPagerHeightDp = if (measuredTargetPx != null && animatedPagerHeightPx > 0f) {
+                    with(density) { animatedPagerHeightPx.toDp() }
+                } else {
+                    null
+                }
+
                 Surface(
                     shape = RoundedCornerShape(24.dp),
                     color = paperColor,
@@ -268,9 +326,16 @@ fun BilingualStoryReader(
                     Column(modifier = Modifier.fillMaxWidth()) {
                         HorizontalPager(
                             state = bookPagerState,
+                            verticalAlignment = Alignment.Top,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .animateContentSize()
+                                .then(
+                                    if (resolvedPagerHeightDp != null) {
+                                        Modifier.height(resolvedPagerHeightDp)
+                                    } else {
+                                        Modifier
+                                    }
+                                )
                         ) { pageIdx ->
                             val isMoralPage = pageIdx >= story.lines.size
                             val line = if (!isMoralPage) story.lines[pageIdx] else null
@@ -403,6 +468,13 @@ fun BilingualStoryReader(
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .then(
+                                        if (resolvedPagerHeightDp != null) {
+                                            Modifier.heightIn(min = resolvedPagerHeightDp)
+                                        } else {
+                                            Modifier
+                                        }
+                                    )
                                     .bookPageFlipTransition(
                                         offsetProvider = {
                                             (bookPagerState.currentPage - pageIdx) + bookPagerState.currentPageOffsetFraction
@@ -418,7 +490,13 @@ fun BilingualStoryReader(
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .heightIn(min = if (isSideBySide) 365.dp else 390.dp),
+                                        .wrapContentHeight(align = Alignment.Top, unbounded = true)
+                                        .heightIn(min = if (isSideBySide) 365.dp else 390.dp)
+                                        .onSizeChanged { measuredSize ->
+                                            if (measuredSize.height > 0) {
+                                                pageHeights[pageIdx] = measuredSize.height
+                                            }
+                                        },
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.SpaceBetween
                                 ) {
@@ -707,13 +785,24 @@ fun BilingualStoryReader(
                                         tint = accent,
                                         modifier = Modifier.size(16.dp)
                                     )
-                                    Text(
-                                        text = "Read All",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = accent,
-                                        maxLines = 1
-                                    )
+                                    if (!showEnglish && showUrdu) {
+                                        UrduNastaliqText(
+                                            text = "سب سنیں",
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = accent,
+                                            lineHeightMultiplier = 1.35f,
+                                            maxLines = 1
+                                        )
+                                    } else {
+                                        Text(
+                                            text = "Read All",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = accent,
+                                            maxLines = 1
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -842,6 +931,7 @@ fun BilingualStoryReader(
                 StoryCompletionCard(
                     story = story,
                     isRead = isRead,
+                    showEnglish = showEnglish,
                     showUrdu = showUrdu,
                     pagesVisited = visitedPages.size,
                     totalPages = totalBookPages,
@@ -1405,21 +1495,25 @@ private fun BilingualStoryQuizCard(
                     tint = if (isRightAnswer) qaidaSuccessAccent(isDark) else MaterialTheme.colorScheme.secondary,
                     modifier = Modifier.size(20.dp)
                 )
-                Text(
-                    text = if (isRightAnswer) "Awesome! ⭐" else "Quick Quiz",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = if (isRightAnswer) qaidaSuccessAccent(isDark) else MaterialTheme.colorScheme.secondary
-                )
-                Spacer(modifier = Modifier.weight(1f))
+                if (showEnglish) {
+                    Text(
+                        text = if (isRightAnswer) "Awesome! ⭐" else "Quick Quiz",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = if (isRightAnswer) qaidaSuccessAccent(isDark) else MaterialTheme.colorScheme.secondary
+                    )
+                    Spacer(modifier = Modifier.weight(1f))
+                }
                 if (showUrdu) {
                     UrduNastaliqText(
                         text = if (isRightAnswer) "شاباش!" else "چھوٹا سوال",
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = if (isRightAnswer) qaidaSuccessAccent(isDark) else MaterialTheme.colorScheme.secondary,
+                        textAlign = TextAlign.Right,
                         lineHeightMultiplier = 1.42f,
-                        maxLines = 1
+                        maxLines = 1,
+                        modifier = if (showEnglish) Modifier else Modifier.weight(1f)
                     )
                 }
                 IconButton(

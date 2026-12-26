@@ -488,21 +488,25 @@ fun TalkTogetherCard(
                     tint = amberTitle,
                     modifier = Modifier.size(20.dp)
                 )
-                Text(
-                    text = "Talk Together",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = amberTitle
-                )
-                Spacer(modifier = Modifier.weight(1f))
+                if (showEnglish) {
+                    Text(
+                        text = "Talk Together",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = amberTitle
+                    )
+                    Spacer(modifier = Modifier.weight(1f))
+                }
                 if (showUrdu) {
                     UrduNastaliqText(
                         text = "آئیں بات کریں",
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = amberTitle,
+                        textAlign = TextAlign.Right,
                         lineHeightMultiplier = 1.42f,
-                        maxLines = 1
+                        maxLines = 1,
+                        modifier = if (showEnglish) Modifier else Modifier.weight(1f)
                     )
                 }
             }
@@ -585,6 +589,7 @@ fun TalkTogetherCard(
 fun StoryCompletionCard(
     story: StoryLesson,
     isRead: Boolean,
+    showEnglish: Boolean = true,
     showUrdu: Boolean = true,
     pagesVisited: Int,
     totalPages: Int,
@@ -670,18 +675,21 @@ fun StoryCompletionCard(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    Text(
-                        text = "Story Complete! Great Job! ⭐",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = qaidaSuccessOnContainer(isDark)
-                    )
+                    if (showEnglish) {
+                        Text(
+                            text = "Story Complete! Great Job! ⭐",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = qaidaSuccessOnContainer(isDark)
+                        )
+                    }
                     if (showUrdu) {
                         UrduNastaliqText(
                             text = "شاباش! آپ نے پوری کہانی مکمل کر لی۔",
-                            fontSize = 15.sp,
+                            fontSize = if (showEnglish) 15.sp else 18.sp,
+                            fontWeight = if (showEnglish) FontWeight.Normal else FontWeight.Bold,
                             color = qaidaSuccessOnContainer(isDark),
-                            lineHeightMultiplier = 1.4f
+                            lineHeightMultiplier = 1.45f
                         )
                     }
                 }

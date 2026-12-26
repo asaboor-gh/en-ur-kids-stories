@@ -191,7 +191,11 @@ fun ExpandableStoryVocabCard(
             ) {
                 val pagerState = rememberPagerState(pageCount = { 3 })
                 val scope = rememberCoroutineScope()
-                val pageTitles = listOf("Origin", "Letters", "Example")
+                val pageTitles = if (!showEnglish && showUrdu) {
+                    listOf("اصل", "حروف", "مثال")
+                } else {
+                    listOf("Origin", "Letters", "Example")
+                }
 
                 Column(
                     modifier = Modifier
@@ -219,12 +223,23 @@ fun ExpandableStoryVocabCard(
                                     .heightIn(min = 48.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
-                                    Text(
-                                        text = title,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
-                                    )
+                                    if (!showEnglish && showUrdu) {
+                                        UrduNastaliqText(
+                                            text = title,
+                                            fontSize = 15.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                                            lineHeightMultiplier = 1.35f,
+                                            maxLines = 1
+                                        )
+                                    } else {
+                                        Text(
+                                            text = title,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -235,7 +250,7 @@ fun ExpandableStoryVocabCard(
                         verticalAlignment = Alignment.Top,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 136.dp)
+                            .heightIn(min = 120.dp)
                     ) { page ->
                         when (page) {
                             0 -> WordOriginPage(
@@ -244,16 +259,23 @@ fun ExpandableStoryVocabCard(
                                 meaningUr = guide.meaningUrdu,
                                 originEn = guide.originEnglish,
                                 originUr = guide.originUrdu,
+                                showEnglish = showEnglish,
+                                showUrdu = showUrdu,
+                                showAerab = showAerab,
                                 accent = accent,
                                 onSpeakText = onSpeakText
                             )
                             1 -> WordLettersPage(
                                 vocab = vocab,
+                                showEnglish = showEnglish,
+                                showUrdu = showUrdu,
                                 accent = accent,
                                 onSpeakLetter = onSpeakLetter
                             )
                             else -> WordExamplePage(
                                 vocab = vocab,
+                                showEnglish = showEnglish,
+                                showUrdu = showUrdu,
                                 showAerab = showAerab,
                                 accent = accent,
                                 onSpeakText = onSpeakText
@@ -292,6 +314,9 @@ private fun WordOriginPage(
     meaningUr: String,
     originEn: String,
     originUr: String,
+    showEnglish: Boolean,
+    showUrdu: Boolean,
+    showAerab: Boolean,
     accent: Color,
     onSpeakText: (String, String) -> Unit
 ) {
@@ -301,49 +326,73 @@ private fun WordOriginPage(
             .padding(horizontal = 4.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = "Meaning: $meaningEn",
-                style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Ltr),
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f)
-            )
-            IconButton(
-                onClick = { onSpeakText("${vocab.english}. $meaningEn $originEn", "en-US") }
+        if (showEnglish) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.VolumeUp,
-                    contentDescription = "Read word origin in English",
-                    tint = accent,
-                    modifier = Modifier.size(18.dp)
+                Text(
+                    text = "Meaning: $meaningEn",
+                    style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Ltr),
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
                 )
+                IconButton(
+                    onClick = { onSpeakText("${vocab.english}. $meaningEn $originEn", "en-US") }
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.VolumeUp,
+                        contentDescription = "Read word origin in English",
+                        tint = accent,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
             }
+            Text(
+                text = "Word Story: $originEn",
+                style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Ltr),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
-        UrduNastaliqText(
-            text = meaningUr,
-            fontSize = 15.sp,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Right,
-            modifier = Modifier.fillMaxWidth()
-        )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        Text(
-            text = "Word Story: $originEn",
-            style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Ltr),
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        UrduNastaliqText(
-            text = originUr,
-            fontSize = 14.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Right,
-            modifier = Modifier.fillMaxWidth()
-        )
+        if (showEnglish && showUrdu) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+        }
+        if (showUrdu) {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    UrduNastaliqText(
+                        text = meaningUr.withAerab(showAerab),
+                        fontSize = 15.sp,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Right,
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(
+                        onClick = { onSpeakText("$meaningUr $originUr", "ur-PK") }
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.VolumeUp,
+                            contentDescription = "Read word origin in Urdu",
+                            tint = accent,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+            }
+            UrduNastaliqText(
+                text = originUr.withAerab(showAerab),
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Right,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
     }
 }
 
@@ -351,6 +400,8 @@ private fun WordOriginPage(
 @Composable
 private fun WordLettersPage(
     vocab: StoryVocabWord,
+    showEnglish: Boolean,
+    showUrdu: Boolean,
     accent: Color,
     onSpeakLetter: (String, Boolean) -> Unit
 ) {
@@ -360,59 +411,74 @@ private fun WordLettersPage(
             .padding(horizontal = 4.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text(
-            text = "Tap a letter to hear it!",
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            vocab.englishLetters.forEach { letter ->
-                Surface(
-                    onClick = { onSpeakLetter(letter, false) },
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.2.dp, accent.copy(alpha = 0.5f)),
-                    modifier = Modifier
-                        .widthIn(min = 48.dp)
-                        .heightIn(min = 48.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = letter,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = accent
-                        )
-                    }
-                }
-            }
+        if (showEnglish) {
+            Text(
+                text = "Tap a letter to hear it!",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else if (showUrdu) {
+            UrduNastaliqText(
+                text = "حرف سننے کے لیے چھوئیں!",
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Right,
+                lineHeightMultiplier = 1.4f,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        if (showEnglish) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier.fillMaxWidth()
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                vocab.urduLetters.forEach { letter ->
+                vocab.englishLetters.forEach { letter ->
                     Surface(
-                        onClick = { onSpeakLetter(letter, true) },
+                        onClick = { onSpeakLetter(letter, false) },
                         shape = RoundedCornerShape(12.dp),
-                        color = accent.copy(alpha = 0.12f),
+                        color = MaterialTheme.colorScheme.surface,
                         border = BorderStroke(1.2.dp, accent.copy(alpha = 0.5f)),
                         modifier = Modifier
                             .widthIn(min = 48.dp)
                             .heightIn(min = 48.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            UrduNastaliqText(
+                            Text(
                                 text = letter,
-                                fontSize = 22.sp,
-                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.ExtraBold,
                                 color = accent
                             )
+                        }
+                    }
+                }
+            }
+        }
+        if (showUrdu) {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    vocab.urduLetters.forEach { letter ->
+                        Surface(
+                            onClick = { onSpeakLetter(letter, true) },
+                            shape = RoundedCornerShape(12.dp),
+                            color = accent.copy(alpha = 0.12f),
+                            border = BorderStroke(1.2.dp, accent.copy(alpha = 0.5f)),
+                            modifier = Modifier
+                                .widthIn(min = 48.dp)
+                                .heightIn(min = 48.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                UrduNastaliqText(
+                                    text = letter,
+                                    fontSize = 22.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = accent
+                                )
+                            }
                         }
                     }
                 }
@@ -424,6 +490,8 @@ private fun WordLettersPage(
 @Composable
 private fun WordExamplePage(
     vocab: StoryVocabWord,
+    showEnglish: Boolean,
+    showUrdu: Boolean,
     showAerab: Boolean,
     accent: Color,
     onSpeakText: (String, String) -> Unit
@@ -434,7 +502,7 @@ private fun WordExamplePage(
             .padding(horizontal = 4.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        if (vocab.exampleEnglish.isNotBlank()) {
+        if (showEnglish && vocab.exampleEnglish.isNotBlank()) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -456,7 +524,7 @@ private fun WordExamplePage(
                 }
             }
         }
-        if (vocab.exampleUrdu.isNotBlank()) {
+        if (showUrdu && vocab.exampleUrdu.isNotBlank()) {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -481,7 +549,7 @@ private fun WordExamplePage(
                 }
             }
         }
-        if (vocab.romanHint.isNotBlank()) {
+        if (showEnglish && showUrdu && vocab.romanHint.isNotBlank()) {
             Text(
                 text = "Pronunciation: ${vocab.romanHint}",
                 style = MaterialTheme.typography.labelSmall,
@@ -495,6 +563,7 @@ private fun WordExamplePage(
 fun CategoryBadge(
     category: StoryCategory,
     isAiGenerated: Boolean = false,
+    languageMode: String = "both",
     modifier: Modifier = Modifier
 ) {
     val badgeBg = if (category == StoryCategory.ISLAMIC) {
@@ -502,6 +571,7 @@ fun CategoryBadge(
     } else {
         Color(0xE6B45309)
     }
+    val urduOnly = languageMode == "ur"
     Row(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -512,15 +582,34 @@ fun CategoryBadge(
             color = badgeBg,
             shadowElevation = 2.dp
         ) {
-            Text(
-                text = "${category.emoji} ${if (category == StoryCategory.ISLAMIC) "Islamic" else "General"}",
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.ExtraBold,
-                color = Color.White,
-                maxLines = 1,
-                softWrap = false,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-            )
+            if (urduOnly) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                ) {
+                    Text(text = category.emoji, fontSize = 11.sp)
+                    UrduNastaliqText(
+                        text = if (category == StoryCategory.ISLAMIC) "اسلامی" else "سبق آموز",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                        lineHeightMultiplier = 1.35f,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+            } else {
+                Text(
+                    text = "${category.emoji} ${if (category == StoryCategory.ISLAMIC) "Islamic" else "General"}",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Color.White,
+                    maxLines = 1,
+                    softWrap = false,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                )
+            }
         }
         if (isAiGenerated) {
             Surface(
@@ -529,7 +618,7 @@ fun CategoryBadge(
                 shadowElevation = 2.dp
             ) {
                 Text(
-                    text = "✨ Today",
+                    text = if (urduOnly) "✨ آج" else "✨ Today",
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.ExtraBold,
                     color = Color.White,
