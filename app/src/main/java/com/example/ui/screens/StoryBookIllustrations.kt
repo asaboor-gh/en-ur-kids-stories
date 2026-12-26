@@ -10,7 +10,6 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,16 +20,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Shuffle
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,15 +29,17 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import com.example.data.StoryLesson
 import kotlinx.coroutines.launch
 import kotlin.math.PI
@@ -79,10 +71,7 @@ fun StoryBookPageArtwork(
     onTapPicture: () -> Unit,
     modifier: Modifier = Modifier,
     isCurrentPage: Boolean = true,
-    customImagePath: String? = null,
-    isGeneratingArt: Boolean = false,
-    canShuffleArt: Boolean = false,
-    onShuffleArt: (() -> Unit)? = null
+    customImagePath: String? = null
 ) {
     val artworkRes = storyPageArtworkRes(story, pageIndex, isMoralPage)
     val scope = rememberCoroutineScope()
@@ -291,65 +280,6 @@ fun StoryBookPageArtwork(
                 }
             }
         }
-
-        // Optional Shuffle / Redraw pill for AI-generated "Today's Story" scene cards
-        if (isGeneratingArt || (canShuffleArt && onShuffleArt != null)) {
-            val pillAlignment = if (fadeStyle == BookArtFade.TOP_SOFT) {
-                Alignment.BottomEnd
-            } else {
-                Alignment.TopEnd
-            }
-            Surface(
-                onClick = {
-                    if (!isGeneratingArt) {
-                        onShuffleArt?.invoke()
-                    }
-                },
-                enabled = !isGeneratingArt && onShuffleArt != null,
-                shape = RoundedCornerShape(999.dp),
-                color = paperColor.copy(alpha = 0.88f),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
-                shadowElevation = 2.dp,
-                modifier = Modifier
-                    .align(pillAlignment)
-                    .padding(horizontal = 12.dp, vertical = 10.dp)
-                    .heightIn(min = 48.dp)
-                    .testTag("story_shuffle_art_button")
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    if (isGeneratingArt) {
-                        CircularProgressIndicator(
-                            strokeWidth = 2.dp,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Text(
-                            text = "Painting…",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Filled.Shuffle,
-                            contentDescription = "Shuffle and paint a new drawing for this scene",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Text(
-                            text = if (customImagePath != null) "New Drawing" else "Paint Scene",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
-            }
-        }
     }
 }
 
@@ -391,4 +321,145 @@ fun StoryOrnamentDivider(
                 )
         )
     }
+}
+
+/**
+ * Physical picture-book page-flip transition for a HorizontalPager page.
+ *
+ * - Earlier pages sit above later pages via [zIndex] like real stacked book sheets.
+ * - The turning top page (`pageOffset in 0f..1f`) hinges at the book spine and rotates
+ *   smoothly in 3D (`0° → 96°`) with soft paper lighting and an outer paper-edge highlight.
+ * - The revealed page underneath (`pageOffset in -1f..0f`) stays stacked in place while a
+ *   sweeping cast shadow from the lifting leaf above glides off to reveal crisp book paper.
+ * - Fully turned/covered pages (`|pageOffset| >= 0.99f`) stay off-screen with `alpha = 0f`
+ *   so they never intercept touches on the visible page.
+ */
+fun Modifier.bookPageFlipTransition(
+    offsetProvider: () -> Float,
+    pageIndex: Int,
+    totalPages: Int,
+    isRtl: Boolean,
+    isDark: Boolean
+): Modifier {
+    val dir = if (isRtl) -1f else 1f
+
+    return this
+        .zIndex((totalPages - pageIndex).toFloat())
+        .graphicsLayer {
+            val clamped = offsetProvider().coerceIn(-1f, 1f)
+            val isOffScreen = clamped <= -0.99f || clamped >= 0.99f
+            if (isOffScreen) {
+                alpha = 0f
+                translationX = 0f
+                rotationY = 0f
+                return@graphicsLayer
+            }
+
+            // Cancel default pager slide so pages stay stacked like physical sheets in a book
+            translationX = clamped * size.width * dir
+            cameraDistance = 14f * density
+
+            if (clamped >= 0f) {
+                // Outgoing / turning top sheet hinged at the spine
+                transformOrigin = TransformOrigin(if (isRtl) 1f else 0f, 0.5f)
+                val turnAngle = clamped * 96f
+                rotationY = -turnAngle * dir
+                // Subtle mid-turn vertical tuck keeps 3D perspective cleanly inside the book bounds
+                val liftSin = sin(clamped * PI).toFloat()
+                scaleY = 1f - (0.032f * liftSin)
+                scaleX = 1f - (0.014f * liftSin)
+                // Smoothly fade right as the leaf goes edge-on (~80°–96°) so mirrored text never shows
+                alpha = when {
+                    clamped < 0.80f -> 1f
+                    else -> ((0.98f - clamped) / 0.18f).coerceIn(0f, 1f)
+                }
+            } else {
+                // Underlying sheet resting flat beneath the turning page
+                val revealProgress = (1f + clamped).coerceIn(0f, 1f)
+                transformOrigin = TransformOrigin(0.5f, 0.5f)
+                rotationY = 0f
+                val depthScale = 0.978f + (0.022f * revealProgress)
+                scaleX = depthScale
+                scaleY = depthScale
+                alpha = (0.45f + 0.55f * revealProgress).coerceIn(0f, 1f)
+            }
+        }
+        .drawWithContent {
+            drawContent()
+            val clamped = offsetProvider().coerceIn(-1f, 1f)
+            if (clamped <= -0.99f || clamped >= 0.99f || clamped == 0f) return@drawWithContent
+
+            val w = size.width
+            val h = size.height
+
+            if (clamped > 0f) {
+                // Turning sheet: paper curvature sheen + warm outer paper-thickness edge
+                val shadowStrength = (clamped * if (isDark) 0.36f else 0.24f).coerceIn(0f, 0.38f)
+                val highlightAlpha = (sin(clamped * PI).toFloat() * if (isDark) 0.12f else 0.26f).coerceIn(0f, 0.30f)
+                val edgeTint = if (isDark) Color(0xFF475062).copy(alpha = 0.45f) else Color(0xFFE5D9BE).copy(alpha = 0.85f)
+                val paperShadeBrush = if (!isRtl) {
+                    Brush.horizontalGradient(
+                        0.00f to Color.Black.copy(alpha = shadowStrength * 0.42f),
+                        0.56f to Color.Transparent,
+                        0.89f to Color.White.copy(alpha = highlightAlpha),
+                        0.97f to Color.Black.copy(alpha = shadowStrength * 0.62f),
+                        1.00f to edgeTint
+                    )
+                } else {
+                    Brush.horizontalGradient(
+                        0.00f to edgeTint,
+                        0.03f to Color.Black.copy(alpha = shadowStrength * 0.62f),
+                        0.11f to Color.White.copy(alpha = highlightAlpha),
+                        0.44f to Color.Transparent,
+                        1.00f to Color.Black.copy(alpha = shadowStrength * 0.42f)
+                    )
+                }
+                drawRect(brush = paperShadeBrush)
+            } else {
+                // Revealed sheet underneath: soft sweeping cast shadow from the lifting page edge above
+                val turnProgress = (1f + clamped).coerceIn(0f, 1f)
+                val coverRatio = (1f - turnProgress).coerceIn(0f, 1f)
+                val maxShadowAlpha = if (isDark) 0.46f else 0.28f
+                val shadowAlpha = coverRatio * maxShadowAlpha
+                val turnAngleRad = (turnProgress * 96f) * (PI / 180.0)
+                val edgeFraction = cos(turnAngleRad).toFloat().coerceIn(0f, 1f)
+                val foldX = if (!isRtl) w * edgeFraction else w * (1f - edgeFraction)
+
+                // Soft ambient darkening while mostly covered
+                drawRect(color = Color.Black.copy(alpha = shadowAlpha * 0.36f))
+
+                // Sweeping cast shadow falling just outside the lifting edge of the turning sheet
+                val bandWidth = (w * 0.28f).coerceAtLeast(1f)
+                val bandStart = if (!isRtl) foldX else (foldX - bandWidth).coerceAtLeast(0f)
+                val bandEnd = if (!isRtl) (foldX + bandWidth).coerceAtMost(w) else foldX
+                if (bandEnd > bandStart) {
+                    val castBrush = if (!isRtl) {
+                        Brush.horizontalGradient(
+                            colors = listOf(
+                                Color.Black.copy(alpha = shadowAlpha * 0.90f),
+                                Color.Black.copy(alpha = shadowAlpha * 0.28f),
+                                Color.Transparent
+                            ),
+                            startX = bandStart,
+                            endX = bandEnd
+                        )
+                    } else {
+                        Brush.horizontalGradient(
+                            colors = listOf(
+                                Color.Transparent,
+                                Color.Black.copy(alpha = shadowAlpha * 0.28f),
+                                Color.Black.copy(alpha = shadowAlpha * 0.90f)
+                            ),
+                            startX = bandStart,
+                            endX = bandEnd
+                        )
+                    }
+                    drawRect(
+                        brush = castBrush,
+                        topLeft = Offset(bandStart, 0f),
+                        size = Size(bandEnd - bandStart, h)
+                    )
+                }
+            }
+        }
 }

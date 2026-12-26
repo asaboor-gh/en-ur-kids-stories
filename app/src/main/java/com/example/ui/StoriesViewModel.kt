@@ -220,7 +220,12 @@ class StoriesViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             for (slot in 0..3) {
                 if (!apiKeyStore.config.value.useAiStoryArt) break
-                val outcome = paintStorySceneSlot(story, slot, incrementSeed = false)
+                val outcome = paintStorySceneSlot(
+                    story = story,
+                    slot = slot,
+                    incrementSeed = false,
+                    silentErrors = true
+                )
                 if (outcome is StoryArtResult.InvalidKey ||
                     outcome is StoryArtResult.QuotaExhausted ||
                     outcome is StoryArtResult.NetworkError
@@ -243,14 +248,20 @@ class StoriesViewModel(application: Application) : AndroidViewModel(application)
         if (slotKey in _generatingArtSlots.value) return
         viewModelScope.launch {
             val alreadyHasArt = _generatedStoryArt.value[story.id]?.containsKey(slot) == true
-            paintStorySceneSlot(story, slot, incrementSeed = alreadyHasArt)
+            paintStorySceneSlot(
+                story = story,
+                slot = slot,
+                incrementSeed = alreadyHasArt,
+                silentErrors = false
+            )
         }
     }
 
     private suspend fun paintStorySceneSlot(
         story: StoryLesson,
         slot: Int,
-        incrementSeed: Boolean
+        incrementSeed: Boolean,
+        silentErrors: Boolean = false
     ): StoryArtResult {
         val parentKey = apiKeyStore.getApiKey()?.trim().orEmpty()
         if (parentKey.isBlank()) return StoryArtResult.Unavailable("No Gemini API key saved.")
@@ -281,14 +292,18 @@ class StoriesViewModel(application: Application) : AndroidViewModel(application)
                     _artGenNotice.value = null
                     refreshCachedAudioBytes()
                 }
-                StoryArtResult.InvalidKey ->
+                StoryArtResult.InvalidKey -> if (!silentErrors) {
                     showArtNotice("Your Gemini API key was rejected for image generation.")
-                StoryArtResult.QuotaExhausted ->
+                }
+                StoryArtResult.QuotaExhausted -> if (!silentErrors) {
                     showArtNotice("Image generation quota is full on your key — showing scenic watercolors.")
-                StoryArtResult.NetworkError ->
+                }
+                StoryArtResult.NetworkError -> if (!silentErrors) {
                     showArtNotice("No internet connection — showing offline scenic watercolors.")
-                is StoryArtResult.Unavailable ->
+                }
+                is StoryArtResult.Unavailable -> if (!silentErrors) {
                     showArtNotice(result.message)
+                }
             }
             result
         } finally {

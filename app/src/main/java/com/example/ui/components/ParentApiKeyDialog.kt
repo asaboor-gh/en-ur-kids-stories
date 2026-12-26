@@ -50,7 +50,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -78,7 +77,6 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.audio.SpeechSpeed
 import com.example.audio.SpeechStatusInfo
 import com.example.data.ApiKeyConfig
 import com.example.data.PinChangeResult
@@ -97,12 +95,6 @@ data class ParentReadingStats(
     val cachedAudioBytes: Long = 0L
 )
 
-private fun SpeechSpeed.englishLabel(): String = when (this) {
-    SpeechSpeed.SLOW -> "Slow"
-    SpeechSpeed.NORMAL -> "Normal"
-    SpeechSpeed.FAST -> "Fast"
-}
-
 private fun formatCacheSize(bytes: Long): String {
     if (bytes <= 0L) return "0 MB"
     val mb = bytes / (1024.0 * 1024.0)
@@ -116,16 +108,13 @@ private fun formatCacheSize(bytes: Long): String {
 
 /**
  * Parent Settings & Reading Overview dialog for English Urdu Stories for Kids.
- * Rendered strictly in LTR English for crisp stats, toggles, and optional API key entry.
+ * Rendered strictly in LTR English for crisp stats and PIN-protected parent controls.
  */
 @Composable
 fun ParentApiKeyDialog(
     speechStatus: SpeechStatusInfo,
     apiKeyConfig: ApiKeyConfig,
     readingStats: ParentReadingStats = ParentReadingStats(),
-    showAerab: Boolean = true,
-    onToggleAerab: () -> Unit = {},
-    onSelectSpeechSpeed: (SpeechSpeed) -> Unit,
     onRefreshCacheStats: () -> Unit = {},
     onClearCachedAudio: ((Int) -> Unit) -> Unit = { it(0) },
     onSaveAndVerifyKey: (String, (Boolean, String) -> Unit) -> Unit,
@@ -207,7 +196,7 @@ fun ParentApiKeyDialog(
                     )
                     Column {
                         Text(
-                            text = "Parent & Reading Settings",
+                            text = "Parent Settings",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
@@ -298,94 +287,9 @@ fun ParentApiKeyDialog(
                         }
                     }
 
-                    // 3. Reading Speed (always accessible)
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Text(
-                            text = "Reading Speed",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            SpeechSpeed.entries.forEach { preset ->
-                                val selected = speechStatus.speed == preset
-                                FilterChip(
-                                    selected = selected,
-                                    onClick = { onSelectSpeechSpeed(preset) },
-                                    label = {
-                                        Text(
-                                            text = preset.englishLabel(),
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                            color = if (selected) MaterialTheme.colorScheme.onPrimary else LocalContentColor.current,
-                                            maxLines = 1
-                                        )
-                                    },
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = MaterialTheme.colorScheme.primary
-                                    ),
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .heightIn(min = 48.dp)
-                                        .testTag("speech_speed_${preset.name.lowercase()}")
-                                )
-                            }
-                        }
-                    }
-
-                    // 4. Urdu Aerab (vowel marks) toggle
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "Urdu Aerab (Vowel Marks)",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = "Helpful for beginning readers learning Urdu words",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontSize = 11.sp
-                                )
-                            }
-                            Switch(
-                                checked = showAerab,
-                                onCheckedChange = { onToggleAerab() },
-                                modifier = Modifier.testTag("parent_aerab_switch")
-                            )
-                        }
-                    }
-
-                    // 5. Screen stays on notice
-                    Text(
-                        text = "Tip: While a full story is being read aloud, the screen stays on automatically so pages never dim mid-story.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        lineHeight = 16.sp
-                    )
-
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-                    // 6. Locked Parent Controls (storage clear, optional custom API key, PIN)
+                    // 3. Locked Parent Controls (storage clear, optional custom API key, PIN)
                     if (!parentUnlocked) {
                         ParentLockGate(
                             deviceLockAvailable = deviceLockAvailable,
@@ -765,7 +669,7 @@ fun ParentApiKeyDialog(
                                                     )
                                                 }
                                                 Text(
-                                                    text = "AI drawings paint modest, kid-safe watercolor scenes for Today's New Story (tap New Drawing on any card to shuffle) and never depict Prophets or God.",
+                                                    text = "AI drawings paint modest, kid-safe watercolor scenes for Today's New Story (parents can refresh any scene at the bottom of the story) and never depict Prophets or God.",
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     lineHeight = 15.sp

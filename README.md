@@ -24,7 +24,7 @@ An illustrated, offline-first **bilingual English & Urdu storybook** Android app
 ### 4. Offline-First Audio Architecture
 - **100% Offline Built-In Stories**: Pre-generated **Gemini TTS (`Aoede` voice)** `.m4a` clips are bundled directly inside `app/src/main/assets/qaida_audio/` for all 18 built-in stories, vocabulary words, example sentences, word origins, letters, quiz prompts, Talk Together prompts, and praise—playing instantly offline with zero network calls.
 - **On-Device Fallback**: Any unbundled phrase gracefully falls back to on-device Android Text-to-Speech (`en-US` / `ur-PK`).
-- **Optional "Today's New Story" (Parent BYOK)**: Parents can optionally add their own Gemini API key in Parent Controls to create fresh kid-safe bilingual stories on demand. Newly generated stories use the parent's key for story text, cached Gemini TTS audio, and optional modest watercolor scene drawings (strictly kid-safe, never depicting Prophets or God, with a per-scene **New Drawing** shuffle button).
+- **Optional "Today's New Story" (Parent BYOK)**: Parents can optionally add their own Gemini API key in Parent Controls to create fresh kid-safe bilingual stories on demand. Newly generated stories use the parent's key for story text, cached Gemini TTS audio, and optional modest watercolor scene drawings (strictly kid-safe, never depicting Prophets or God, displayed completely unobstructed with a parent-only redraw option at the bottom of the story).
 
 ### 5. Parent Controls & Kid-Safety
 All parent settings live inside a **PIN-protected** dialog (with optional Biometric unlock):

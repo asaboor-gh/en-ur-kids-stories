@@ -5,6 +5,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -55,11 +56,14 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Quiz
+import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -78,7 +82,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -92,7 +95,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlin.math.absoluteValue
 import com.example.data.StoryLesson
 import com.example.data.StoryVocabWord
 import com.example.ui.components.LocalSpeechStatus
@@ -162,16 +164,12 @@ fun BilingualStoryReader(
     val isThisStoryPlaying = isStoryPlaying && activeStoryId == story.id
     val speechStatus = LocalSpeechStatus.current
 
-    // Keep the screen awake while the whole story is being narrated aloud (zero permission required)
+    // Keep the screen awake silently while reading a story (zero permission required)
     val hostView = LocalView.current
-    DisposableEffect(hostView, isThisStoryPlaying) {
-        if (isThisStoryPlaying) {
-            hostView.keepScreenOn = true
-        }
+    DisposableEffect(hostView) {
+        hostView.keepScreenOn = true
         onDispose {
-            if (isThisStoryPlaying) {
-                hostView.keepScreenOn = false
-            }
+            hostView.keepScreenOn = false
         }
     }
 
@@ -203,7 +201,10 @@ fun BilingualStoryReader(
         if (isThisStoryPlaying && activeStoryLineIndex != null && activeStoryLineIndex >= 0) {
             val target = activeStoryLineIndex.coerceIn(0, totalBookPages - 1)
             if (bookPagerState.currentPage != target) {
-                bookPagerState.animateScrollToPage(target)
+                bookPagerState.animateScrollToPage(
+                    page = target,
+                    animationSpec = tween(durationMillis = 520, easing = FastOutSlowInEasing)
+                )
             }
         }
     }
@@ -281,8 +282,6 @@ fun BilingualStoryReader(
                             val isSpeakingUr = pageUrTts.isNotBlank() && speechStatus.isSpeakingText(pageUrTts)
                             val sceneSlot = storySceneSlot(story, pageIdx, isMoralPage)
                             val customArtPath = generatedStoryArt[sceneSlot]
-                            val isPaintingThisSlot = "${story.id}:$sceneSlot" in generatingArtSlots
-                            val canShuffleArt = story.isAiGenerated && hasParentKey
 
                             fun readCurrentPage() {
                                 onSpeakBilingualPair(pageEn, pageUrTts, languageMode)
@@ -399,28 +398,20 @@ fun BilingualStoryReader(
                                 }
                             }
 
-                            val pageOffset = (
-                                (bookPagerState.currentPage - pageIdx) + bookPagerState.currentPageOffsetFraction
-                            ).coerceIn(-1f, 1f)
-                            val absOffset = pageOffset.absoluteValue
+                            val isRtlLayout = LocalLayoutDirection.current == LayoutDirection.Rtl
 
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .graphicsLayer {
-                                        // Real picture-book 3D page turn anchored at the spine edge
-                                        cameraDistance = 14f * density
-                                        transformOrigin = if (pageOffset >= 0f) {
-                                            TransformOrigin(0f, 0.5f)
-                                        } else {
-                                            TransformOrigin(1f, 0.5f)
-                                        }
-                                        rotationY = -pageOffset * 20f
-                                        val s = 1f - (absOffset * 0.055f)
-                                        scaleX = s
-                                        scaleY = s
-                                        alpha = 1f - (absOffset * 0.28f)
-                                    }
+                                    .bookPageFlipTransition(
+                                        offsetProvider = {
+                                            (bookPagerState.currentPage - pageIdx) + bookPagerState.currentPageOffsetFraction
+                                        },
+                                        pageIndex = pageIdx,
+                                        totalPages = totalBookPages,
+                                        isRtl = isRtlLayout,
+                                        isDark = isDark
+                                    )
                                     .background(paperColor)
                                     .testTag(if (isMoralPage) "story_page_moral" else "story_line_card_$pageIdx")
                             ) {
@@ -459,9 +450,6 @@ fun BilingualStoryReader(
                                             isMoralPage = true,
                                             isCurrentPage = isCurrentBookPage,
                                             customImagePath = customArtPath,
-                                            isGeneratingArt = isPaintingThisSlot,
-                                            canShuffleArt = canShuffleArt,
-                                            onShuffleArt = { onShuffleSceneArt(pageIdx, true) },
                                             onTapPicture = { readCurrentPage() },
                                             modifier = Modifier
                                                 .fillMaxWidth()
@@ -479,9 +467,6 @@ fun BilingualStoryReader(
                                             isMoralPage = false,
                                             isCurrentPage = bookPagerState.currentPage == pageIdx,
                                             customImagePath = customArtPath,
-                                            isGeneratingArt = isPaintingThisSlot,
-                                            canShuffleArt = canShuffleArt,
-                                            onShuffleArt = { onShuffleSceneArt(pageIdx, false) },
                                             onTapPicture = { readCurrentPage() },
                                             modifier = Modifier
                                                 .fillMaxWidth()
@@ -497,9 +482,6 @@ fun BilingualStoryReader(
                                             isMoralPage = false,
                                             isCurrentPage = bookPagerState.currentPage == pageIdx,
                                             customImagePath = customArtPath,
-                                            isGeneratingArt = isPaintingThisSlot,
-                                            canShuffleArt = canShuffleArt,
-                                            onShuffleArt = { onShuffleSceneArt(pageIdx, false) },
                                             onTapPicture = { readCurrentPage() },
                                             modifier = Modifier
                                                 .fillMaxWidth()
@@ -520,47 +502,6 @@ fun BilingualStoryReader(
                                             )
                                         )
                                 )
-                            }
-                        }
-
-                        AnimatedVisibility(
-                            visible = story.isAiGenerated && !artGenNotice.isNullOrBlank(),
-                            enter = expandVertically(tween(180)) + fadeIn(tween(160)),
-                            exit = shrinkVertically(tween(160)) + fadeOut(tween(120))
-                        ) {
-                            Surface(
-                                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 14.dp, vertical = 6.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .testTag("story_art_notice_banner")
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Text(
-                                        text = artGenNotice.orEmpty(),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    IconButton(
-                                        onClick = onDismissArtNotice,
-                                        modifier = Modifier.testTag("story_art_notice_dismiss")
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Filled.Close,
-                                            contentDescription = "Dismiss artwork notice",
-                                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                    }
-                                }
                             }
                         }
 
@@ -585,7 +526,10 @@ fun BilingualStoryReader(
                                 onClick = {
                                     if (bookPagerState.currentPage > 0) {
                                         scope.launch {
-                                            bookPagerState.animateScrollToPage(bookPagerState.currentPage - 1)
+                                            bookPagerState.animateScrollToPage(
+                                                page = bookPagerState.currentPage - 1,
+                                                animationSpec = tween(durationMillis = 520, easing = FastOutSlowInEasing)
+                                            )
                                         }
                                     }
                                 },
@@ -667,7 +611,10 @@ fun BilingualStoryReader(
                                 onClick = {
                                     if (bookPagerState.currentPage < totalBookPages - 1) {
                                         scope.launch {
-                                            bookPagerState.animateScrollToPage(bookPagerState.currentPage + 1)
+                                            bookPagerState.animateScrollToPage(
+                                                page = bookPagerState.currentPage + 1,
+                                                animationSpec = tween(durationMillis = 520, easing = FastOutSlowInEasing)
+                                            )
                                         }
                                     }
                                 },
@@ -907,11 +854,152 @@ fun BilingualStoryReader(
                     onReadAgain = {
                         scope.launch {
                             listState.animateScrollToItem(0)
-                            bookPagerState.animateScrollToPage(0)
+                            bookPagerState.animateScrollToPage(
+                                page = 0,
+                                animationSpec = tween(durationMillis = 480, easing = FastOutSlowInEasing)
+                            )
                         }
                     }
                 )
+            }
+
+            // 9. Quiet Parent Artwork Tools (far below the child's story area for AI stories only)
+            if (story.isAiGenerated && hasParentKey) {
+                item {
+                    val currentPageIdx = bookPagerState.currentPage
+                    val currentIsMoral = currentPageIdx >= story.lines.size
+                    val currentSlot = storySceneSlot(story, currentPageIdx, currentIsMoral)
+                    val isPaintingCurrent = "${story.id}:$currentSlot" in generatingArtSlots
+                    ParentStoryArtworkFooter(
+                        pageNumber = currentPageIdx + 1,
+                        isMoralPage = currentIsMoral,
+                        isPainting = isPaintingCurrent,
+                        artGenNotice = artGenNotice,
+                        onShuffleCurrentScene = {
+                            onShuffleSceneArt(currentPageIdx, currentIsMoral)
+                            scope.launch { listState.animateScrollToItem(0) }
+                        },
+                        onDismissNotice = onDismissArtNotice
+                    )
+                }
+            }
+
+            item {
                 Spacer(modifier = Modifier.height(20.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ParentStoryArtworkFooter(
+    pageNumber: Int,
+    isMoralPage: Boolean,
+    isPainting: Boolean,
+    artGenNotice: String?,
+    onShuffleCurrentScene: () -> Unit,
+    onDismissNotice: () -> Unit
+) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("parent_story_artwork_footer")
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = "Parent Artwork Tools",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            OutlinedButton(
+                onClick = onShuffleCurrentScene,
+                enabled = !isPainting,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .testTag("story_shuffle_art_button")
+            ) {
+                if (isPainting) {
+                    CircularProgressIndicator(
+                        strokeWidth = 2.dp,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Painting New Drawing…",
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Filled.Shuffle,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = if (isMoralPage) {
+                            "New Drawing for Lesson Page"
+                        } else {
+                            "New Drawing for Page $pageNumber"
+                        },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+            Text(
+                text = "Modest, kid-safe watercolors only (never depicts Prophets or God).",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            AnimatedVisibility(
+                visible = !artGenNotice.isNullOrBlank(),
+                enter = expandVertically(tween(180)) + fadeIn(tween(160)),
+                exit = shrinkVertically(tween(160)) + fadeOut(tween(120))
+            ) {
+                Surface(
+                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("story_art_notice_banner")
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = artGenNotice.orEmpty(),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.weight(1f)
+                        )
+                        IconButton(
+                            onClick = onDismissNotice,
+                            modifier = Modifier.testTag("story_art_notice_dismiss")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Close,
+                                contentDescription = "Dismiss artwork notice",
+                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -1008,16 +1096,6 @@ private fun StoryHeaderBar(
                         modifier = Modifier.weight(1f)
                     )
                 }
-            }
-            if (isThisStoryPlaying) {
-                Text(
-                    text = "Reading aloud • Screen stays on",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = qaidaSuccessAccent(isDark),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
             }
         }
 
