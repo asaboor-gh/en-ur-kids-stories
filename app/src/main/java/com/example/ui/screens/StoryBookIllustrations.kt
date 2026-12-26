@@ -38,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -77,6 +78,7 @@ fun StoryBookPageArtwork(
     isMoralPage: Boolean,
     onTapPicture: () -> Unit,
     modifier: Modifier = Modifier,
+    isCurrentPage: Boolean = true,
     customImagePath: String? = null,
     isGeneratingArt: Boolean = false,
     canShuffleArt: Boolean = false,
@@ -87,16 +89,21 @@ fun StoryBookPageArtwork(
     val bounceScale = remember { Animatable(1f) }
     val sparkleBurst = remember { Animatable(0f) }
 
-    val transition = rememberInfiniteTransition(label = "storybook_sparkle")
-    val twinkle by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 3200, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "twinkle"
-    )
+    // Only animate twinkling dust motes on the actively visible page to avoid offscreen 60fps overhead
+    val twinkle = if (isCurrentPage) {
+        val transition = rememberInfiniteTransition(label = "storybook_sparkle")
+        transition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 3200, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "twinkle"
+        ).value
+    } else {
+        0.5f
+    }
 
     // Subtle per-page focal pan (only shifts framing cleanly for single-image custom AI stories)
     val isMultiScene = hasMultiSceneArtwork(story)
@@ -122,7 +129,8 @@ fun StoryBookPageArtwork(
             }
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
-                indication = null
+                indication = null,
+                onClickLabel = "Read page aloud"
             ) {
                 onTapPicture()
                 scope.launch {
@@ -226,21 +234,29 @@ fun StoryBookPageArtwork(
                 )
         )
 
-        // Delicate radial corner mist so rounded/outer corners dissolve organically into cotton paper
+        // Cached radial corner mist so rounded/outer corners dissolve organically without per-frame allocations
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .drawWithCache {
+                    val radialBrush = Brush.radialGradient(
+                        0.00f to Color.Transparent,
+                        0.62f to Color.Transparent,
+                        0.86f to paperColor.copy(alpha = 0.35f),
+                        1.00f to paperColor.copy(alpha = 0.88f),
+                        center = Offset(size.width * 0.5f, size.height * 0.5f),
+                        radius = maxOf(size.width, size.height) * 0.62f
+                    )
+                    onDrawBehind {
+                        drawRect(brush = radialBrush, size = size)
+                    }
+                }
+        )
+
+        // Lightweight animated overlay for twinkling motes and tap sparkle burst
         Canvas(modifier = Modifier.fillMaxSize()) {
             val w = size.width
             val h = size.height
-            drawRect(
-                brush = Brush.radialGradient(
-                    0.00f to Color.Transparent,
-                    0.62f to Color.Transparent,
-                    0.86f to paperColor.copy(alpha = 0.35f),
-                    1.00f to paperColor.copy(alpha = 0.88f),
-                    center = Offset(w * 0.5f, h * 0.5f),
-                    radius = maxOf(w, h) * 0.62f
-                ),
-                size = size
-            )
 
             // Gentle twinkling dust motes inside the painted area
             val starCount = if (isMoralPage) 8 else 3

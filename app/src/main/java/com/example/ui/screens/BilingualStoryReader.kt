@@ -450,12 +450,14 @@ fun BilingualStoryReader(
                                                 }
                                             }
                                         }
+                                        val isCurrentBookPage = bookPagerState.currentPage == pageIdx
                                         StoryBookPageArtwork(
                                             story = story,
                                             pageIndex = pageIdx,
                                             fadeStyle = artFade,
                                             paperColor = paperColor,
                                             isMoralPage = true,
+                                            isCurrentPage = isCurrentBookPage,
                                             customImagePath = customArtPath,
                                             isGeneratingArt = isPaintingThisSlot,
                                             canShuffleArt = canShuffleArt,
@@ -475,6 +477,7 @@ fun BilingualStoryReader(
                                             fadeStyle = artFade,
                                             paperColor = paperColor,
                                             isMoralPage = false,
+                                            isCurrentPage = bookPagerState.currentPage == pageIdx,
                                             customImagePath = customArtPath,
                                             isGeneratingArt = isPaintingThisSlot,
                                             canShuffleArt = canShuffleArt,
@@ -492,6 +495,7 @@ fun BilingualStoryReader(
                                             fadeStyle = artFade,
                                             paperColor = paperColor,
                                             isMoralPage = false,
+                                            isCurrentPage = bookPagerState.currentPage == pageIdx,
                                             customImagePath = customArtPath,
                                             isGeneratingArt = isPaintingThisSlot,
                                             canShuffleArt = canShuffleArt,
@@ -710,7 +714,9 @@ fun BilingualStoryReader(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Row(
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(end = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
@@ -727,9 +733,10 @@ fun BilingualStoryReader(
                                         text = "نئے الفاظ",
                                         fontSize = 15.sp,
                                         color = if (showEnglish) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
-                                        textAlign = TextAlign.Start,
-                                        lineHeightMultiplier = 1.32f,
-                                        maxLines = 1
+                                        textAlign = TextAlign.Right,
+                                        lineHeightMultiplier = 1.42f,
+                                        maxLines = 1,
+                                        modifier = Modifier.weight(1f)
                                     )
                                 }
                             }
@@ -772,7 +779,9 @@ fun BilingualStoryReader(
 
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Row(
-                                        modifier = Modifier.fillMaxWidth(),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(IntrinsicSize.Max),
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         rowItems.forEach { vocab ->
@@ -792,7 +801,9 @@ fun BilingualStoryReader(
                                                     selectedVocabId = if (selectedVocabId == vocab.id) null else vocab.id
                                                 },
                                                 onToggleTag = { onToggleTaggedVocab(vocabKey) },
-                                                modifier = Modifier.weight(1f)
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .fillMaxHeight()
                                             )
                                         }
                                         repeat(columns - rowItems.size) {
@@ -975,18 +986,10 @@ private fun StoryHeaderBar(
             }
             if (showUrdu) {
                 Row(
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)
                 ) {
-                    UrduNastaliqText(
-                        text = story.titleUrdu.withAerab(showAerab),
-                        fontSize = if (showEnglish) 18.sp else 21.sp,
-                        color = if (showEnglish) accent else MaterialTheme.colorScheme.onSurface,
-                        textAlign = TextAlign.Start,
-                        lineHeightMultiplier = 1.4f,
-                        maxLines = 1,
-                        modifier = Modifier.weight(1f, fill = false)
-                    )
                     if (!showEnglish && isRead) {
                         Icon(
                             imageVector = Icons.Filled.CheckCircle,
@@ -995,6 +998,15 @@ private fun StoryHeaderBar(
                             modifier = Modifier.size(18.dp)
                         )
                     }
+                    UrduNastaliqText(
+                        text = story.titleUrdu.withAerab(showAerab),
+                        fontSize = if (showEnglish) 18.sp else 21.sp,
+                        color = if (showEnglish) accent else MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Right,
+                        lineHeightMultiplier = 1.42f,
+                        maxLines = 1,
+                        modifier = Modifier.weight(1f)
+                    )
                 }
             }
             if (isThisStoryPlaying) {

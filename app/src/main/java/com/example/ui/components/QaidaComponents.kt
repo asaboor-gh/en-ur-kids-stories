@@ -160,6 +160,7 @@ fun UrduNastaliqText(
     textAlign: TextAlign = TextAlign.Center,
     lineHeightMultiplier: Float = 1.65f,
     maxLines: Int = Int.MAX_VALUE,
+    minLines: Int = 1,
     softWrap: Boolean = true,
     shadow: Shadow? = null
 ) {
@@ -186,6 +187,7 @@ fun UrduNastaliqText(
                 color = color,
                 textAlign = textAlign,
                 maxLines = maxLines,
+                minLines = minLines,
                 softWrap = softWrap,
                 overflow = TextOverflow.Ellipsis,
                 style = textStyle
@@ -197,6 +199,7 @@ fun UrduNastaliqText(
                 color = color,
                 textAlign = textAlign,
                 maxLines = maxLines,
+                minLines = minLines,
                 softWrap = softWrap,
                 overflow = TextOverflow.Ellipsis,
                 style = textStyle

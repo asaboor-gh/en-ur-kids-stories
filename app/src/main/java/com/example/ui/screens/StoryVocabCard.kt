@@ -144,8 +144,9 @@ fun ExpandableStoryVocabCard(
                             text = vocab.urdu.withAerab(showAerab),
                             fontSize = 18.sp,
                             color = accent,
-                            textAlign = TextAlign.Start,
-                            lineHeightMultiplier = 1.45f
+                            textAlign = TextAlign.Right,
+                            lineHeightMultiplier = 1.45f,
+                            modifier = Modifier.fillMaxWidth()
                         )
                     }
                 }
@@ -231,6 +232,7 @@ fun ExpandableStoryVocabCard(
 
                     HorizontalPager(
                         state = pagerState,
+                        verticalAlignment = Alignment.Top,
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 136.dp)

@@ -17,9 +17,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -102,10 +106,11 @@ fun WordMatchMiniGameCard(
     var selectedUrduId by remember(storyId, roundSeed) { mutableStateOf<String?>(null) }
     var selectedEnglishId by remember(storyId, roundSeed) { mutableStateOf<String?>(null) }
     var wrongPair by remember(storyId, roundSeed) { mutableStateOf<Pair<String, String>?>(null) }
+    var wrongAttemptCount by remember(storyId, roundSeed) { mutableIntStateOf(0) }
     val shakeX = remember(storyId) { Animatable(0f) }
 
-    LaunchedEffect(wrongPair) {
-        if (wrongPair != null) {
+    LaunchedEffect(wrongAttemptCount) {
+        if (wrongAttemptCount > 0) {
             for (target in listOf(-12f, 12f, -8f, 8f, -4f, 0f)) {
                 shakeX.animateTo(target, animationSpec = tween(42))
             }
@@ -139,6 +144,7 @@ fun WordMatchMiniGameCard(
             }
         } else {
             wrongPair = urId to enId
+            wrongAttemptCount++
             selectedUrduId = null
             selectedEnglishId = null
         }
@@ -264,8 +270,9 @@ fun WordMatchMiniGameCard(
                                 text = "شاباش! آپ نے سارے الفاظ بالکل ٹھیک ملا دیے۔",
                                 fontSize = 14.sp,
                                 color = qaidaSuccessOnContainer(isDark),
-                                textAlign = TextAlign.Start,
-                                lineHeightMultiplier = 1.4f
+                                textAlign = TextAlign.Right,
+                                lineHeightMultiplier = 1.42f,
+                                modifier = Modifier.fillMaxWidth()
                             )
                         }
                     }
@@ -289,7 +296,9 @@ fun WordMatchMiniGameCard(
                     val enWrong = wrongPair?.second == enVocab.id
 
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(IntrinsicSize.Max),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         MatchChip(
@@ -307,6 +316,7 @@ fun WordMatchMiniGameCard(
                             },
                             modifier = Modifier
                                 .weight(1f)
+                                .fillMaxHeight()
                                 .testTag("word_match_ur_${urVocab.id}")
                         ) {
                             Row(
@@ -339,6 +349,7 @@ fun WordMatchMiniGameCard(
                             },
                             modifier = Modifier
                                 .weight(1f)
+                                .fillMaxHeight()
                                 .testTag("word_match_en_${enVocab.id}")
                         ) {
                             Text(
@@ -484,14 +495,16 @@ fun TalkTogetherCard(
                     color = amberTitle
                 )
                 Spacer(modifier = Modifier.weight(1f))
-                UrduNastaliqText(
-                    text = "آئیں بات کریں",
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = amberTitle,
-                    lineHeightMultiplier = 1.4f,
-                    maxLines = 1
-                )
+                if (showUrdu) {
+                    UrduNastaliqText(
+                        text = "آئیں بات کریں",
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = amberTitle,
+                        lineHeightMultiplier = 1.42f,
+                        maxLines = 1
+                    )
+                }
             }
 
             prompts.forEachIndexed { idx, (en, ur) ->
@@ -680,6 +693,7 @@ fun StoryCompletionCard(
                     OutlinedButton(
                         onClick = onReadAgain,
                         shape = RoundedCornerShape(14.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                         modifier = Modifier
                             .weight(1f)
                             .heightIn(min = 48.dp)
@@ -691,13 +705,19 @@ fun StoryCompletionCard(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Read Again", maxLines = 1, fontWeight = FontWeight.Bold)
+                        Text(
+                            text = "Read Again",
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
 
                     if (onReadNext != null && !nextStoryTitle.isNullOrBlank()) {
                         Button(
                             onClick = onReadNext,
                             shape = RoundedCornerShape(14.dp),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = successColor),
                             modifier = Modifier
                                 .weight(1.2f)
@@ -707,6 +727,7 @@ fun StoryCompletionCard(
                             Text(
                                 text = "Next Story",
                                 maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                                 fontWeight = FontWeight.ExtraBold
                             )
                             Spacer(modifier = Modifier.width(6.dp))

@@ -129,10 +129,9 @@ class StoriesViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun stopStoryPlayback() {
-        if (_isStoryPlaying.value || _activeStoryId.value != null) {
-            soundEngine.stopAllSpeech()
-            clearStoryPlaybackState()
-        }
+        soundEngine.stopAllSpeech()
+        _activeVocabSpeakingId.value = null
+        clearStoryPlaybackState()
     }
 
     fun clearStoryGenNotice() {

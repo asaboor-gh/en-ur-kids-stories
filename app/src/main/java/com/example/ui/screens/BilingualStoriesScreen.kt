@@ -19,10 +19,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -446,9 +448,10 @@ private fun StoryShelfPane(
                                         text = "انگریزی اور اُردو کی سبق آموز و اسلامی کہانیاں",
                                         fontSize = 14.sp,
                                         color = Color.White.copy(alpha = 0.94f),
-                                        textAlign = TextAlign.Start,
+                                        textAlign = TextAlign.Right,
                                         maxLines = 1,
-                                        lineHeightMultiplier = 1.3f
+                                        lineHeightMultiplier = 1.42f,
+                                        modifier = Modifier.fillMaxWidth()
                                     )
                                 }
                                 val readCount = readStoryIds.size.coerceAtMost(allStoriesCount)
@@ -583,13 +586,16 @@ private fun StoryShelfPane(
                             fontWeight = FontWeight.ExtraBold,
                             color = MaterialTheme.colorScheme.primary
                         )
-                        UrduNastaliqText(
-                            text = "میرے محفوظ الفاظ",
-                            fontSize = 15.sp,
-                            color = MaterialTheme.colorScheme.primary,
-                            textAlign = TextAlign.Start,
-                            lineHeightMultiplier = 1.42f
-                        )
+                        if (languageMode != "en") {
+                            UrduNastaliqText(
+                                text = "میرے محفوظ الفاظ",
+                                fontSize = 15.sp,
+                                color = MaterialTheme.colorScheme.primary,
+                                textAlign = TextAlign.Right,
+                                lineHeightMultiplier = 1.42f,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
                         Text(
                             text = "Tap any word to hear it, spell its letters, or read its story.",
                             style = MaterialTheme.typography.bodySmall,
@@ -669,6 +675,7 @@ private fun StoryShelfPane(
             item {
                 TodaysStoryCard(
                     defaultCategory = if (selectedFilter == StoryShelfFilter.ISLAMIC) StoryCategory.ISLAMIC else StoryCategory.GENERAL,
+                    languageMode = languageMode,
                     isGenerating = isGeneratingStory,
                     notice = storyGenNotice,
                     needsParentKey = storyGenNeedsKey,
@@ -685,7 +692,9 @@ private fun StoryShelfPane(
             val storyRows = stories.chunked(columns)
             items(storyRows, key = { row -> row.joinToString("_") { it.id } }) { rowStories ->
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Max),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     rowStories.forEach { story ->
@@ -697,7 +706,9 @@ private fun StoryShelfPane(
                             isDark = isDark,
                             coverImagePath = generatedStoryArt[story.id]?.get(0),
                             onClick = { onOpenStory(story) },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
                         )
                     }
                     repeat(columns - rowStories.size) {
@@ -730,66 +741,70 @@ private fun StoryShelfCard(
         borderColor = accent.copy(alpha = 0.35f),
         modifier = modifier.testTag("story_card_${story.id}")
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            // Compact watercolor picture-book cover illustration
+        // Compact watercolor picture-book cover illustration
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(4f / 3f)
+        ) {
+            StoryIllustrationImage(
+                drawableRes = artworkRes,
+                imageFilePath = coverImagePath,
+                contentDescription = story.englishTitle,
+                modifier = Modifier.fillMaxSize()
+            )
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(4f / 3f)
-            ) {
-                StoryIllustrationImage(
-                    drawableRes = artworkRes,
-                    imageFilePath = coverImagePath,
-                    contentDescription = story.englishTitle,
-                    modifier = Modifier.fillMaxSize()
-                )
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    Color(0x280F172A),
-                                    Color(0x00000000),
-                                    Color(0x450F172A)
-                                )
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                Color(0x280F172A),
+                                Color(0x00000000),
+                                Color(0x450F172A)
                             )
                         )
-                )
-                Row(
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .fillMaxWidth()
-                        .padding(7.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    CategoryBadge(
-                        category = story.category,
-                        isAiGenerated = story.isAiGenerated
                     )
-                    if (isRead) {
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = qaidaSuccessAccent(isDark)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.CheckCircle,
-                                contentDescription = "Story completed",
-                                tint = Color.White,
-                                modifier = Modifier
-                                    .padding(3.dp)
-                                    .size(14.dp)
-                            )
-                        }
+            )
+            Row(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .padding(7.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                CategoryBadge(
+                    category = story.category,
+                    isAiGenerated = story.isAiGenerated
+                )
+                if (isRead) {
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = qaidaSuccessAccent(isDark)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.CheckCircle,
+                            contentDescription = "Story completed",
+                            tint = Color.White,
+                            modifier = Modifier
+                                .padding(3.dp)
+                                .size(14.dp)
+                        )
                     }
                 }
             }
+        }
 
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .padding(horizontal = 10.dp, vertical = 9.dp),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 10.dp, vertical = 9.dp),
+                modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 val showEn = languageMode == "both" || languageMode == "en"
@@ -802,6 +817,7 @@ private fun StoryShelfCard(
                         ),
                         fontWeight = FontWeight.ExtraBold,
                         color = MaterialTheme.colorScheme.onSurface,
+                        minLines = 2,
                         maxLines = 2,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
@@ -811,29 +827,33 @@ private fun StoryShelfCard(
                         text = story.titleUrdu.withAerab(showAerab),
                         fontSize = if (showEn) 17.sp else 20.sp,
                         color = if (showEn) accent else MaterialTheme.colorScheme.onSurface,
-                        textAlign = TextAlign.Start,
+                        textAlign = TextAlign.Right,
                         lineHeightMultiplier = 1.42f,
-                        maxLines = if (showEn) 1 else 2
+                        minLines = if (showEn) 1 else 2,
+                        maxLines = if (showEn) 1 else 2,
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "${story.lines.size} pages",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1
-                    )
-                    Icon(
-                        imageVector = Icons.Filled.PlayArrow,
-                        contentDescription = "Open story",
-                        tint = accent,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 6.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "${story.lines.size} pages",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1
+                )
+                Icon(
+                    imageVector = Icons.Filled.PlayArrow,
+                    contentDescription = "Open story",
+                    tint = accent,
+                    modifier = Modifier.size(18.dp)
+                )
             }
         }
     }
@@ -842,6 +862,7 @@ private fun StoryShelfCard(
 @Composable
 private fun TodaysStoryCard(
     defaultCategory: StoryCategory,
+    languageMode: String,
     isGenerating: Boolean,
     notice: String?,
     needsParentKey: Boolean,
@@ -898,14 +919,16 @@ private fun TodaysStoryCard(
                         )
                     }
                 }
-                UrduNastaliqText(
-                    text = "آج کی کہانی",
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = qaidaAmberTitle(isDark),
-                    lineHeightMultiplier = 1.32f,
-                    maxLines = 1
-                )
+                if (languageMode != "en") {
+                    UrduNastaliqText(
+                        text = "آج کی کہانی",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = qaidaAmberTitle(isDark),
+                        lineHeightMultiplier = 1.42f,
+                        maxLines = 1
+                    )
+                }
                 Icon(
                     imageVector = if (isOpen) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
                     contentDescription = if (isOpen) "Collapse new story creator" else "Expand new story creator",
@@ -1077,7 +1100,10 @@ private fun TodaysStoryCard(
                                         modifier = Modifier.weight(1f)
                                     )
                                 }
-                                IconButton(onClick = onDismissNotice) {
+                                IconButton(
+                                    onClick = onDismissNotice,
+                                    modifier = Modifier.testTag("todays_story_dismiss_notice")
+                                ) {
                                     Icon(
                                         imageVector = Icons.Filled.Close,
                                         contentDescription = "Dismiss message",
