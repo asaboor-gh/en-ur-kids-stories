@@ -1,0 +1,8 @@
+{
+  "name": "English Urdu Stories for Kids",
+  "description": "Bilingual English and Urdu illustrated storybook for kids with 18 classic and Islamic offline stories, interactive word origins, quizzes, word matching, and optional parent-key new stories.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

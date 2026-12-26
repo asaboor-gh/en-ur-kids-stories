@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">English Urdu Stories for Kids</string>
+    <string name="sound_on">Sound is on</string>
+    <string name="sound_off">Sound is off</string>
+</resources>

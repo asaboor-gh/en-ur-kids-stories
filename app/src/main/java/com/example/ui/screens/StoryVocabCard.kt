@@ -1,0 +1,539 @@
+package com.example.ui.screens
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.BookmarkBorder
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.data.StoryCategory
+import com.example.data.StoryVocabWord
+import com.example.data.StoryWordOrigins
+import com.example.ui.components.UrduNastaliqText
+import com.example.ui.components.withAerab
+import com.example.ui.theme.qaidaAmberBorder
+import com.example.ui.theme.qaidaMintContainer
+import com.example.ui.theme.qaidaMintTitle
+import kotlinx.coroutines.launch
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ExpandableStoryVocabCard(
+    vocab: StoryVocabWord,
+    isTagged: Boolean,
+    isSpeaking: Boolean,
+    showAerab: Boolean,
+    languageMode: String,
+    onToggleTag: () -> Unit,
+    onSpeakPair: () -> Unit,
+    onSpeakText: (String, String) -> Unit,
+    onSpeakLetter: (String, Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    expandedOverride: Boolean? = null,
+    onToggleExpandOverride: (() -> Unit)? = null
+) {
+    val isDark = isSystemInDarkTheme()
+    var internalExpanded by rememberSaveable(vocab.id) { mutableStateOf(false) }
+    val expanded = expandedOverride ?: internalExpanded
+    val toggleExpanded: () -> Unit = {
+        if (onToggleExpandOverride != null) onToggleExpandOverride()
+        else internalExpanded = !internalExpanded
+    }
+
+    val guide = StoryWordOrigins.guideFor(vocab)
+    val accent = MaterialTheme.colorScheme.primary
+    val showEnglish = languageMode == "both" || languageMode == "en"
+    val showUrdu = languageMode == "both" || languageMode == "ur"
+    val borderColor = when {
+        isSpeaking -> accent
+        isTagged -> qaidaAmberBorder(isDark)
+        expanded -> accent.copy(alpha = 0.55f)
+        else -> MaterialTheme.colorScheme.outlineVariant
+    }
+
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = if (isSpeaking) qaidaMintContainer(isDark) else MaterialTheme.colorScheme.surface,
+        border = BorderStroke(if (isSpeaking || isTagged || expanded) 1.5.dp else 1.dp, borderColor),
+        tonalElevation = if (expanded) 2.dp else 0.dp,
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("vocab_card_${vocab.id}")
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            // Summary Row: Emoji + Bilingual Word + Speaker + Bookmark + Expand
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = accent.copy(alpha = 0.12f),
+                    modifier = Modifier.size(46.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(text = vocab.emoji, fontSize = 24.sp)
+                    }
+                }
+                Spacer(modifier = Modifier.width(10.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    if (showEnglish) {
+                        Text(
+                            text = vocab.english,
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                textDirection = TextDirection.Ltr
+                            ),
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                    if (showUrdu) {
+                        UrduNastaliqText(
+                            text = vocab.urdu.withAerab(showAerab),
+                            fontSize = 18.sp,
+                            color = accent,
+                            textAlign = TextAlign.Start,
+                            lineHeightMultiplier = 1.45f
+                        )
+                    }
+                }
+
+                IconButton(
+                    onClick = onSpeakPair,
+                    modifier = Modifier.testTag("vocab_speak_${vocab.id}")
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.VolumeUp,
+                        contentDescription = "Read word ${vocab.english}",
+                        tint = if (isSpeaking) qaidaMintTitle(isDark) else accent
+                    )
+                }
+                IconButton(
+                    onClick = onToggleTag,
+                    modifier = Modifier.testTag("vocab_tag_${vocab.id}")
+                ) {
+                    Icon(
+                        imageVector = if (isTagged) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
+                        contentDescription = if (isTagged) "Remove saved word" else "Save word",
+                        tint = if (isTagged) qaidaAmberBorder(isDark) else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                IconButton(
+                    onClick = toggleExpanded,
+                    modifier = Modifier.testTag("vocab_expand_${vocab.id}")
+                ) {
+                    Icon(
+                        imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                        contentDescription = if (expanded) "Hide word story" else "Open word story",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            // Collapsible 3-page Mini Pager (Origin | Letters | Example)
+            AnimatedVisibility(
+                visible = expanded,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut()
+            ) {
+                val pagerState = rememberPagerState(pageCount = { 3 })
+                val scope = rememberCoroutineScope()
+                val pageTitles = listOf("Origin", "Letters", "Example")
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
+                        .padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        pageTitles.forEachIndexed { pageIdx, title ->
+                            val selected = pagerState.currentPage == pageIdx
+                            Surface(
+                                onClick = { scope.launch { pagerState.animateScrollToPage(pageIdx) } },
+                                shape = RoundedCornerShape(50),
+                                color = if (selected) accent else MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (selected) accent else MaterialTheme.colorScheme.outlineVariant
+                                ),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 48.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text(
+                                        text = title,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    HorizontalPager(
+                        state = pagerState,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 136.dp)
+                    ) { page ->
+                        when (page) {
+                            0 -> WordOriginPage(
+                                vocab = vocab,
+                                meaningEn = guide.meaningEnglish,
+                                meaningUr = guide.meaningUrdu,
+                                originEn = guide.originEnglish,
+                                originUr = guide.originUrdu,
+                                accent = accent,
+                                onSpeakText = onSpeakText
+                            )
+                            1 -> WordLettersPage(
+                                vocab = vocab,
+                                accent = accent,
+                                onSpeakLetter = onSpeakLetter
+                            )
+                            else -> WordExamplePage(
+                                vocab = vocab,
+                                showAerab = showAerab,
+                                accent = accent,
+                                onSpeakText = onSpeakText
+                            )
+                        }
+                    }
+
+                    // Page indicator dots
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        repeat(3) { dotIdx ->
+                            Box(
+                                modifier = Modifier
+                                    .padding(horizontal = 4.dp)
+                                    .size(if (pagerState.currentPage == dotIdx) 8.dp else 6.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        if (pagerState.currentPage == dotIdx) accent
+                                        else MaterialTheme.colorScheme.outlineVariant
+                                    )
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WordOriginPage(
+    vocab: StoryVocabWord,
+    meaningEn: String,
+    meaningUr: String,
+    originEn: String,
+    originUr: String,
+    accent: Color,
+    onSpeakText: (String, String) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = "Meaning: $meaningEn",
+                style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Ltr),
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
+            )
+            IconButton(
+                onClick = { onSpeakText("${vocab.english}. $meaningEn $originEn", "en-US") }
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.VolumeUp,
+                    contentDescription = "Read word origin in English",
+                    tint = accent,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        }
+        UrduNastaliqText(
+            text = meaningUr,
+            fontSize = 15.sp,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Right,
+            modifier = Modifier.fillMaxWidth()
+        )
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+        Text(
+            text = "Word Story: $originEn",
+            style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Ltr),
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        UrduNastaliqText(
+            text = originUr,
+            fontSize = 14.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Right,
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun WordLettersPage(
+    vocab: StoryVocabWord,
+    accent: Color,
+    onSpeakLetter: (String, Boolean) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            text = "Tap a letter to hear it!",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            vocab.englishLetters.forEach { letter ->
+                Surface(
+                    onClick = { onSpeakLetter(letter, false) },
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.2.dp, accent.copy(alpha = 0.5f)),
+                    modifier = Modifier
+                        .widthIn(min = 48.dp)
+                        .heightIn(min = 48.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = letter,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = accent
+                        )
+                    }
+                }
+            }
+        }
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                vocab.urduLetters.forEach { letter ->
+                    Surface(
+                        onClick = { onSpeakLetter(letter, true) },
+                        shape = RoundedCornerShape(12.dp),
+                        color = accent.copy(alpha = 0.12f),
+                        border = BorderStroke(1.2.dp, accent.copy(alpha = 0.5f)),
+                        modifier = Modifier
+                            .widthIn(min = 48.dp)
+                            .heightIn(min = 48.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            UrduNastaliqText(
+                                text = letter,
+                                fontSize = 22.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = accent
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WordExamplePage(
+    vocab: StoryVocabWord,
+    showAerab: Boolean,
+    accent: Color,
+    onSpeakText: (String, String) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        if (vocab.exampleEnglish.isNotBlank()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = vocab.exampleEnglish,
+                    style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Ltr),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(
+                    onClick = { onSpeakText(vocab.exampleEnglish, "en-US") }
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.VolumeUp,
+                        contentDescription = "Read English example",
+                        tint = accent
+                    )
+                }
+            }
+        }
+        if (vocab.exampleUrdu.isNotBlank()) {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    UrduNastaliqText(
+                        text = vocab.exampleUrdu.withAerab(showAerab),
+                        fontSize = 18.sp,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Right,
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(
+                        onClick = { onSpeakText(vocab.exampleTtsUrdu, "ur-PK") }
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.VolumeUp,
+                            contentDescription = "Read Urdu example",
+                            tint = accent
+                        )
+                    }
+                }
+            }
+        }
+        if (vocab.romanHint.isNotBlank()) {
+            Text(
+                text = "Pronunciation: ${vocab.romanHint}",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+fun CategoryBadge(
+    category: StoryCategory,
+    isAiGenerated: Boolean = false,
+    modifier: Modifier = Modifier
+) {
+    val badgeBg = if (category == StoryCategory.ISLAMIC) {
+        Color(0xE60F766E)
+    } else {
+        Color(0xE6B45309)
+    }
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+    ) {
+        Surface(
+            shape = RoundedCornerShape(50),
+            color = badgeBg,
+            shadowElevation = 2.dp
+        ) {
+            Text(
+                text = "${category.emoji} ${if (category == StoryCategory.ISLAMIC) "Islamic" else "General"}",
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.ExtraBold,
+                color = Color.White,
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+            )
+        }
+        if (isAiGenerated) {
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = Color(0xE66D28D9),
+                shadowElevation = 2.dp
+            ) {
+                Text(
+                    text = "✨ Today",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Color.White,
+                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                )
+            }
+        }
+    }
+}
