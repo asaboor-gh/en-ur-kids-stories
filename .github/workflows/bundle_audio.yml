@@ -19,8 +19,13 @@ on:
       model:
         description: "Gemini TTS model"
         required: true
-        default: "gemini-2.5-flash-preview-tts"
-        type: string
+        default: "gemini-3.8-flash-tts"
+        type: choice
+        options:
+          - gemini-3.8-flash-tts
+          - gemini-3.8-flash-lite-tts
+          - gemini-2.5-flash-preview-tts
+          - gemini-2.5-pro-preview-tts
       voice:
         description: "Prebuilt Gemini voice"
         required: true

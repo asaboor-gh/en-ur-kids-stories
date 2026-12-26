@@ -38,7 +38,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_MANIFEST = ROOT / "scripts" / "qaida_audio_manifest.json"
 DEFAULT_OUTPUT_DIR = ROOT / "app" / "src" / "main" / "assets" / "qaida_audio"
 BATCH_STATE_FILE = ROOT / "scripts" / ".qaida_batch_job.json"
-DEFAULT_MODEL = "gemini-2.5-flash-preview-tts"
+DEFAULT_MODEL = "gemini-3.8-flash-tts"
 DEFAULT_VOICE = "Aoede"
 SUPPORTED_EXTS = (".m4a", ".ogg", ".mp3", ".wav")
 RATE_RE = re.compile(r"rate=(\d+)")
@@ -47,6 +47,94 @@ RETRY_SECONDS_RE = re.compile(r"(?:retry\s+in\s+|\"retryDelay\"\s*:\s*\")(\d+(?:
 
 class QuotaExhaustedError(RuntimeError):
     """Raised when the API key has exhausted its daily or plan quota."""
+
+
+class BatchUnsupportedError(RuntimeError):
+    """Raised when the selected model does not support batchGenerateContent."""
+
+
+PREFERRED_TTS_MODELS = (
+    "gemini-3.8-flash-tts",
+    "gemini-3.8-flash-lite-tts",
+    "gemini-3.1-flash-tts-preview",
+    "gemini-2.5-flash-preview-tts",
+    "gemini-2.5-pro-preview-tts",
+)
+
+
+def list_available_tts_models(api_key: str) -> dict[str, set[str]]:
+    """Query Gemini ListModels and return available TTS models mapped to supported methods."""
+    url = "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200"
+    req = urllib.request.Request(
+        url,
+        method="GET",
+        headers={"x-goog-api-key": api_key},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+    except Exception:
+        return {}
+
+    result: dict[str, set[str]] = {}
+    for item in payload.get("models") or []:
+        if not isinstance(item, dict):
+            continue
+        raw_name = str(item.get("name") or "")
+        short_name = raw_name.removeprefix("models/").strip()
+        if "tts" not in short_name.lower():
+            continue
+        methods = {str(m) for m in (item.get("supportedGenerationMethods") or []) if m}
+        result[short_name] = methods
+    return result
+
+
+def resolve_tts_model(api_key: str, requested_model: str) -> tuple[str, list[str]]:
+    """
+    Validate requested TTS model against ListModels, fix common typos (e.g. stray '-preview'),
+    and return (resolved_model, fallback_tts_models).
+    """
+    clean = requested_model.strip().removeprefix("models/")
+    available = list_available_tts_models(api_key)
+    if not available:
+        fallbacks = [m for m in PREFERRED_TTS_MODELS if m != clean]
+        return clean, fallbacks
+
+    summary = ", ".join(
+        f"{name} ({'/'.join(sorted(methods)) or 'unknown'})"
+        for name, methods in sorted(available.items())
+    )
+    print(f"Available Gemini TTS models for this key: {summary}")
+
+    if clean in available:
+        resolved = clean
+    else:
+        # Auto-fix common naming variants like 'gemini-3.8-flash-preview-tts' -> 'gemini-3.8-flash-tts'.
+        candidates = [
+            clean.replace("-preview-tts", "-tts"),
+            clean.replace("-tts-preview", "-tts"),
+            clean.replace("-preview", ""),
+            *PREFERRED_TTS_MODELS,
+            *sorted(available.keys()),
+        ]
+        resolved = clean
+        for candidate in candidates:
+            if candidate in available:
+                print(
+                    f"WARNING: Model '{clean}' was not found in ListModels; "
+                    f"using '{candidate}' instead."
+                )
+                resolved = candidate
+                break
+
+    ordered_fallbacks = [
+        m for m in (*PREFERRED_TTS_MODELS, *sorted(available.keys()))
+        if m in available and m != resolved
+    ]
+    # Deduplicate while preserving order
+    seen: set[str] = set()
+    unique_fallbacks = [m for m in ordered_fallbacks if not (m in seen or seen.add(m))]
+    return resolved, unique_fallbacks
 
 
 def tts_text_for_entry(entry: dict) -> str:
@@ -520,6 +608,10 @@ def submit_batch_job(api_key: str, model: str, file_name: str, display_name: str
             raw = json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as err:
         body = err.read().decode("utf-8", errors="replace")[:500]
+        if err.code == 404:
+            raise BatchUnsupportedError(
+                f"batchGenerateContent returned HTTP 404 for model '{model}': {body}"
+            ) from err
         raise RuntimeError(f"batchGenerateContent failed (HTTP {err.code}): {body}") from err
 
     batch_name = raw.get("name")
@@ -714,8 +806,26 @@ def run_batch_mode(
         file_name = upload_jsonl_for_batch(api_key, jsonl_bytes, display_name)
         print(f"Uploaded input file: {file_name}")
 
-        print(f"Submitting Gemini Batch API job on model={args.model} (50% cost, async)...")
-        batch_name = submit_batch_job(api_key, args.model, file_name, display_name)
+        batch_models_to_try = [args.model, *getattr(args, "fallback_models", [])]
+        batch_name = None
+        last_batch_err: Exception | None = None
+        for candidate_model in batch_models_to_try:
+            print(f"Submitting Gemini Batch API job on model={candidate_model} (50% cost, async)...")
+            try:
+                batch_name = submit_batch_job(api_key, candidate_model, file_name, display_name)
+                args.model = candidate_model
+                break
+            except BatchUnsupportedError as err:
+                last_batch_err = err
+                print(
+                    f"WARNING: Batch API rejected model '{candidate_model}' (HTTP 404); "
+                    "checking next batch-capable TTS model...",
+                    file=sys.stderr,
+                )
+        if not batch_name:
+            raise RuntimeError(
+                f"No available Gemini TTS model accepted batchGenerateContent. Last error: {last_batch_err}"
+            )
         BATCH_STATE_FILE.write_text(
             json.dumps(
                 {
@@ -1017,9 +1127,22 @@ def main() -> int:
         )
         return 1
 
+    args.fallback_models = []
+    if args.batch_resume is None:
+        args.model, args.fallback_models = resolve_tts_model(api_key, args.model)
+
     if args.batch or args.batch_resume is not None:
         return run_batch_mode(api_key, args, pending, skipped)
 
+    return run_sync_mode(api_key, args, pending, skipped)
+
+
+def run_sync_mode(
+    api_key: str,
+    args: argparse.Namespace,
+    pending: list[tuple[dict, Path]],
+    skipped: int,
+) -> int:
     if not pending:
         print("Nothing to do — all selected clips are already generated!")
         return 0
@@ -1056,10 +1179,8 @@ def main() -> int:
     if stopped_by_quota:
         print(
             "\nStopped early because your Gemini API key hit its synchronous daily request cap (RPD).\n"
-            "Recommended fix — run all remaining clips in ONE Gemini Batch API job (50% cost, bypasses RPD cap):\n"
-            "  python3 scripts/generate_qaida_audio.py --batch\n"
-            "Or try the Pro TTS model pool:\n"
-            "  python3 scripts/generate_qaida_audio.py --model gemini-2.5-pro-preview-tts"
+            "Any clips generated so far are saved! You can re-run later or try another TTS model:\n"
+            "  python3 scripts/generate_qaida_audio.py --model gemini-3.8-flash-lite-tts"
         )
         return 2
     if failed:
