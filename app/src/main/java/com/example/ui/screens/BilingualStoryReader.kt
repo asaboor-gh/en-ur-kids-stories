@@ -52,6 +52,7 @@ import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material.icons.filled.Star
@@ -136,6 +137,12 @@ fun BilingualStoryReader(
     onMarkStoryRead: (String) -> Unit,
     nextStoryTitle: String? = null,
     onReadNextStory: (() -> Unit)? = null,
+    generatedStoryArt: Map<Int, String> = emptyMap(),
+    generatingArtSlots: Set<String> = emptySet(),
+    artGenNotice: String? = null,
+    hasParentKey: Boolean = false,
+    onShuffleSceneArt: (Int, Boolean) -> Unit = { _, _ -> },
+    onDismissArtNotice: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     if (showBackButton) {
@@ -272,6 +279,10 @@ fun BilingualStoryReader(
                             val pageUrTts = if (isMoralPage) story.moralTtsUrdu else line?.ttsUrdu.orEmpty()
                             val isSpeakingEn = pageEn.isNotBlank() && speechStatus.isSpeakingText(pageEn)
                             val isSpeakingUr = pageUrTts.isNotBlank() && speechStatus.isSpeakingText(pageUrTts)
+                            val sceneSlot = storySceneSlot(story, pageIdx, isMoralPage)
+                            val customArtPath = generatedStoryArt[sceneSlot]
+                            val isPaintingThisSlot = "${story.id}:$sceneSlot" in generatingArtSlots
+                            val canShuffleArt = story.isAiGenerated && hasParentKey
 
                             fun readCurrentPage() {
                                 onSpeakBilingualPair(pageEn, pageUrTts, languageMode)
@@ -445,6 +456,10 @@ fun BilingualStoryReader(
                                             fadeStyle = artFade,
                                             paperColor = paperColor,
                                             isMoralPage = true,
+                                            customImagePath = customArtPath,
+                                            isGeneratingArt = isPaintingThisSlot,
+                                            canShuffleArt = canShuffleArt,
+                                            onShuffleArt = { onShuffleSceneArt(pageIdx, true) },
                                             onTapPicture = { readCurrentPage() },
                                             modifier = Modifier
                                                 .fillMaxWidth()
@@ -460,6 +475,10 @@ fun BilingualStoryReader(
                                             fadeStyle = artFade,
                                             paperColor = paperColor,
                                             isMoralPage = false,
+                                            customImagePath = customArtPath,
+                                            isGeneratingArt = isPaintingThisSlot,
+                                            canShuffleArt = canShuffleArt,
+                                            onShuffleArt = { onShuffleSceneArt(pageIdx, false) },
                                             onTapPicture = { readCurrentPage() },
                                             modifier = Modifier
                                                 .fillMaxWidth()
@@ -473,6 +492,10 @@ fun BilingualStoryReader(
                                             fadeStyle = artFade,
                                             paperColor = paperColor,
                                             isMoralPage = false,
+                                            customImagePath = customArtPath,
+                                            isGeneratingArt = isPaintingThisSlot,
+                                            canShuffleArt = canShuffleArt,
+                                            onShuffleArt = { onShuffleSceneArt(pageIdx, false) },
                                             onTapPicture = { readCurrentPage() },
                                             modifier = Modifier
                                                 .fillMaxWidth()
@@ -493,6 +516,47 @@ fun BilingualStoryReader(
                                             )
                                         )
                                 )
+                            }
+                        }
+
+                        AnimatedVisibility(
+                            visible = story.isAiGenerated && !artGenNotice.isNullOrBlank(),
+                            enter = expandVertically(tween(180)) + fadeIn(tween(160)),
+                            exit = shrinkVertically(tween(160)) + fadeOut(tween(120))
+                        ) {
+                            Surface(
+                                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 14.dp, vertical = 6.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .testTag("story_art_notice_banner")
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Text(
+                                        text = artGenNotice.orEmpty(),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    IconButton(
+                                        onClick = onDismissArtNotice,
+                                        modifier = Modifier.testTag("story_art_notice_dismiss")
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Filled.Close,
+                                            contentDescription = "Dismiss artwork notice",
+                                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
+                                }
                             }
                         }
 

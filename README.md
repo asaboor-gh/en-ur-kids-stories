@@ -24,13 +24,13 @@ An illustrated, offline-first **bilingual English & Urdu storybook** Android app
 ### 4. Offline-First Audio Architecture
 - **100% Offline Built-In Stories**: Pre-generated **Gemini TTS (`Aoede` voice)** `.m4a` clips are bundled directly inside `app/src/main/assets/qaida_audio/` for all 18 built-in stories, vocabulary words, example sentences, word origins, letters, quiz prompts, Talk Together prompts, and praise—playing instantly offline with zero network calls.
 - **On-Device Fallback**: Any unbundled phrase gracefully falls back to on-device Android Text-to-Speech (`en-US` / `ur-PK`).
-- **Optional "Today's New Story" (Parent BYOK)**: Parents can optionally add their own Gemini API key in Parent Controls to create fresh kid-safe bilingual stories on demand. Newly generated stories use the parent's key for story text and cached Gemini TTS audio (memory + persistent disk LRU cache).
+- **Optional "Today's New Story" (Parent BYOK)**: Parents can optionally add their own Gemini API key in Parent Controls to create fresh kid-safe bilingual stories on demand. Newly generated stories use the parent's key for story text, cached Gemini TTS audio, and optional modest watercolor scene drawings (strictly kid-safe, never depicting Prophets or God, with a per-scene **New Drawing** shuffle button).
 
 ### 5. Parent Controls & Kid-Safety
 All parent settings live inside a **PIN-protected** dialog (with optional Biometric unlock):
 - **Bring-Your-Own-Key (BYOK) Gemini Setup**: No developer API key is bundled in the APK. Parent keys are encrypted at rest with **Android Keystore (`AES/GCM/NoPadding`)**, excluded from cloud backup (`backup_rules.xml` & `data_extraction_rules.xml`), and sent exclusively in the `x-goog-api-key` HTTP header.
 - **Parent PIN**: 4–8 digit PIN stored as a salted `PBKDF2WithHmacSHA256` hash with lockout protection.
-- **Reading Stats & Cache Management**: View stories read, stars earned, saved words, and clear cached AI-story audio at any time.
+- **Reading Stats & Cache Management**: View stories read, stars earned, saved words, toggle AI voice/drawings, and clear cached AI-story media at any time.
 
 ## Tech Stack
 

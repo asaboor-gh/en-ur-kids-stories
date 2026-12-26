@@ -131,6 +131,7 @@ fun ParentApiKeyDialog(
     onSaveAndVerifyKey: (String, (Boolean, String) -> Unit) -> Unit,
     onRemoveKey: () -> Unit,
     onToggleGeminiTts: (Boolean) -> Unit,
+    onToggleAiStoryArt: (Boolean) -> Unit = {},
     onSetParentPin: (String) -> Boolean = { false },
     onVerifyParentPin: (String) -> PinVerifyResult = { PinVerifyResult.Invalid(0) },
     onChangeParentPin: (String, String) -> PinChangeResult = { _, _ -> PinChangeResult.Error("Unavailable") },
@@ -270,7 +271,7 @@ fun ParentApiKeyDialog(
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = "All 18 built-in stories and learning words play 100% offline using ${speechStatus.bundledClipCount} bundled clips and on-device voice. Adding a parent Gemini key unlocks Today's New Story and online Gemini voices for new stories.",
+                                    text = "All 18 built-in stories and learning words play 100% offline using ${speechStatus.bundledClipCount} bundled clips and on-device voice. Adding a parent Gemini key unlocks Today's New Story with online voices and kid-safe watercolor drawings.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     lineHeight = 17.sp
@@ -501,7 +502,7 @@ fun ParentApiKeyDialog(
                                             modifier = Modifier.size(18.dp)
                                         )
                                         Text(
-                                            text = "New Story Audio Cache",
+                                            text = "New Story Media Cache",
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.onSurface,
@@ -515,7 +516,7 @@ fun ParentApiKeyDialog(
                                         )
                                     }
                                     Text(
-                                        text = "Built-in stories use bundled offline audio. Voice clips generated for Today's New Stories are cached here so they replay offline — clearing this cache keeps your progress and saved words.",
+                                        text = "Built-in stories use bundled offline audio & art. Voice clips and watercolor drawings generated for Today's New Stories are cached here — clearing this cache keeps your progress and saved words.",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         lineHeight = 16.sp
@@ -538,7 +539,7 @@ fun ParentApiKeyDialog(
                                                 modifier = Modifier.size(18.dp)
                                             )
                                             Spacer(modifier = Modifier.width(6.dp))
-                                            Text("Clear Saved Audio Clips", fontWeight = FontWeight.SemiBold)
+                                            Text("Clear Saved Voice & Drawings", fontWeight = FontWeight.SemiBold)
                                         }
                                     } else {
                                         Row(
@@ -558,9 +559,9 @@ fun ParentApiKeyDialog(
                                                     confirmClearCache = false
                                                     onClearCachedAudio { count ->
                                                         cacheMessage = if (count > 0) {
-                                                            "Cleared $count saved audio clips."
+                                                            "Cleared $count cached media files."
                                                         } else {
-                                                            "Audio cache is already empty."
+                                                            "Media cache is already empty."
                                                         }
                                                     }
                                                 },
@@ -636,7 +637,7 @@ fun ParentApiKeyDialog(
                                     AnimatedVisibility(visible = showAdvancedKey) {
                                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                             Text(
-                                                text = "Used strictly for Today's New Story (text & online Gemini voice) using your own key (encrypted with Android Keystore). All 18 built-in stories work 100% offline without a key.",
+                                                text = "Used strictly for Today's New Story (story text, online Gemini voice & optional watercolor drawings) using your own key (encrypted with Android Keystore). All 18 built-in stories work 100% offline without a key.",
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 lineHeight = 16.sp
@@ -720,6 +721,55 @@ fun ParentApiKeyDialog(
                                                             .testTag("voice_mode_gemini_chip")
                                                     )
                                                 }
+                                                Row(
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                                ) {
+                                                    val scenicSelected = !apiKeyConfig.useAiStoryArt
+                                                    val aiArtSelected = apiKeyConfig.useAiStoryArt
+                                                    FilterChip(
+                                                        selected = scenicSelected,
+                                                        onClick = { onToggleAiStoryArt(false) },
+                                                        label = {
+                                                            Text(
+                                                                text = "Scenic Art",
+                                                                color = if (scenicSelected) MaterialTheme.colorScheme.onPrimary else LocalContentColor.current,
+                                                                maxLines = 1
+                                                            )
+                                                        },
+                                                        colors = FilterChipDefaults.filterChipColors(
+                                                            selectedContainerColor = MaterialTheme.colorScheme.primary
+                                                        ),
+                                                        modifier = Modifier
+                                                            .weight(1f)
+                                                            .heightIn(min = 48.dp)
+                                                            .testTag("art_mode_scenic_chip")
+                                                    )
+                                                    FilterChip(
+                                                        selected = aiArtSelected,
+                                                        onClick = { onToggleAiStoryArt(true) },
+                                                        label = {
+                                                            Text(
+                                                                text = "AI Drawings",
+                                                                color = if (aiArtSelected) MaterialTheme.colorScheme.onPrimary else LocalContentColor.current,
+                                                                maxLines = 1
+                                                            )
+                                                        },
+                                                        colors = FilterChipDefaults.filterChipColors(
+                                                            selectedContainerColor = MaterialTheme.colorScheme.primary
+                                                        ),
+                                                        modifier = Modifier
+                                                            .weight(1f)
+                                                            .heightIn(min = 48.dp)
+                                                            .testTag("art_mode_ai_chip")
+                                                    )
+                                                }
+                                                Text(
+                                                    text = "AI drawings paint modest, kid-safe watercolor scenes for Today's New Story (tap New Drawing on any card to shuffle) and never depict Prophets or God.",
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    lineHeight = 15.sp
+                                                )
                                             }
                                             OutlinedTextField(
                                                 value = apiKeyInput,

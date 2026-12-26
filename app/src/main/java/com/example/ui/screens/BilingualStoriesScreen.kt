@@ -134,6 +134,11 @@ fun BilingualStoriesScreen(
     onSpeakAllVocab: (List<StoryVocabWord>, String, Boolean) -> Unit,
     onSpeakLetter: (String, Boolean) -> Unit,
     activeVocabSpeakingId: String?,
+    generatedStoryArt: Map<String, Map<Int, String>> = emptyMap(),
+    generatingArtSlots: Set<String> = emptySet(),
+    artGenNotice: String? = null,
+    onShuffleSceneArt: (StoryLesson, Int, Boolean) -> Unit = { _, _, _ -> },
+    onDismissArtNotice: () -> Unit = {},
     modifier: Modifier = Modifier,
     savedWordsOnly: Boolean = false
 ) {
@@ -250,6 +255,14 @@ fun BilingualStoriesScreen(
                                 selectedStoryId = target.id
                             }
                         },
+                        generatedStoryArt = generatedStoryArt[activeStory.id].orEmpty(),
+                        generatingArtSlots = generatingArtSlots,
+                        artGenNotice = artGenNotice,
+                        hasParentKey = hasParentKey,
+                        onShuffleSceneArt = { pageIdx, isMoral ->
+                            onShuffleSceneArt(activeStory, pageIdx, isMoral)
+                        },
+                        onDismissArtNotice = onDismissArtNotice,
                         modifier = Modifier.fillMaxSize()
                     )
                 }
@@ -294,6 +307,7 @@ fun BilingualStoriesScreen(
                         onSpeakAllVocab = onSpeakAllVocab,
                         onSpeakText = onSpeakText,
                         onSpeakLetter = onSpeakLetter,
+                        generatedStoryArt = generatedStoryArt,
                         modifier = Modifier
                             .widthIn(max = 1040.dp)
                             .fillMaxSize()
@@ -336,6 +350,7 @@ private fun StoryShelfPane(
     onSpeakAllVocab: (List<StoryVocabWord>, String, Boolean) -> Unit,
     onSpeakText: (String, String, Boolean) -> Unit,
     onSpeakLetter: (String, Boolean) -> Unit,
+    generatedStoryArt: Map<String, Map<Int, String>> = emptyMap(),
     modifier: Modifier = Modifier
 ) {
     val isDark = isSystemInDarkTheme()
@@ -680,6 +695,7 @@ private fun StoryShelfPane(
                             showAerab = showAerab,
                             languageMode = languageMode,
                             isDark = isDark,
+                            coverImagePath = generatedStoryArt[story.id]?.get(0),
                             onClick = { onOpenStory(story) },
                             modifier = Modifier.weight(1f)
                         )
@@ -702,6 +718,7 @@ private fun StoryShelfCard(
     showAerab: Boolean,
     languageMode: String,
     isDark: Boolean,
+    coverImagePath: String? = null,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -722,6 +739,7 @@ private fun StoryShelfCard(
             ) {
                 StoryIllustrationImage(
                     drawableRes = artworkRes,
+                    imageFilePath = coverImagePath,
                     contentDescription = story.englishTitle,
                     modifier = Modifier.fillMaxSize()
                 )
@@ -873,7 +891,7 @@ private fun TodaysStoryCard(
                     )
                     if (!isOpen) {
                         Text(
-                            text = "Tap to create a fresh story",
+                            text = "Tap to create a fresh story with drawings",
                             style = MaterialTheme.typography.labelSmall,
                             color = qaidaAmberBody(isDark).copy(alpha = 0.85f),
                             maxLines = 1

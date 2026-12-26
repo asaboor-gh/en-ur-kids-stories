@@ -10,6 +10,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,7 +21,16 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,6 +43,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.StoryLesson
@@ -64,7 +76,11 @@ fun StoryBookPageArtwork(
     paperColor: Color,
     isMoralPage: Boolean,
     onTapPicture: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    customImagePath: String? = null,
+    isGeneratingArt: Boolean = false,
+    canShuffleArt: Boolean = false,
+    onShuffleArt: (() -> Unit)? = null
 ) {
     val artworkRes = storyPageArtworkRes(story, pageIndex, isMoralPage)
     val scope = rememberCoroutineScope()
@@ -129,17 +145,18 @@ fun StoryBookPageArtwork(
                 }
             }
     ) {
-        // Core watercolor painting with gentle crossfade when switching story scenes
+        // Core watercolor painting with gentle crossfade when switching story scenes or shuffling AI drawings
         Crossfade(
-            targetState = artworkRes,
-            animationSpec = tween(durationMillis = 380, easing = FastOutSlowInEasing),
+            targetState = Pair(artworkRes, customImagePath),
+            animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing),
             label = "scene_artwork"
-        ) { targetRes ->
+        ) { (targetRes, targetFile) ->
             StoryIllustrationImage(
                 drawableRes = targetRes,
                 contentDescription = story.englishTitle,
                 contentScale = ContentScale.Crop,
                 alignment = focalAlignment,
+                imageFilePath = targetFile,
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
@@ -255,6 +272,65 @@ fun StoryBookPageArtwork(
                         radius = (9f * (1f - burst * 0.5f)),
                         center = pos
                     )
+                }
+            }
+        }
+
+        // Optional Shuffle / Redraw pill for AI-generated "Today's Story" scene cards
+        if (isGeneratingArt || (canShuffleArt && onShuffleArt != null)) {
+            val pillAlignment = if (fadeStyle == BookArtFade.TOP_SOFT) {
+                Alignment.BottomEnd
+            } else {
+                Alignment.TopEnd
+            }
+            Surface(
+                onClick = {
+                    if (!isGeneratingArt) {
+                        onShuffleArt?.invoke()
+                    }
+                },
+                enabled = !isGeneratingArt && onShuffleArt != null,
+                shape = RoundedCornerShape(999.dp),
+                color = paperColor.copy(alpha = 0.88f),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
+                shadowElevation = 2.dp,
+                modifier = Modifier
+                    .align(pillAlignment)
+                    .padding(horizontal = 12.dp, vertical = 10.dp)
+                    .heightIn(min = 48.dp)
+                    .testTag("story_shuffle_art_button")
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    if (isGeneratingArt) {
+                        CircularProgressIndicator(
+                            strokeWidth = 2.dp,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = "Painting…",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Filled.Shuffle,
+                            contentDescription = "Shuffle and paint a new drawing for this scene",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = if (customImagePath != null) "New Drawing" else "Paint Scene",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
                 }
             }
         }

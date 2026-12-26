@@ -22,6 +22,7 @@ data class ApiKeyConfig(
     val hasKey: Boolean = false,
     val maskedKey: String = "",
     val useGeminiTts: Boolean = false,
+    val useAiStoryArt: Boolean = false,
     val hasParentPin: Boolean = false
 )
 
@@ -54,11 +55,14 @@ class SecureApiKeyStore(context: Context) {
 
     private fun readConfig(): ApiKeyConfig {
         val raw = getApiKey()
+        val hasKey = !raw.isNullOrBlank()
         val useTts = prefs.getBoolean(KEY_USE_GEMINI_TTS, false)
+        val useArt = prefs.getBoolean(KEY_USE_AI_STORY_ART, true)
         return ApiKeyConfig(
-            hasKey = !raw.isNullOrBlank(),
+            hasKey = hasKey,
             maskedKey = raw?.let(::maskKey).orEmpty(),
-            useGeminiTts = useTts && !raw.isNullOrBlank(),
+            useGeminiTts = useTts && hasKey,
+            useAiStoryArt = useArt && hasKey,
             hasParentPin = hasParentPin()
         )
     }
@@ -95,6 +99,9 @@ class SecureApiKeyStore(context: Context) {
                 if (!prefs.contains(KEY_USE_GEMINI_TTS)) {
                     putBoolean(KEY_USE_GEMINI_TTS, true)
                 }
+                if (!prefs.contains(KEY_USE_AI_STORY_ART)) {
+                    putBoolean(KEY_USE_AI_STORY_ART, true)
+                }
             }
             _config.value = readConfig()
             true
@@ -105,15 +112,27 @@ class SecureApiKeyStore(context: Context) {
         prefs.edit {
             remove(KEY_IV)
             remove(KEY_CIPHERTEXT)
-            putBoolean(KEY_USE_GEMINI_TTS, false)
+            remove(KEY_USE_GEMINI_TTS)
+            remove(KEY_USE_AI_STORY_ART)
         }
-        _config.value = _config.value.copy(hasKey = false, maskedKey = "", useGeminiTts = false)
+        _config.value = _config.value.copy(
+            hasKey = false,
+            maskedKey = "",
+            useGeminiTts = false,
+            useAiStoryArt = false
+        )
     }
 
     fun setUseGeminiTts(enabled: Boolean) {
         val effective = enabled && !getApiKey().isNullOrBlank()
         prefs.edit { putBoolean(KEY_USE_GEMINI_TTS, effective) }
         _config.value = _config.value.copy(useGeminiTts = effective)
+    }
+
+    fun setUseAiStoryArt(enabled: Boolean) {
+        val effective = enabled && !getApiKey().isNullOrBlank()
+        prefs.edit { putBoolean(KEY_USE_AI_STORY_ART, effective) }
+        _config.value = _config.value.copy(useAiStoryArt = effective)
     }
 
     fun hasParentPin(): Boolean {
@@ -234,6 +253,7 @@ class SecureApiKeyStore(context: Context) {
         private const val KEY_IV = "gemini_key_iv"
         private const val KEY_CIPHERTEXT = "gemini_key_ct"
         private const val KEY_USE_GEMINI_TTS = "use_gemini_tts"
+        private const val KEY_USE_AI_STORY_ART = "use_ai_story_art"
         private const val KEY_PIN_SALT = "parent_pin_salt"
         private const val KEY_PIN_HASH = "parent_pin_hash"
         private const val KEY_PIN_FAILED_ATTEMPTS = "parent_pin_failed_attempts"

@@ -69,5 +69,6 @@ data class StoryLesson(
     val englishSubtitle: String = "",
     val englishMoral: String = "",
     val vocabulary: List<StoryVocabWord> = emptyList(),
-    val isAiGenerated: Boolean = false
+    val isAiGenerated: Boolean = false,
+    val scenePrompts: List<String> = emptyList()
 )

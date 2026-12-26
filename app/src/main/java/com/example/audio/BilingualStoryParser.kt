@@ -43,7 +43,9 @@ object BilingualStoryParser {
             append("Use ONLY familiar Pakistani/Muslim names (e.g., Ali, Bilal, Umar, Saad, Zain, Yusuf, Ayesha, Sara, Hina, Maryam). Never use Devanagari script. ")
             append("Choose natural, authentic everyday Pakistani Urdu vocabulary and avoid Hindi/Sanskrit-leaning words (for example, prefer آہستہ instead of دھیرے, خوشبو instead of سگندھ, انتظار instead of پرتیکشا, شکریہ instead of دھنیہ واد, مدد instead of سہایتا, خوبصورت instead of سندر, وقت instead of سمے). ")
             append("Include 4 to 5 useful new vocabulary words that actually appear in the story (single concrete words great for a 6-year-old to learn letters and sounds). ")
-            append("Include one simple bilingual comprehension question with 3 options and `correctIndex` (0, 1, or 2).")
+            append("Include one simple bilingual comprehension question with 3 options and `correctIndex` (0, 1, or 2). ")
+            append("Also include `scenePrompts`: an array of 4 short, modest, kid-safe English watercolor illustration descriptions (beginning, middle 1, middle 2, moral/ending) matching the story. ")
+            append("CRITICAL ILLUSTRATION RULE: `scenePrompts` must NEVER depict God/Allah, any Prophet, Messenger, Companion, or Angel in any form—for Islamic or prophetic stories, describe ONLY peaceful symbolic scenery, nature, architecture, animals, or everyday objects—and every scene must be 100% modest, wholesome, and decent for young kids.")
         }
     }
 
@@ -135,6 +137,18 @@ object BilingualStoryParser {
                 } else null
             } else null
 
+            val scenePromptsArr = obj.optJSONArray("scenePrompts") ?: JSONArray()
+            val scenePrompts = buildList {
+                for (i in 0 until scenePromptsArr.length()) {
+                    val rawPrompt = GeminiByoClient.sanitizeReplyText(scenePromptsArr.optString(i))
+                    if (rawPrompt.isNotBlank() &&
+                        GeminiByoClient.checkLocalOutputSafety(rawPrompt) is SafetyCheckResult.Safe
+                    ) {
+                        add(rawPrompt.take(220))
+                    }
+                }
+            }.take(4)
+
             StoryLesson(
                 id = storyId,
                 titleUrdu = titleUrdu,
@@ -151,7 +165,8 @@ object BilingualStoryParser {
                 englishSubtitle = englishSubtitle,
                 englishMoral = englishMoral,
                 vocabulary = vocab,
-                isAiGenerated = true
+                isAiGenerated = true,
+                scenePrompts = scenePrompts
             )
         }.getOrNull()
     }

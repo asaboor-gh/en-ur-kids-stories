@@ -11,6 +11,8 @@ import com.example.audio.GeminiKeyCheckResult
 import com.example.audio.QaidaSoundEngine
 import com.example.audio.SpeechSpeed
 import com.example.audio.SpeechStatusInfo
+import com.example.audio.StoryArtResult
+import com.example.audio.StoryIllustrationGenerator
 import com.example.audio.UnifiedSpeechPlayer
 import com.example.audio.UrduPronunciationHelper
 import com.example.data.ApiKeyConfig
@@ -23,6 +25,7 @@ import com.example.data.SecureApiKeyStore
 import com.example.data.StoryCategory
 import com.example.data.StoryLesson
 import com.example.data.StoryVocabWord
+import com.example.ui.screens.storySceneSlot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -45,6 +48,7 @@ class StoriesViewModel(application: Application) : AndroidViewModel(application)
     private val progressStore = ProgressStore(application)
     private val apiKeyStore = SecureApiKeyStore(application)
     private val geminiClient = GeminiByoClient()
+    private val illustrationGenerator = StoryIllustrationGenerator(application)
     private val speechPlayer = UnifiedSpeechPlayer(application, geminiClient)
     private val soundEngine = QaidaSoundEngine(application, speechPlayer)
 
@@ -89,6 +93,18 @@ class StoriesViewModel(application: Application) : AndroidViewModel(application)
 
     private val _cachedAudioBytes = MutableStateFlow(0L)
     val cachedAudioBytes: StateFlow<Long> = _cachedAudioBytes.asStateFlow()
+
+    private val _generatedStoryArt = MutableStateFlow<Map<String, Map<Int, String>>>(emptyMap())
+    val generatedStoryArt: StateFlow<Map<String, Map<Int, String>>> = _generatedStoryArt.asStateFlow()
+
+    private val _generatingArtSlots = MutableStateFlow<Set<String>>(emptySet())
+    val generatingArtSlots: StateFlow<Set<String>> = _generatingArtSlots.asStateFlow()
+
+    private val _artGenNotice = MutableStateFlow<String?>(null)
+    val artGenNotice: StateFlow<String?> = _artGenNotice.asStateFlow()
+
+    private val artVariationSeeds = mutableMapOf<String, Int>()
+    private var artNoticeDismissJob: Job? = null
 
     private val _languageMode = MutableStateFlow("both")
     val languageMode: StateFlow<String> = _languageMode.asStateFlow()
@@ -187,6 +203,9 @@ class StoriesViewModel(application: Application) : AndroidViewModel(application)
                     _storyGenNotice.value = null
                     _storyGenNeedsKey.value = false
                     onCreated(story)
+                    if (apiKeyStore.config.value.useAiStoryArt) {
+                        generateFullStoryIllustrationSet(story)
+                    }
                 }
                 is DailyGenResult.Error -> {
                     _isGeneratingStory.value = false
@@ -196,9 +215,108 @@ class StoriesViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    private fun generateFullStoryIllustrationSet(story: StoryLesson) {
+        val parentKey = apiKeyStore.getApiKey()?.trim().orEmpty()
+        if (parentKey.isBlank() || !story.isAiGenerated) return
+        viewModelScope.launch {
+            for (slot in 0..3) {
+                if (!apiKeyStore.config.value.useAiStoryArt) break
+                val outcome = paintStorySceneSlot(story, slot, incrementSeed = false)
+                if (outcome is StoryArtResult.InvalidKey ||
+                    outcome is StoryArtResult.QuotaExhausted ||
+                    outcome is StoryArtResult.NetworkError
+                ) {
+                    break
+                }
+            }
+        }
+    }
+
+    fun shuffleStorySceneArt(story: StoryLesson, pageIndex: Int, isMoralPage: Boolean) {
+        if (!story.isAiGenerated) return
+        val parentKey = apiKeyStore.getApiKey()?.trim().orEmpty()
+        if (parentKey.isBlank()) {
+            showArtNotice("Add your Gemini API key in Parent Controls to paint custom drawings.")
+            return
+        }
+        val slot = storySceneSlot(story, pageIndex, isMoralPage)
+        val slotKey = "${story.id}:$slot"
+        if (slotKey in _generatingArtSlots.value) return
+        viewModelScope.launch {
+            val alreadyHasArt = _generatedStoryArt.value[story.id]?.containsKey(slot) == true
+            paintStorySceneSlot(story, slot, incrementSeed = alreadyHasArt)
+        }
+    }
+
+    private suspend fun paintStorySceneSlot(
+        story: StoryLesson,
+        slot: Int,
+        incrementSeed: Boolean
+    ): StoryArtResult {
+        val parentKey = apiKeyStore.getApiKey()?.trim().orEmpty()
+        if (parentKey.isBlank()) return StoryArtResult.Unavailable("No Gemini API key saved.")
+
+        val slotKey = "${story.id}:$slot"
+        if (slotKey in _generatingArtSlots.value) return StoryArtResult.Unavailable("Already painting.")
+        val seed = synchronized(artVariationSeeds) {
+            val current = artVariationSeeds[slotKey] ?: 0
+            val next = if (incrementSeed) current + 1 else current
+            artVariationSeeds[slotKey] = next
+            next
+        }
+
+        _generatingArtSlots.update { it + slotKey }
+        return try {
+            val result = illustrationGenerator.generateSceneIllustration(
+                apiKey = parentKey,
+                story = story,
+                sceneSlot = slot,
+                variationSeed = seed
+            )
+            when (result) {
+                is StoryArtResult.Success -> {
+                    _generatedStoryArt.update { current ->
+                        val storyMap = current[story.id].orEmpty() + (slot to result.filePath)
+                        current + (story.id to storyMap)
+                    }
+                    _artGenNotice.value = null
+                    refreshCachedAudioBytes()
+                }
+                StoryArtResult.InvalidKey ->
+                    showArtNotice("Your Gemini API key was rejected for image generation.")
+                StoryArtResult.QuotaExhausted ->
+                    showArtNotice("Image generation quota is full on your key — showing scenic watercolors.")
+                StoryArtResult.NetworkError ->
+                    showArtNotice("No internet connection — showing offline scenic watercolors.")
+                is StoryArtResult.Unavailable ->
+                    showArtNotice(result.message)
+            }
+            result
+        } finally {
+            _generatingArtSlots.update { it - slotKey }
+        }
+    }
+
+    private fun showArtNotice(message: String) {
+        artNoticeDismissJob?.cancel()
+        _artGenNotice.value = message
+        artNoticeDismissJob = viewModelScope.launch {
+            delay(5_000L)
+            _artGenNotice.value = null
+        }
+    }
+
+    fun clearArtGenNotice() {
+        artNoticeDismissJob?.cancel()
+        artNoticeDismissJob = null
+        _artGenNotice.value = null
+    }
+
     fun refreshCachedAudioBytes() {
         viewModelScope.launch {
-            val bytes = withContext(Dispatchers.IO) { speechPlayer.diskCacheBytes() }
+            val bytes = withContext(Dispatchers.IO) {
+                speechPlayer.diskCacheBytes() + illustrationGenerator.cacheBytes()
+            }
             _cachedAudioBytes.value = bytes
         }
     }
@@ -206,8 +324,13 @@ class StoriesViewModel(application: Application) : AndroidViewModel(application)
     fun clearCachedAudio(onDone: (Int) -> Unit = {}) {
         clearStoryPlaybackState()
         viewModelScope.launch {
-            val deleted = withContext(Dispatchers.IO) { speechPlayer.clearAudioCache() }
-            _cachedAudioBytes.value = withContext(Dispatchers.IO) { speechPlayer.diskCacheBytes() }
+            val deleted = withContext(Dispatchers.IO) {
+                speechPlayer.clearAudioCache() + illustrationGenerator.clearAll()
+            }
+            _generatedStoryArt.value = emptyMap()
+            _cachedAudioBytes.value = withContext(Dispatchers.IO) {
+                speechPlayer.diskCacheBytes() + illustrationGenerator.cacheBytes()
+            }
             onDone(deleted)
         }
     }
@@ -465,6 +588,10 @@ class StoriesViewModel(application: Application) : AndroidViewModel(application)
         apiKeyStore.setUseGeminiTts(enabled)
         speechPlayer.resetGeminiCooldown()
         soundEngine.refreshSpeechStatus()
+    }
+
+    fun setUseAiStoryArt(enabled: Boolean) {
+        apiKeyStore.setUseAiStoryArt(enabled)
     }
 
     fun clearTtsError() {

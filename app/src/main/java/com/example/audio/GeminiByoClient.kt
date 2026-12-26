@@ -236,7 +236,7 @@ class GeminiByoClient {
         val jsonInstruction =
             BilingualStoryParser.buildBilingualStoryPrompt(category, topicHint, avoidTitles) +
                 " Return ONLY valid JSON matching this exact structure (no markdown fences): " +
-                """{"titleUrdu":"...","englishTitle":"...","subtitleUrdu":"...","englishSubtitle":"...","emoji":"...","lines":[{"urdu":"...","ttsUrdu":"...","roman":"...","english":"..."}],"moralUrdu":"...","moralTtsUrdu":"...","moralRoman":"...","englishMoral":"...","vocabulary":[{"urdu":"...","ttsUrdu":"...","english":"...","roman":"...","exampleUrdu":"...","exampleEnglish":"...","meaningEnglish":"...","meaningUrdu":"...","originEnglish":"...","originUrdu":"...","emoji":"..."}],"question":{"promptUrdu":"...","promptEnglish":"...","optionsUrdu":["...","...","..."],"optionsEnglish":["...","...","..."],"correctIndex":0}}"""
+                """{"titleUrdu":"...","englishTitle":"...","subtitleUrdu":"...","englishSubtitle":"...","emoji":"...","lines":[{"urdu":"...","ttsUrdu":"...","roman":"...","english":"..."}],"moralUrdu":"...","moralTtsUrdu":"...","moralRoman":"...","englishMoral":"...","vocabulary":[{"urdu":"...","ttsUrdu":"...","english":"...","roman":"...","exampleUrdu":"...","exampleEnglish":"...","meaningEnglish":"...","meaningUrdu":"...","originEnglish":"...","originUrdu":"...","emoji":"..."}],"question":{"promptUrdu":"...","promptEnglish":"...","optionsUrdu":["...","...","..."],"optionsEnglish":["...","...","..."],"correctIndex":0},"scenePrompts":["...","...","...","..."]}"""
 
         val safetySettings = JSONArray()
         SAFETY_CATEGORIES.forEach { cat ->

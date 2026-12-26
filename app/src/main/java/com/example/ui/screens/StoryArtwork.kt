@@ -11,6 +11,7 @@ import coil.compose.AsyncImage
 import com.example.R
 import com.example.data.StoryCategory
 import com.example.data.StoryLesson
+import java.io.File
 
 /**
  * Every built-in story (all 18: 9 General + 9 Islamic) maps 1-to-1 to its own unique
@@ -129,6 +130,16 @@ private fun customStoryScenicPalette(story: StoryLesson): List<Int> {
 }
 
 fun hasMultiSceneArtwork(story: StoryLesson): Boolean = true
+
+/**
+ * Maps any page of an AI-generated story to one of 4 distinct scene card slots (0..3):
+ * 0 = Opening/Cover, 1 = Middle Scene 1, 2 = Middle Scene 2, 3 = Moral/Ending.
+ */
+fun storySceneSlot(story: StoryLesson, pageIndex: Int, isMoralPage: Boolean): Int {
+    if (isMoralPage) return 3
+    val totalLines = story.lines.size.coerceAtLeast(1)
+    return ((pageIndex * 4) / totalLines).coerceIn(0, 3)
+}
 
 /**
  * Resolves the exact scene watercolor illustration matching the current story page narrative.
@@ -270,18 +281,21 @@ fun StoryIllustrationImage(
     contentDescription: String,
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop,
-    alignment: Alignment = Alignment.Center
+    alignment: Alignment = Alignment.Center,
+    imageFilePath: String? = null
 ) {
-    val previewPainter = if (LocalInspectionMode.current) {
-        painterResource(id = drawableRes)
+    val fallbackPainter = painterResource(id = drawableRes)
+    val previewPainter = if (LocalInspectionMode.current) fallbackPainter else null
+    val model: Any = if (!imageFilePath.isNullOrBlank() && !LocalInspectionMode.current) {
+        File(imageFilePath)
     } else {
-        null
+        drawableRes
     }
     AsyncImage(
-        model = drawableRes,
+        model = model,
         contentDescription = contentDescription,
-        placeholder = previewPainter,
-        error = previewPainter,
+        placeholder = if (!imageFilePath.isNullOrBlank()) fallbackPainter else previewPainter,
+        error = fallbackPainter,
         contentScale = contentScale,
         alignment = alignment,
         modifier = modifier

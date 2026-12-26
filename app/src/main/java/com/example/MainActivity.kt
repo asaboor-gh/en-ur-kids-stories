@@ -61,6 +61,9 @@ fun BilingualStoriesApp(
     val activeVocabSpeakingId by viewModel.activeVocabSpeakingId.collectAsStateWithLifecycle()
     val storyQuestionAnswers by viewModel.storyQuestionAnswers.collectAsStateWithLifecycle()
     val cachedAudioBytes by viewModel.cachedAudioBytes.collectAsStateWithLifecycle()
+    val generatedStoryArt by viewModel.generatedStoryArt.collectAsStateWithLifecycle()
+    val generatingArtSlots by viewModel.generatingArtSlots.collectAsStateWithLifecycle()
+    val artGenNotice by viewModel.artGenNotice.collectAsStateWithLifecycle()
     val languageMode by viewModel.languageMode.collectAsStateWithLifecycle()
 
     val totalStoriesCount = BilingualStoriesData.allStories.size + generatedStories.size
@@ -94,6 +97,7 @@ fun BilingualStoriesApp(
                         onSaveAndVerifyKey = viewModel::saveAndVerifyApiKey,
                         onRemoveKey = viewModel::removeApiKey,
                         onToggleGeminiTts = viewModel::setUseGeminiTts,
+                        onToggleAiStoryArt = viewModel::setUseAiStoryArt,
                         onSetParentPin = viewModel::setParentPin,
                         onVerifyParentPin = viewModel::verifyParentPin,
                         onChangeParentPin = viewModel::changeParentPin,
@@ -154,6 +158,11 @@ fun BilingualStoriesApp(
                     },
                     onSpeakLetter = viewModel::speakLetterFromVocab,
                     activeVocabSpeakingId = activeVocabSpeakingId,
+                    generatedStoryArt = generatedStoryArt,
+                    generatingArtSlots = generatingArtSlots,
+                    artGenNotice = artGenNotice,
+                    onShuffleSceneArt = viewModel::shuffleStorySceneArt,
+                    onDismissArtNotice = viewModel::clearArtGenNotice,
                     savedWordsOnly = false,
                     modifier = Modifier
                         .fillMaxSize()
