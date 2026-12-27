@@ -132,7 +132,9 @@ fun BilingualStoriesScreen(
     activeStoryId: String?,
     activeStoryLineIndex: Int?,
     isStoryPlaying: Boolean,
+    isStoryPaused: Boolean = false,
     onPlayStoryBilingual: (StoryLesson, String) -> Unit,
+    onPauseStory: () -> Unit = {},
     onStopStory: () -> Unit,
     onSpeakText: (String, String, Boolean) -> Unit,
     onSpeakBilingualPair: (String, String, String, Boolean) -> Unit,
@@ -233,7 +235,9 @@ fun BilingualStoriesScreen(
                         activeStoryId = activeStoryId,
                         activeStoryLineIndex = activeStoryLineIndex,
                         isStoryPlaying = isStoryPlaying,
+                        isStoryPaused = isStoryPaused,
                         onPlayStoryBilingual = onPlayStoryBilingual,
+                        onPauseStory = onPauseStory,
                         onStopStory = onStopStory,
                         onSpeakText = { text, lang ->
                             onSpeakText(text, lang, activeStory.isAiGenerated)

@@ -193,10 +193,10 @@ class QaidaSoundEngine(
         _speechStatus.update { it.copy(speed = speed) }
     }
 
-    fun stopAllSpeech() {
+    fun stopAllSpeech(notifyInterrupted: Boolean = true) {
         toneJob?.cancel()
         toneJob = null
-        speechPlayer.stop()
+        speechPlayer.stop(notifyInterrupted = notifyInterrupted)
     }
 
     fun speakQaida(

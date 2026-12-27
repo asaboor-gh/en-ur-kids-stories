@@ -18,6 +18,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -44,6 +45,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -55,6 +58,7 @@ import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material.icons.filled.Shuffle
@@ -117,12 +121,14 @@ import com.example.ui.theme.qaidaMintContainer
 import com.example.ui.theme.qaidaSuccessAccent
 import com.example.ui.theme.qaidaSuccessContainer
 import com.example.ui.theme.qaidaSuccessOnContainer
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun BilingualStoryReader(
     story: StoryLesson,
@@ -134,7 +140,9 @@ fun BilingualStoryReader(
     activeStoryId: String?,
     activeStoryLineIndex: Int?,
     isStoryPlaying: Boolean,
+    isStoryPaused: Boolean = false,
     onPlayStoryBilingual: (StoryLesson, String) -> Unit,
+    onPauseStory: () -> Unit = {},
     onStopStory: () -> Unit,
     onSpeakText: (String, String) -> Unit,
     onSpeakBilingualPair: (String, String, String) -> Unit,
@@ -173,6 +181,7 @@ fun BilingualStoryReader(
     val showEnglish = languageMode == "both" || languageMode == "en"
     val showUrdu = languageMode == "both" || languageMode == "ur"
     val isThisStoryPlaying = isStoryPlaying && activeStoryId == story.id
+    val isThisStoryPaused = isStoryPaused && activeStoryId == story.id
     val speechStatus = LocalSpeechStatus.current
 
     // Keep the screen awake silently while reading a story (zero permission required)
@@ -196,7 +205,7 @@ fun BilingualStoryReader(
     LaunchedEffect(languageMode) {
         if (lastLanguageMode != languageMode) {
             lastLanguageMode = languageMode
-            if (isThisStoryPlaying) {
+            if (isThisStoryPlaying || isThisStoryPaused) {
                 onStopStory()
             }
         }
@@ -252,10 +261,12 @@ fun BilingualStoryReader(
                     showUrdu = showUrdu,
                     showAerab = showAerab,
                     isThisStoryPlaying = isThisStoryPlaying,
-                    onPlayToggle = {
-                        if (isThisStoryPlaying) onStopStory()
+                    isThisStoryPaused = isThisStoryPaused,
+                    onPlayPauseToggle = {
+                        if (isThisStoryPlaying) onPauseStory()
                         else onPlayStoryBilingual(story, languageMode)
                     },
+                    onStop = onStopStory,
                     accent = accent,
                     isDark = isDark
                 )
@@ -849,28 +860,44 @@ fun BilingualStoryReader(
                                         }
                                     }
 
-                                    // Opens RIGHT BELOW the clicked card's row!
+                                    // Opens RIGHT BELOW the clicked card's row and glides smoothly into view!
+                                    val cardBringIntoView = remember { BringIntoViewRequester() }
+                                    LaunchedEffect(rowSelectedVocab?.id) {
+                                        if (rowSelectedVocab != null) {
+                                            delay(160L)
+                                            cardBringIntoView.bringIntoView()
+                                            delay(240L)
+                                            cardBringIntoView.bringIntoView()
+                                        }
+                                    }
                                     AnimatedVisibility(
                                         visible = rowSelectedVocab != null,
                                         enter = expandVertically() + fadeIn(),
                                         exit = shrinkVertically() + fadeOut()
                                     ) {
                                         if (rowSelectedVocab != null) {
-                                            key(rowSelectedVocab.id) {
-                                                val vocabKey = "${story.id}:${rowSelectedVocab.id}"
-                                                ExpandableStoryVocabCard(
-                                                    vocab = rowSelectedVocab,
-                                                    isTagged = vocabKey in taggedVocabIds,
-                                                    isSpeaking = activeVocabSpeakingId == rowSelectedVocab.id,
-                                                    showAerab = showAerab,
-                                                    languageMode = languageMode,
-                                                    expandedOverride = true,
-                                                    onToggleExpandOverride = { selectedVocabId = null },
-                                                    onToggleTag = { onToggleTaggedVocab(vocabKey) },
-                                                    onSpeakPair = { onSpeakVocabPair(rowSelectedVocab, languageMode) },
-                                                    onSpeakText = onSpeakText,
-                                                    onSpeakLetter = onSpeakLetter
-                                                )
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .bringIntoViewRequester(cardBringIntoView)
+                                                    .padding(bottom = 12.dp)
+                                            ) {
+                                                key(rowSelectedVocab.id) {
+                                                    val vocabKey = "${story.id}:${rowSelectedVocab.id}"
+                                                    ExpandableStoryVocabCard(
+                                                        vocab = rowSelectedVocab,
+                                                        isTagged = vocabKey in taggedVocabIds,
+                                                        isSpeaking = activeVocabSpeakingId == rowSelectedVocab.id,
+                                                        showAerab = showAerab,
+                                                        languageMode = languageMode,
+                                                        expandedOverride = true,
+                                                        onToggleExpandOverride = { selectedVocabId = null },
+                                                        onToggleTag = { onToggleTaggedVocab(vocabKey) },
+                                                        onSpeakPair = { onSpeakVocabPair(rowSelectedVocab, languageMode) },
+                                                        onSpeakText = onSpeakText,
+                                                        onSpeakLetter = onSpeakLetter
+                                                    )
+                                                }
                                             }
                                         }
                                     }
@@ -1113,7 +1140,9 @@ private fun StoryHeaderBar(
     showUrdu: Boolean,
     showAerab: Boolean,
     isThisStoryPlaying: Boolean,
-    onPlayToggle: () -> Unit,
+    isThisStoryPaused: Boolean,
+    onPlayPauseToggle: () -> Unit,
+    onStop: () -> Unit,
     accent: Color,
     isDark: Boolean
 ) {
@@ -1197,35 +1226,74 @@ private fun StoryHeaderBar(
             }
         }
 
-        val playBg by animateColorAsState(
-            targetValue = if (isThisStoryPlaying) qaidaErrorAccent(isDark) else Color(0xFFF59E0B),
-            animationSpec = tween(220),
-            label = "play_button_bg"
-        )
-        Surface(
-            onClick = onPlayToggle,
-            shape = CircleShape,
-            color = playBg,
-            shadowElevation = 3.dp,
-            modifier = Modifier
-                .size(52.dp)
-                .testTag("story_play_bilingual_button")
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                AnimatedContent(
-                    targetState = isThisStoryPlaying,
-                    transitionSpec = {
-                        (scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy)) + fadeIn(tween(140)))
-                            .togetherWith(scaleOut(tween(120)) + fadeOut(tween(100)))
-                    },
-                    label = "play_stop_morph"
-                ) { playing ->
-                    Icon(
-                        imageVector = if (playing) Icons.Filled.Stop else Icons.Filled.PlayArrow,
-                        contentDescription = if (playing) "Stop reading" else "Read story to me",
-                        tint = if (playing) Color.White else Color(0xFF1E293B),
-                        modifier = Modifier.size(28.dp)
-                    )
+            AnimatedVisibility(
+                visible = isThisStoryPlaying || isThisStoryPaused,
+                enter = scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy)) + fadeIn(tween(160)),
+                exit = scaleOut(tween(140)) + fadeOut(tween(120))
+            ) {
+                Surface(
+                    onClick = onStop,
+                    shape = CircleShape,
+                    color = qaidaErrorContainer(isDark),
+                    border = BorderStroke(1.dp, qaidaErrorAccent(isDark).copy(alpha = 0.45f)),
+                    modifier = Modifier
+                        .size(48.dp)
+                        .testTag("story_stop_bilingual_button")
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Filled.Stop,
+                            contentDescription = "Stop and restart story",
+                            tint = qaidaErrorAccent(isDark),
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                }
+            }
+
+            val playBg by animateColorAsState(
+                targetValue = when {
+                    isThisStoryPlaying -> accent
+                    isThisStoryPaused -> qaidaSuccessAccent(isDark)
+                    else -> Color(0xFFF59E0B)
+                },
+                animationSpec = tween(220),
+                label = "play_button_bg"
+            )
+            val playIconTint = if (isThisStoryPlaying || isThisStoryPaused) Color.White else Color(0xFF1E293B)
+            Surface(
+                onClick = onPlayPauseToggle,
+                shape = CircleShape,
+                color = playBg,
+                shadowElevation = 3.dp,
+                modifier = Modifier
+                    .size(52.dp)
+                    .testTag("story_play_bilingual_button")
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    AnimatedContent(
+                        targetState = isThisStoryPlaying,
+                        transitionSpec = {
+                            (scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy)) + fadeIn(tween(140)))
+                                .togetherWith(scaleOut(tween(120)) + fadeOut(tween(100)))
+                        },
+                        label = "play_pause_morph"
+                    ) { playing ->
+                        Icon(
+                            imageVector = if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                            contentDescription = when {
+                                playing -> "Pause reading"
+                                isThisStoryPaused -> "Resume reading"
+                                else -> "Read story to me"
+                            },
+                            tint = playIconTint,
+                            modifier = Modifier.size(28.dp)
+                        )
+                    }
                 }
             }
         }

@@ -267,27 +267,40 @@ class GeminiByoClientTest {
     }
 
     @Test
-    fun `tts request body sends verbatim vocalized Urdu without English instruction prefix`() {
+    fun `tts request body uses Sulafat voice and unaspirated native Pakistani Urdu style directive`() {
         val body = GeminiByoClient.buildTtsRequestBody("پانی صاف پینا چاہیے۔")
         val text = body.getJSONArray("contents")
             .getJSONObject(0)
             .getJSONArray("parts")
             .getJSONObject(0)
             .getString("text")
-        assertFalse(text.contains("Read", ignoreCase = true))
-        assertEquals("پانی صاف پینا چاہیے۔", text)
+        val voiceName = body.getJSONObject("generationConfig")
+            .getJSONObject("speechConfig")
+            .getJSONObject("voiceConfig")
+            .getJSONObject("prebuiltVoiceConfig")
+            .getString("voiceName")
+        assertEquals("Sulafat", voiceName)
+        assertTrue(text.contains("unaspirated", ignoreCase = true))
+        assertTrue(text.contains("پ"))
+        assertTrue(text.endsWith("پانی صاف پینا چاہیے۔"))
     }
 
     @Test
-    fun `tts request body sends clean English verbatim without cache prefix`() {
+    fun `tts request body uses Sulafat storyteller directive for clean English without cache prefix`() {
         val body = GeminiByoClient.buildTtsRequestBody("The Thirsty Crow", languageCode = "en-US")
         val text = body.getJSONArray("contents")
             .getJSONObject(0)
             .getJSONArray("parts")
             .getJSONObject(0)
             .getString("text")
+        val voiceName = body.getJSONObject("generationConfig")
+            .getJSONObject("speechConfig")
+            .getJSONObject("voiceConfig")
+            .getJSONObject("prebuiltVoiceConfig")
+            .getString("voiceName")
+        assertEquals("Sulafat", voiceName)
         assertFalse(text.startsWith("en_v1_"))
-        assertEquals("The Thirsty Crow", text)
+        assertTrue(text.endsWith("The Thirsty Crow"))
     }
 
     @Test
@@ -461,5 +474,50 @@ class GeminiByoClientTest {
         assertEquals("یہ کہانی بچوں کے لیے ہے۔", GeminiByoClient.sanitizeReplyText("یہ کہانی بچوں کے لیے ہے۔"))
         assertEquals("لوگوں نے اچھی بات کہی۔", u.normalizeVocatives("لوگوں نے اچھی بات کہی۔"))
         assertEquals("دوستوں اور بہنوں کو سلام۔", u.normalizeVocatives("دوستوں اور بہنوں کو سلام۔"))
+    }
+
+    @Test
+    fun `bilingual story parser rejects Hindi Devanagari characters in quiz options and lines`() {
+        assertTrue(com.example.audio.BilingualStoryParser.containsForeignIndicScript("مٹھाई"))
+        assertTrue(com.example.audio.BilingualStoryParser.containsForeignIndicScript("पत्थर"))
+        assertFalse(com.example.audio.BilingualStoryParser.containsForeignIndicScript("مٹھائی اور پتھر"))
+
+        val pollutedJson = """
+            {
+              "titleUrdu": "ننھا پودا",
+              "englishTitle": "The Little Plant",
+              "subtitleUrdu": "صبر کی کہانی",
+              "englishSubtitle": "A story of patience",
+              "emoji": "🌱",
+              "lines": [
+                {"urdu": "مریم نے گملے میں بیج ڈالا۔", "ttsUrdu": "مریم نے گملے میں بیج ڈالا۔", "roman": "Maryam ne gamla mein beej dala.", "english": "Maryam placed a seed in the pot."},
+                {"urdu": "اس نے روز پانی دیا۔", "ttsUrdu": "اس نے روز پانی دیا۔", "roman": "Us ne roz paani diya.", "english": "She watered it every day."},
+                {"urdu": "سورج کی دھوپ ملی۔", "ttsUrdu": "سورج کی دھوپ ملی۔", "roman": "Sooraj ki dhoop mili.", "english": "Sunlight shone on it."},
+                {"urdu": "ننھا پودا باہر نکل آیا۔", "ttsUrdu": "ننھا پودا باہر نکل آیا۔", "roman": "Nanha pauda bahar nikal aaya.", "english": "A tiny plant sprouted out."}
+              ],
+              "moralUrdu": "صبر کا پھل میٹھا ہوتا ہے۔",
+              "moralTtsUrdu": "صبر کا پھل میٹھا ہوتا ہے۔",
+              "moralRoman": "Sabr ka phal meetha hota hai.",
+              "englishMoral": "Patience brings sweet rewards.",
+              "vocabulary": [
+                {"urdu": "بیج", "ttsUrdu": "بیج", "english": "Seed", "roman": "Beej", "emoji": "🌱"},
+                {"urdu": "پانی", "ttsUrdu": "پانی", "english": "Water", "roman": "Paani", "emoji": "💧"},
+                {"urdu": "سورج", "ttsUrdu": "سورج", "english": "Sun", "roman": "Sooraj", "emoji": "☀️"}
+              ],
+              "question": {
+                "promptUrdu": "مریم نے گملے میں کیا ڈالا تھا؟",
+                "promptEnglish": "What did Maryam put in the pot?",
+                "optionsUrdu": ["بیج", "پتھر", "مٹھाई", "पत्थर"],
+                "optionsEnglish": ["Seed", "Stone", "Sweets", "Rock"],
+                "correctIndex": 0
+              }
+            }
+        """.trimIndent()
+
+        val parsed = com.example.audio.BilingualStoryParser.parseBilingualStoryJson(
+            raw = pollutedJson,
+            category = com.example.data.StoryCategory.GENERAL
+        )
+        assertEquals(null, parsed)
     }
 }

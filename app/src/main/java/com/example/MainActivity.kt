@@ -58,6 +58,7 @@ fun BilingualStoriesApp(
     val activeStoryId by viewModel.activeStoryId.collectAsStateWithLifecycle()
     val activeStoryLineIndex by viewModel.activeStoryLineIndex.collectAsStateWithLifecycle()
     val isStoryPlaying by viewModel.isStoryPlaying.collectAsStateWithLifecycle()
+    val isStoryPaused by viewModel.isStoryPaused.collectAsStateWithLifecycle()
     val activeVocabSpeakingId by viewModel.activeVocabSpeakingId.collectAsStateWithLifecycle()
     val storyQuestionAnswers by viewModel.storyQuestionAnswers.collectAsStateWithLifecycle()
     val cachedAudioBytes by viewModel.cachedAudioBytes.collectAsStateWithLifecycle()
@@ -142,7 +143,9 @@ fun BilingualStoriesApp(
                     activeStoryId = activeStoryId,
                     activeStoryLineIndex = activeStoryLineIndex,
                     isStoryPlaying = isStoryPlaying,
+                    isStoryPaused = isStoryPaused,
                     onPlayStoryBilingual = viewModel::speakStoryBilingual,
+                    onPauseStory = viewModel::pauseStoryPlayback,
                     onStopStory = viewModel::stopStoryPlayback,
                     onSpeakText = { text, lang, allowOnline ->
                         viewModel.speakBilingualText(text, lang, allowOnlineAudio = allowOnline)

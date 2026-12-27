@@ -39,7 +39,12 @@ DEFAULT_MANIFEST = ROOT / "scripts" / "qaida_audio_manifest.json"
 DEFAULT_OUTPUT_DIR = ROOT / "app" / "src" / "main" / "assets" / "qaida_audio"
 BATCH_STATE_FILE = ROOT / "scripts" / ".qaida_batch_job.json"
 DEFAULT_MODEL = "gemini-3.8-flash-tts"
-DEFAULT_VOICE = "Aoede"
+DEFAULT_VOICE = "Sulafat"
+URDU_TTS_STYLE_PREFIX = (
+    "Say warmly in a natural native Pakistani Urdu storyteller voice with pure unaspirated "
+    "Urdu consonants (soft unaspirated پ, ت, ٹ, ک—never English aspirated ph, th, or kh): "
+)
+ENGLISH_TTS_STYLE_PREFIX = "Say warmly in a gentle, expressive children's storyteller voice: "
 SUPPORTED_EXTS = (".m4a", ".ogg", ".mp3", ".wav")
 RATE_RE = re.compile(r"rate=(\d+)")
 RETRY_SECONDS_RE = re.compile(r"(?:retry\s+in\s+|\"retryDelay\"\s*:\s*\")(\d+(?:\.\d+)?)s", re.IGNORECASE)
@@ -172,13 +177,15 @@ def load_api_key() -> str:
     return ""
 
 
-def build_tts_request_payload(voice: str, spoken_text: str) -> dict:
+def build_tts_request_payload(voice: str, spoken_text: str, lang: str = "ur-PK") -> dict:
+    is_urdu = str(lang or "ur-PK").lower().startswith("ur")
+    prefix = URDU_TTS_STYLE_PREFIX if is_urdu else ENGLISH_TTS_STYLE_PREFIX
     return {
         "contents": [
             {
                 "parts": [
                     {
-                        "text": spoken_text
+                        "text": f"{prefix}{spoken_text}"
                     }
                 ]
             }
@@ -267,11 +274,12 @@ def synthesize_pcm(
     model: str,
     voice: str,
     vocalized_urdu: str,
+    lang: str = "ur-PK",
     timeout_s: int = 35,
     max_retries: int = 3,
 ) -> tuple[bytes, int]:
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-    payload = build_tts_request_payload(voice, vocalized_urdu)
+    payload = build_tts_request_payload(voice, vocalized_urdu, lang=lang)
     data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
 
     for attempt in range(max_retries + 1):
@@ -503,7 +511,7 @@ def encode_audio(pcm: bytes, sample_rate: int, out_path: Path, fmt: str) -> None
                 "ffmpeg", "-y", "-loglevel", "error",
                 "-i", str(tmp_wav),
                 "-ac", "1", "-ar", "24000",
-                "-c:a", "aac", "-b:a", "32k",
+                "-c:a", "aac", "-b:a", "64k",
                 "-movflags", "+faststart",
                 "-f", "ipod",
                 str(tmp_out),
@@ -792,12 +800,13 @@ def run_batch_mode(
         for entry, _ in pending:
             clip_hash = entry["hash"]
             spoken = tts_text_for_entry(entry)
+            clip_lang = str(entry.get("lang") or "ur-PK")
             ordered_keys.append(clip_hash)
             lines.append(
                 json.dumps(
                     {
                         "key": clip_hash,
-                        "request": build_tts_request_payload(args.voice, spoken),
+                        "request": build_tts_request_payload(args.voice, spoken, lang=clip_lang),
                     },
                     ensure_ascii=False,
                 )
@@ -1159,7 +1168,8 @@ def run_sync_mode(
         label = f"[{idx}/{len(pending)}] ({entry.get('category', 'general')}) {spoken[:40]}"
         print(f"{label} ... ", end="", flush=True)
         try:
-            pcm, sample_rate = synthesize_pcm(api_key, args.model, args.voice, spoken)
+            clip_lang = str(entry.get("lang") or "ur-PK")
+            pcm, sample_rate = synthesize_pcm(api_key, args.model, args.voice, spoken, lang=clip_lang)
             pcm, trimmed_burst = clean_tts_pcm(pcm, sample_rate)
             encode_audio(pcm, sample_rate, out_path, args.format)
             size = out_path.stat().st_size

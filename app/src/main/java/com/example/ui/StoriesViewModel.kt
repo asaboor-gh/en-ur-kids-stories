@@ -84,6 +84,14 @@ class StoriesViewModel(application: Application) : AndroidViewModel(application)
     private val _isStoryPlaying = MutableStateFlow(false)
     val isStoryPlaying: StateFlow<Boolean> = _isStoryPlaying.asStateFlow()
 
+    private val _isStoryPaused = MutableStateFlow(false)
+    val isStoryPaused: StateFlow<Boolean> = _isStoryPaused.asStateFlow()
+
+    private var activeStorySegments: List<BilingualSpeechSegment> = emptyList()
+    private var activeStorySegmentIndex: Int = 0
+    private var activeStoryAllowOnline: Boolean = false
+    private var activeStoryLanguageMode: String = "both"
+
     private val _activeVocabSpeakingId = MutableStateFlow<String?>(null)
     val activeVocabSpeakingId: StateFlow<String?> = _activeVocabSpeakingId.asStateFlow()
 
@@ -126,10 +134,21 @@ class StoriesViewModel(application: Application) : AndroidViewModel(application)
         _activeStoryId.value = null
         _activeStoryLineIndex.value = null
         _isStoryPlaying.value = false
+        _isStoryPaused.value = false
+        activeStorySegments = emptyList()
+        activeStorySegmentIndex = 0
+        activeStoryAllowOnline = false
+    }
+
+    fun pauseStoryPlayback() {
+        if (!_isStoryPlaying.value || _activeStoryId.value == null) return
+        soundEngine.stopAllSpeech(notifyInterrupted = false)
+        _isStoryPlaying.value = false
+        _isStoryPaused.value = true
     }
 
     fun stopStoryPlayback() {
-        soundEngine.stopAllSpeech()
+        soundEngine.stopAllSpeech(notifyInterrupted = true)
         _activeVocabSpeakingId.value = null
         clearStoryPlaybackState()
     }
@@ -164,7 +183,7 @@ class StoriesViewModel(application: Application) : AndroidViewModel(application)
             "en", "ur", "both" -> mode
             else -> "both"
         }
-        if (normalized != _languageMode.value && _isStoryPlaying.value) {
+        if (normalized != _languageMode.value && (_isStoryPlaying.value || _isStoryPaused.value)) {
             stopStoryPlayback()
         }
         _languageMode.value = normalized
@@ -465,11 +484,25 @@ class StoriesViewModel(application: Application) : AndroidViewModel(application)
 
     fun speakStoryBilingual(story: StoryLesson, languageMode: String = "both") {
         if (_isStoryPlaying.value && _activeStoryId.value == story.id) {
-            stopStoryPlayback()
+            pauseStoryPlayback()
+            return
+        }
+        if (_isStoryPaused.value &&
+            _activeStoryId.value == story.id &&
+            activeStoryLanguageMode == languageMode &&
+            activeStorySegments.isNotEmpty()
+        ) {
+            val resumeFrom = activeStorySegmentIndex.coerceIn(0, activeStorySegments.lastIndex)
+            startStorySegmentsFrom(
+                storyId = story.id,
+                segments = activeStorySegments,
+                startIndex = resumeFrom,
+                allowOnline = activeStoryAllowOnline
+            )
             return
         }
         _activeVocabSpeakingId.value = null
-        val segments = buildList {
+        val rawSegments = buildList {
             if (languageMode == "both" || languageMode == "en") {
                 add(BilingualSpeechSegment(story.englishTitle, "en-US", story.englishTitle, storyLineIndex = -1))
             }
@@ -495,19 +528,49 @@ class StoriesViewModel(application: Application) : AndroidViewModel(application)
                 add(BilingualSpeechSegment(story.moralTtsUrdu, "ur-PK", story.moralRomanForTts, storyLineIndex = story.lines.size))
             }
         }
+        val indexedSegments = rawSegments.mapIndexed { idx, seg -> seg.copy(sequenceIndex = idx) }
+        if (indexedSegments.isEmpty()) return
+        activeStorySegments = indexedSegments
+        activeStorySegmentIndex = 0
+        activeStoryAllowOnline = story.isAiGenerated
+        activeStoryLanguageMode = languageMode
         _activeStoryId.value = story.id
-        _activeStoryLineIndex.value = -1
+        _activeStoryLineIndex.value = indexedSegments.first().storyLineIndex
+        startStorySegmentsFrom(
+            storyId = story.id,
+            segments = indexedSegments,
+            startIndex = 0,
+            allowOnline = story.isAiGenerated
+        )
+    }
+
+    private fun startStorySegmentsFrom(
+        storyId: String,
+        segments: List<BilingualSpeechSegment>,
+        startIndex: Int,
+        allowOnline: Boolean
+    ) {
+        val remaining = segments.drop(startIndex)
+        if (remaining.isEmpty()) {
+            clearStoryPlaybackState()
+            return
+        }
+        _activeStoryId.value = storyId
+        _isStoryPaused.value = false
         _isStoryPlaying.value = true
         soundEngine.speakBilingualStorySequence(
-            segments = segments,
-            allowOnlineAudio = story.isAiGenerated,
+            segments = remaining,
+            allowOnlineAudio = allowOnline,
             onSegmentStarted = { seg ->
-                if (_activeStoryId.value == story.id) {
+                if (_activeStoryId.value == storyId) {
+                    if (seg.sequenceIndex >= 0) {
+                        activeStorySegmentIndex = seg.sequenceIndex
+                    }
                     _activeStoryLineIndex.value = seg.storyLineIndex
                 }
             },
             onFinished = {
-                if (_activeStoryId.value == story.id) {
+                if (_activeStoryId.value == storyId && !_isStoryPaused.value) {
                     clearStoryPlaybackState()
                 }
             }

@@ -247,67 +247,84 @@ class GeminiByoClient {
             )
         }
 
-        val body = JSONObject()
-            .put(
-                "contents",
-                JSONArray().put(
-                    JSONObject()
-                        .put("role", "user")
-                        .put("parts", JSONArray().put(JSONObject().put("text", jsonInstruction)))
+        fun buildStoryBody(extraStrictReminder: String = ""): JSONObject {
+            val promptText = if (extraStrictReminder.isBlank()) {
+                jsonInstruction
+            } else {
+                "$jsonInstruction $extraStrictReminder"
+            }
+            return JSONObject()
+                .put(
+                    "contents",
+                    JSONArray().put(
+                        JSONObject()
+                            .put("role", "user")
+                            .put("parts", JSONArray().put(JSONObject().put("text", promptText)))
+                    )
                 )
-            )
-            .put("safetySettings", safetySettings)
-            .put(
-                "generationConfig",
-                JSONObject()
-                    .put("temperature", 0.7)
-                    .put("maxOutputTokens", 4096)
-                    .put("responseMimeType", "application/json")
-            )
+                .put("safetySettings", safetySettings)
+                .put(
+                    "generationConfig",
+                    JSONObject()
+                        .put("temperature", if (extraStrictReminder.isBlank()) 0.7 else 0.45)
+                        .put("maxOutputTokens", 4096)
+                        .put("responseMimeType", "application/json")
+                )
+        }
 
         var lastError = "Could not create a story right now. Please try again."
         for (model in activeChatModels().take(4)) {
-            when (val res = executePost(model, cleanKey, body, timeoutMs = 25_000)) {
-                is HttpResult.Ok -> {
-                    when (val parsed = parseChatResponse(res.body)) {
-                        is ParsedChat.Blocked -> {
-                            return@withContext DailyGenResult.Error(
-                                "Please try a different kid-friendly story topic."
-                            )
-                        }
-                        is ParsedChat.Text -> {
-                            val cleanJson = parsed.value
-                                .trim()
-                                .removePrefix("```json")
-                                .removePrefix("```")
-                                .removeSuffix("```")
-                                .trim()
-                            val story = BilingualStoryParser.parseBilingualStoryJson(cleanJson, category)
-                            if (story != null) {
-                                return@withContext DailyGenResult.Success(story)
+            var strictReminder = ""
+            for (attempt in 0..1) {
+                when (val res = executePost(model, cleanKey, buildStoryBody(strictReminder), timeoutMs = 25_000)) {
+                    is HttpResult.Ok -> {
+                        when (val parsed = parseChatResponse(res.body)) {
+                            is ParsedChat.Blocked -> {
+                                return@withContext DailyGenResult.Error(
+                                    "Please try a different kid-friendly story topic."
+                                )
                             }
-                            lastError = "The generated story was incomplete. Please try again."
-                        }
-                        ParsedChat.Empty -> {
-                            lastError = "No story came back from Gemini. Please try again."
+                            is ParsedChat.Text -> {
+                                val cleanJson = parsed.value
+                                    .trim()
+                                    .removePrefix("```json")
+                                    .removePrefix("```")
+                                    .removeSuffix("```")
+                                    .trim()
+                                val story = BilingualStoryParser.parseBilingualStoryJson(cleanJson, category)
+                                if (story != null) {
+                                    return@withContext DailyGenResult.Success(story)
+                                }
+                                if (attempt == 0 && BilingualStoryParser.containsForeignIndicScript(cleanJson)) {
+                                    strictReminder = "CRITICAL CORRECTION: Your previous JSON contained Hindi/Devanagari letters. Rewrite EVERY Urdu field using 100% pure Urdu Arabic-Persian script (U+0600-U+06FF) ONLY, with zero Devanagari characters and 3 distinct Urdu quiz options."
+                                    continue
+                                }
+                                lastError = "The generated story had invalid script or formatting. Please try again."
+                                break
+                            }
+                            ParsedChat.Empty -> {
+                                lastError = "No story came back from Gemini. Please try again."
+                                break
+                            }
                         }
                     }
-                }
-                is HttpResult.Err -> {
-                    lastError = when (res.reason) {
-                        GeminiErrorReason.INVALID_KEY ->
-                            "Your Gemini API key was rejected. Please check it in Parent Controls."
-                        GeminiErrorReason.QUOTA_EXCEEDED ->
-                            "Your Gemini API key quota is temporarily full. Please wait and try again."
-                        GeminiErrorReason.NETWORK_ERROR ->
-                            "No internet connection. Please connect and try again."
-                        else ->
-                            res.detailEn.ifBlank { "Could not create a story right now. Please try again." }
-                    }
-                    if (res.reason == GeminiErrorReason.INVALID_KEY ||
-                        res.reason == GeminiErrorReason.NETWORK_ERROR
-                    ) {
-                        return@withContext DailyGenResult.Error(lastError)
+                    is HttpResult.Err -> {
+                        lastError = when (res.reason) {
+                            GeminiErrorReason.INVALID_KEY ->
+                                "Your Gemini API key was rejected. Please check it in Parent Controls."
+                            GeminiErrorReason.QUOTA_EXCEEDED ->
+                                "Your Gemini API key quota is temporarily full. Please wait and try again."
+                            GeminiErrorReason.NETWORK_ERROR ->
+                                "No internet connection. Please connect and try again."
+                            else ->
+                                res.detailEn.ifBlank { "Could not create a story right now. Please try again." }
+                        }
+                        if (res.reason == GeminiErrorReason.INVALID_KEY ||
+                            res.reason == GeminiErrorReason.NETWORK_ERROR
+                        ) {
+                            return@withContext DailyGenResult.Error(lastError)
+                        }
+                        break
                     }
                 }
             }
@@ -1443,15 +1460,27 @@ class GeminiByoClient {
                 )
         }
 
+        internal const val DEFAULT_TTS_VOICE = "Sulafat"
+        private const val URDU_TTS_STYLE_PREFIX =
+            "Say warmly in a natural native Pakistani Urdu storyteller voice with pure unaspirated Urdu consonants (soft unaspirated پ, ت, ٹ, ک—never English aspirated ph, th, or kh): "
+        private const val ENGLISH_TTS_STYLE_PREFIX =
+            "Say warmly in a gentle, expressive children's storyteller voice: "
+
         internal fun buildTtsRequestBody(
             text: String,
-            languageCode: String = "ur-PK"
+            languageCode: String = "ur-PK",
+            voiceName: String = DEFAULT_TTS_VOICE
         ): JSONObject {
             val isUrdu = languageCode.startsWith("ur", ignoreCase = true)
             val ttsInput = if (isUrdu) {
                 UrduPronunciationHelper.vocalizeForTts(text)
             } else {
                 text.trim()
+            }
+            val directedText = if (isUrdu) {
+                "$URDU_TTS_STYLE_PREFIX$ttsInput"
+            } else {
+                "$ENGLISH_TTS_STYLE_PREFIX$ttsInput"
             }
             return JSONObject()
                 .put(
@@ -1462,7 +1491,7 @@ class GeminiByoClient {
                             JSONArray().put(
                                 JSONObject().put(
                                     "text",
-                                    ttsInput
+                                    directedText
                                 )
                             )
                         )
@@ -1478,7 +1507,7 @@ class GeminiByoClient {
                                 "voiceConfig",
                                 JSONObject().put(
                                     "prebuiltVoiceConfig",
-                                    JSONObject().put("voiceName", "Aoede")
+                                    JSONObject().put("voiceName", voiceName)
                                 )
                             )
                         )

@@ -33,7 +33,8 @@ data class BilingualSpeechSegment(
     val text: String,
     val languageCode: String = "ur-PK",
     val phoneticFallback: String = "",
-    val storyLineIndex: Int = -1
+    val storyLineIndex: Int = -1,
+    val sequenceIndex: Int = -1
 )
 
 data class SpeechPlayerState(
@@ -222,8 +223,10 @@ class UnifiedSpeechPlayer(
 
     /**
      * Immediately stops any active Gemini request, PCM audio playback, or device TTS utterance.
+     * Pass [notifyInterrupted] = false when pausing a sequence so callers can resume from the
+     * current segment without clearing playback state.
      */
-    fun stop() {
+    fun stop(notifyInterrupted: Boolean = true) {
         speechGeneration.incrementAndGet()
         val interrupted = activeSequenceOnInterrupted
         activeSequenceOnInterrupted = null
@@ -237,7 +240,9 @@ class UnifiedSpeechPlayer(
         utteranceWaiters.clear()
         runCatching { tts?.stop() }
         _state.update { it.copy(isSpeaking = false, isSynthesizing = false, activeSpeechText = null) }
-        interrupted?.invoke()
+        if (notifyInterrupted) {
+            interrupted?.invoke()
+        }
     }
 
     private fun isGeminiVoiceSelected(): Boolean {

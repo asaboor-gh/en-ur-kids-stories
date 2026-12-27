@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +24,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -39,8 +42,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -64,9 +69,10 @@ import com.example.ui.components.withAerab
 import com.example.ui.theme.qaidaAmberBorder
 import com.example.ui.theme.qaidaMintContainer
 import com.example.ui.theme.qaidaMintTitle
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 fun ExpandableStoryVocabCard(
     vocab: StoryVocabWord,
@@ -101,6 +107,16 @@ fun ExpandableStoryVocabCard(
         else -> MaterialTheme.colorScheme.outlineVariant
     }
 
+    val selfBringIntoView = remember { BringIntoViewRequester() }
+    LaunchedEffect(expanded) {
+        if (expanded && expandedOverride == null) {
+            delay(160L)
+            selfBringIntoView.bringIntoView()
+            delay(240L)
+            selfBringIntoView.bringIntoView()
+        }
+    }
+
     Surface(
         shape = RoundedCornerShape(18.dp),
         color = if (isSpeaking) qaidaMintContainer(isDark) else MaterialTheme.colorScheme.surface,
@@ -108,6 +124,7 @@ fun ExpandableStoryVocabCard(
         tonalElevation = if (expanded) 2.dp else 0.dp,
         modifier = modifier
             .fillMaxWidth()
+            .bringIntoViewRequester(selfBringIntoView)
             .testTag("vocab_card_${vocab.id}")
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
