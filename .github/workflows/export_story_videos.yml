@@ -1,0 +1,117 @@
+name: Export YouTube Story Videos
+
+on:
+  workflow_dispatch:
+    inputs:
+      selection:
+        description: "Which stories to render"
+        type: choice
+        default: all
+        options:
+          - all
+          - general
+          - islamic
+          - single
+      story_id:
+        description: "Story ID (only used when selection is 'single', e.g. story_three_homes)"
+        type: string
+        default: story_three_homes
+      language:
+        description: "Narration & captions language (ur = Urdu + Urdu letters)"
+        type: choice
+        default: ur
+        options:
+          - ur
+          - both
+          - en
+      resolution:
+        description: "Output video resolution"
+        type: choice
+        default: 1080p
+        options:
+          - 1080p
+          - 720p
+      include_vocab:
+        description: "Include 'Words & Urdu Letters' spelling segment"
+        type: boolean
+        default: true
+      include_quiz:
+        description: "Include interactive TV Quick Quiz countdown"
+        type: boolean
+        default: true
+      include_kid_reader:
+        description: "Show the animated tiny kid storyteller reading along"
+        type: boolean
+        default: true
+      show_aerab:
+        description: "Show Urdu Aerab (diacritics) for beginner readers"
+        type: boolean
+        default: false
+      make_compilation:
+        description: "Also stitch all rendered stories into one long YouTube compilation video"
+        type: boolean
+        default: false
+
+jobs:
+  render-story-videos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg and system fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+
+      - name: Render YouTube story videos and thumbnails
+        run: |
+          ARGS=(
+            "--lang" "${{ inputs.language }}"
+            "--resolution" "${{ inputs.resolution }}"
+            "--out" "video_exports"
+          )
+
+          case "${{ inputs.selection }}" in
+            all)
+              ARGS+=("--all")
+              ;;
+            general)
+              ARGS+=("--category" "GENERAL")
+              ;;
+            islamic)
+              ARGS+=("--category" "ISLAMIC")
+              ;;
+            single)
+              ARGS+=("--story" "${{ inputs.story_id }}")
+              ;;
+          esac
+
+          if [ "${{ inputs.include_vocab }}" != "true" ]; then
+            ARGS+=("--no-vocab")
+          fi
+          if [ "${{ inputs.include_quiz }}" != "true" ]; then
+            ARGS+=("--no-quiz")
+          fi
+          if [ "${{ inputs.include_kid_reader }}" != "true" ]; then
+            ARGS+=("--no-kid")
+          fi
+          if [ "${{ inputs.show_aerab }}" = "true" ]; then
+            ARGS+=("--aerab")
+          fi
+          if [ "${{ inputs.make_compilation }}" = "true" ]; then
+            ARGS+=("--compilation")
+          fi
+
+          python3 scripts/generate_story_videos.py "${ARGS[@]}"
+          ls -lh video_exports/
+
+      - name: Upload YouTube videos, thumbnails, and metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: urdu-story-videos-${{ inputs.selection }}-${{ inputs.language }}-${{ inputs.resolution }}
+          path: video_exports/
+          retention-days: 30
+          if-no-files-found: error
