@@ -40,11 +40,10 @@ DEFAULT_OUTPUT_DIR = ROOT / "app" / "src" / "main" / "assets" / "qaida_audio"
 BATCH_STATE_FILE = ROOT / "scripts" / ".qaida_batch_job.json"
 DEFAULT_MODEL = "gemini-3.8-flash-tts"
 DEFAULT_VOICE = "Sulafat"
-URDU_TTS_STYLE_PREFIX = (
-    "Say warmly in a natural native Pakistani Urdu storyteller voice with pure unaspirated "
-    "Urdu consonants (soft unaspirated پ, ت, ٹ, ک—never English aspirated ph, th, or kh): "
+URDU_TTS_STYLE = (
+    "Warm, gentle native Pakistani Urdu children's storyteller with soft unaspirated Urdu consonants"
 )
-ENGLISH_TTS_STYLE_PREFIX = "Say warmly in a gentle, expressive children's storyteller voice: "
+ENGLISH_TTS_STYLE = "Warm, gentle, expressive children's storyteller"
 SUPPORTED_EXTS = (".m4a", ".ogg", ".mp3", ".wav")
 RATE_RE = re.compile(r"rate=(\d+)")
 RETRY_SECONDS_RE = re.compile(r"(?:retry\s+in\s+|\"retryDelay\"\s*:\s*\")(\d+(?:\.\d+)?)s", re.IGNORECASE)
@@ -177,17 +176,26 @@ def load_api_key() -> str:
     return ""
 
 
-def build_tts_request_payload(voice: str, spoken_text: str, lang: str = "ur-PK") -> dict:
+def supports_speech_metadata(model: str) -> bool:
+    return str(model or "").lower().startswith("gemini-3")
+
+
+def build_tts_request_payload(
+    voice: str,
+    spoken_text: str,
+    lang: str = "ur-PK",
+    model: str = DEFAULT_MODEL,
+) -> dict:
     is_urdu = str(lang or "ur-PK").lower().startswith("ur")
-    prefix = URDU_TTS_STYLE_PREFIX if is_urdu else ENGLISH_TTS_STYLE_PREFIX
+    part: dict = {"text": spoken_text}
+    if supports_speech_metadata(model):
+        part["speechMetadata"] = {
+            "style": URDU_TTS_STYLE if is_urdu else ENGLISH_TTS_STYLE
+        }
     return {
         "contents": [
             {
-                "parts": [
-                    {
-                        "text": f"{prefix}{spoken_text}"
-                    }
-                ]
+                "parts": [part]
             }
         ],
         "generationConfig": {
@@ -279,7 +287,7 @@ def synthesize_pcm(
     max_retries: int = 3,
 ) -> tuple[bytes, int]:
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-    payload = build_tts_request_payload(voice, vocalized_urdu, lang=lang)
+    payload = build_tts_request_payload(voice, vocalized_urdu, lang=lang, model=model)
     data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
 
     for attempt in range(max_retries + 1):
@@ -511,7 +519,7 @@ def encode_audio(pcm: bytes, sample_rate: int, out_path: Path, fmt: str) -> None
                 "ffmpeg", "-y", "-loglevel", "error",
                 "-i", str(tmp_wav),
                 "-ac", "1", "-ar", "24000",
-                "-c:a", "aac", "-b:a", "64k",
+                "-c:a", "aac", "-b:a", "48k",
                 "-movflags", "+faststart",
                 "-f", "ipod",
                 str(tmp_out),
@@ -723,11 +731,20 @@ def download_batch_responses_file(api_key: str, responses_file: str, dest_path: 
         raise RuntimeError(f"Failed downloading {responses_file} (HTTP {err.code}): {body}") from err
 
 
+def max_expected_duration_sec(spoken_text: str | None) -> float:
+    if not spoken_text:
+        return 25.0
+    words = max(1, len(spoken_text.split()))
+    return min(25.0, max(6.0, words * 0.85 + 6.0))
+
+
 def process_batch_result_item(
     item: dict,
     fallback_key: str | None,
     out_dir: Path,
     fmt: str,
+    spoken_by_hash: dict[str, str] | None = None,
+    delete_on_failure: bool = False,
 ) -> tuple[bool, int, bool, str]:
     """
     Decode, clean, and encode one batch response item.
@@ -741,22 +758,32 @@ def process_batch_result_item(
     if not clip_hash:
         return False, 0, False, "missing key/hash"
 
+    out_path = out_dir / f"{clip_hash}.{fmt}"
+
+    def fail(msg: str) -> tuple[bool, int, bool, str]:
+        if delete_on_failure:
+            out_path.unlink(missing_ok=True)
+        return False, 0, False, msg
+
     if item.get("error"):
-        return False, 0, False, f"{clip_hash[:10]}: {str(item['error'])[:180]}"
+        return fail(f"{clip_hash[:10]}: {str(item['error'])[:180]}")
 
     resp_obj = item.get("response") if isinstance(item.get("response"), dict) else item
     extracted = extract_pcm_from_response(resp_obj)
     if extracted is None:
-        return False, 0, False, f"{clip_hash[:10]}: empty audio response"
+        return fail(f"{clip_hash[:10]}: empty audio response")
 
     pcm, sample_rate = extracted
     pcm, trimmed_burst = clean_tts_pcm(pcm, sample_rate)
     duration_sec = (len(pcm) // 2) / max(1, sample_rate)
-    if duration_sec > 25.0:
-        return False, 0, False, f"{clip_hash[:10]}: runaway audio ({duration_sec:.1f}s) — re-run to regenerate"
+    spoken = (spoken_by_hash or {}).get(clip_hash)
+    max_dur = max_expected_duration_sec(spoken)
+    if duration_sec > max_dur:
+        return fail(
+            f"{clip_hash[:10]}: runaway audio ({duration_sec:.1f}s > {max_dur:.1f}s max) — re-run to regenerate"
+        )
     if is_swallowed_pcm(pcm, sample_rate):
-        return False, 0, False, f"{clip_hash[:10]}: audio swallowed/too quiet — re-run to regenerate"
-    out_path = out_dir / f"{clip_hash}.{fmt}"
+        return fail(f"{clip_hash[:10]}: audio swallowed/too quiet — re-run to regenerate")
     encode_audio(pcm, sample_rate, out_path, fmt)
     return True, out_path.stat().st_size, trimmed_burst, clip_hash
 
@@ -797,16 +824,20 @@ def run_batch_mode(
             return 0
         lines = []
         ordered_keys = []
+        spoken_by_hash: dict[str, str] = {}
         for entry, _ in pending:
             clip_hash = entry["hash"]
             spoken = tts_text_for_entry(entry)
             clip_lang = str(entry.get("lang") or "ur-PK")
             ordered_keys.append(clip_hash)
+            spoken_by_hash[clip_hash] = spoken
             lines.append(
                 json.dumps(
                     {
                         "key": clip_hash,
-                        "request": build_tts_request_payload(args.voice, spoken, lang=clip_lang),
+                        "request": build_tts_request_payload(
+                            args.voice, spoken, lang=clip_lang, model=args.model
+                        ),
                     },
                     ensure_ascii=False,
                 )
@@ -885,6 +916,16 @@ def run_batch_mode(
     total_bytes = 0
     failed_items: list[str] = []
 
+    manifest_spoken: dict[str, str] = {}
+    if args.manifest.exists():
+        try:
+            m_data = json.loads(args.manifest.read_text(encoding="utf-8"))
+            for e in m_data.get("entries", []):
+                if "hash" in e:
+                    manifest_spoken[e["hash"]] = tts_text_for_entry(e)
+        except Exception:
+            pass
+
     if responses_file:
         with tempfile.NamedTemporaryFile(suffix=".jsonl", delete=False) as tf:
             tmp_jsonl = Path(tf.name)
@@ -899,7 +940,14 @@ def run_batch_mode(
                         continue
                     item = json.loads(line)
                     fb_key = ordered_keys[line_idx] if line_idx < len(ordered_keys) else None
-                    ok, size, trimmed, msg = process_batch_result_item(item, fb_key, args.out, out_fmt)
+                    ok, size, trimmed, msg = process_batch_result_item(
+                        item,
+                        fb_key,
+                        args.out,
+                        out_fmt,
+                        spoken_by_hash=manifest_spoken,
+                        delete_on_failure=args.force,
+                    )
                     if ok:
                         generated += 1
                         total_bytes += size
@@ -914,7 +962,14 @@ def run_batch_mode(
     elif inlined is not None:
         for line_idx, item in enumerate(inlined):
             fb_key = ordered_keys[line_idx] if line_idx < len(ordered_keys) else None
-            ok, size, trimmed, msg = process_batch_result_item(item, fb_key, args.out, out_fmt)
+            ok, size, trimmed, msg = process_batch_result_item(
+                item,
+                fb_key,
+                args.out,
+                out_fmt,
+                spoken_by_hash=manifest_spoken,
+                delete_on_failure=args.force,
+            )
             if ok:
                 generated += 1
                 total_bytes += size
@@ -1023,7 +1078,7 @@ def main() -> int:
     )
     parser.add_argument("--voice", default=DEFAULT_VOICE)
     parser.add_argument("--format", choices=["m4a", "ogg", "wav"], default=None,
-                        help="Output format (m4a = AAC 32kbps, universal on Android 7+; ogg = Opus 24kbps)")
+                        help="Output format (m4a = AAC 48kbps, universal on Android 7+; ogg = Opus 24kbps)")
     parser.add_argument("--category", action="append", default=None,
                         help="Only generate matching category (repeatable, e.g. --category praise --category letters)")
     parser.add_argument("--hash", action="append", dest="hashes", default=None,

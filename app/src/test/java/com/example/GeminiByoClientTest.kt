@@ -267,32 +267,46 @@ class GeminiByoClientTest {
     }
 
     @Test
-    fun `tts request body uses Sulafat voice and unaspirated native Pakistani Urdu style directive`() {
+    fun `tts request body keeps Urdu strictly verbatim and puts style in speechMetadata for Gemini 3`() {
         val body = GeminiByoClient.buildTtsRequestBody("پانی صاف پینا چاہیے۔")
-        val text = body.getJSONArray("contents")
+        val part = body.getJSONArray("contents")
             .getJSONObject(0)
             .getJSONArray("parts")
             .getJSONObject(0)
-            .getString("text")
+        val text = part.getString("text")
+        val style = part.getJSONObject("speechMetadata").getString("style")
         val voiceName = body.getJSONObject("generationConfig")
             .getJSONObject("speechConfig")
             .getJSONObject("voiceConfig")
             .getJSONObject("prebuiltVoiceConfig")
             .getString("voiceName")
         assertEquals("Sulafat", voiceName)
-        assertTrue(text.contains("unaspirated", ignoreCase = true))
-        assertTrue(text.contains("پ"))
-        assertTrue(text.endsWith("پانی صاف پینا چاہیے۔"))
-    }
+        assertEquals("پانی صاف پینا چاہیے۔", text)
+        assertTrue(style.contains("Pakistani Urdu", ignoreCase = true))
+        assertTrue(style.contains("unaspirated", ignoreCase = true))
 
-    @Test
-    fun `tts request body uses Sulafat storyteller directive for clean English without cache prefix`() {
-        val body = GeminiByoClient.buildTtsRequestBody("The Thirsty Crow", languageCode = "en-US")
-        val text = body.getJSONArray("contents")
+        // Legacy Gemini 2.5 fallback omits speechMetadata and still keeps text strictly verbatim
+        val legacyBody = GeminiByoClient.buildTtsRequestBody(
+            "پانی صاف پینا چاہیے۔",
+            modelName = "gemini-2.5-flash-preview-tts"
+        )
+        val legacyPart = legacyBody.getJSONArray("contents")
             .getJSONObject(0)
             .getJSONArray("parts")
             .getJSONObject(0)
-            .getString("text")
+        assertEquals("پانی صاف پینا چاہیے۔", legacyPart.getString("text"))
+        assertFalse(legacyPart.has("speechMetadata"))
+    }
+
+    @Test
+    fun `tts request body keeps English strictly verbatim and puts storyteller style in speechMetadata`() {
+        val body = GeminiByoClient.buildTtsRequestBody("The Thirsty Crow", languageCode = "en-US")
+        val part = body.getJSONArray("contents")
+            .getJSONObject(0)
+            .getJSONArray("parts")
+            .getJSONObject(0)
+        val text = part.getString("text")
+        val style = part.getJSONObject("speechMetadata").getString("style")
         val voiceName = body.getJSONObject("generationConfig")
             .getJSONObject("speechConfig")
             .getJSONObject("voiceConfig")
@@ -300,7 +314,8 @@ class GeminiByoClientTest {
             .getString("voiceName")
         assertEquals("Sulafat", voiceName)
         assertFalse(text.startsWith("en_v1_"))
-        assertTrue(text.endsWith("The Thirsty Crow"))
+        assertEquals("The Thirsty Crow", text)
+        assertTrue(style.contains("storyteller", ignoreCase = true))
     }
 
     @Test

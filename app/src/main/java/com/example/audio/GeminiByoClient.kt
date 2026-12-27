@@ -534,8 +534,8 @@ class GeminiByoClient {
         val cleanKey = apiKey.trim()
         val cleanText = urduText.trim()
         if (cleanKey.isBlank() || cleanText.isBlank()) return@withContext null
-        val body = buildTtsRequestBody(cleanText, languageCode)
         val primaryModel = activeTtsModels().first()
+        val body = buildTtsRequestBody(cleanText, languageCode, modelName = primaryModel)
         when (val res = executePostCancellable(primaryModel, cleanKey, body, connectTimeoutMs = 6_000, readTimeoutMs = 16_000)) {
             is HttpResult.Ok -> parseTtsAudio(res.body)?.takeIf { it.pcmBytes.isNotEmpty() }?.let { raw ->
                 preferredTtsModel = primaryModel
@@ -559,12 +559,12 @@ class GeminiByoClient {
         val cleanText = urduText.trim()
         if (cleanKey.isBlank() || cleanText.isBlank()) return@withContext GeminiTtsResult.Unavailable
 
-        val body = buildTtsRequestBody(cleanText, languageCode)
         var sawQuota = false
         var sawNetwork = false
         var emittedAnyChunk = false
 
         val primaryModel = activeTtsModels().first()
+        val body = buildTtsRequestBody(cleanText, languageCode, modelName = primaryModel)
         val streamOutcome = executeTtsStreamCancellable(
             model = primaryModel,
             apiKey = cleanKey,
@@ -610,7 +610,6 @@ class GeminiByoClient {
         val cleanText = urduText.trim()
         if (cleanKey.isBlank() || cleanText.isBlank()) return@withContext GeminiTtsResult.Unavailable
 
-        val body = buildTtsRequestBody(cleanText, languageCode)
         var sawQuota = false
         var sawNetwork = false
         for (attempt in 0..1) {
@@ -624,6 +623,7 @@ class GeminiByoClient {
                 if (!coroutineContext.isActive) {
                     throw CancellationException("Gemini TTS cancelled before model attempt")
                 }
+                val body = buildTtsRequestBody(cleanText, languageCode, modelName = model)
                 when (val res = executePostCancellable(model, cleanKey, body, connectTimeoutMs = 6_000, readTimeoutMs = 16_000)) {
                     is HttpResult.Ok -> {
                         val audio = parseTtsAudio(res.body)
@@ -1461,15 +1461,19 @@ class GeminiByoClient {
         }
 
         internal const val DEFAULT_TTS_VOICE = "Sulafat"
-        private const val URDU_TTS_STYLE_PREFIX =
-            "Say warmly in a natural native Pakistani Urdu storyteller voice with pure unaspirated Urdu consonants (soft unaspirated پ, ت, ٹ, ک—never English aspirated ph, th, or kh): "
-        private const val ENGLISH_TTS_STYLE_PREFIX =
-            "Say warmly in a gentle, expressive children's storyteller voice: "
+        private const val URDU_TTS_STYLE =
+            "Warm, gentle native Pakistani Urdu children's storyteller with soft unaspirated Urdu consonants"
+        private const val ENGLISH_TTS_STYLE =
+            "Warm, gentle, expressive children's storyteller"
+
+        internal fun supportsSpeechMetadata(modelName: String): Boolean =
+            modelName.startsWith("gemini-3", ignoreCase = true)
 
         internal fun buildTtsRequestBody(
             text: String,
             languageCode: String = "ur-PK",
-            voiceName: String = DEFAULT_TTS_VOICE
+            voiceName: String = DEFAULT_TTS_VOICE,
+            modelName: String = TTS_MODELS.first()
         ): JSONObject {
             val isUrdu = languageCode.startsWith("ur", ignoreCase = true)
             val ttsInput = if (isUrdu) {
@@ -1477,10 +1481,12 @@ class GeminiByoClient {
             } else {
                 text.trim()
             }
-            val directedText = if (isUrdu) {
-                "$URDU_TTS_STYLE_PREFIX$ttsInput"
-            } else {
-                "$ENGLISH_TTS_STYLE_PREFIX$ttsInput"
+            val textPart = JSONObject().put("text", ttsInput)
+            if (supportsSpeechMetadata(modelName)) {
+                textPart.put(
+                    "speechMetadata",
+                    JSONObject().put("style", if (isUrdu) URDU_TTS_STYLE else ENGLISH_TTS_STYLE)
+                )
             }
             return JSONObject()
                 .put(
@@ -1488,12 +1494,7 @@ class GeminiByoClient {
                     JSONArray().put(
                         JSONObject().put(
                             "parts",
-                            JSONArray().put(
-                                JSONObject().put(
-                                    "text",
-                                    directedText
-                                )
-                            )
+                            JSONArray().put(textPart)
                         )
                     )
                 )
