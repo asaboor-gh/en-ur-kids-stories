@@ -75,6 +75,34 @@ class BundledQaidaAudioPlayer(context: Context) {
         val hash = GeminiTtsCache.hashForNormalizedKey(GeminiTtsCache.normalizeKey(urduText, languageCode))
         val path = assetPathsByHash[hash] ?: return false
 
+        val firstPlayed = playOnce(
+            path = path,
+            speedRate = speedRate,
+            forceByteArraySource = false,
+            isStillCurrent = isStillCurrent
+        )
+        if (firstPlayed || !isStillCurrent()) return firstPlayed
+
+        // Retry once cleanly at native 1.0f speed with in-memory data source in case MediaPlayer
+        // hit a transient cold-start, file-descriptor, or PlaybackParams error.
+        kotlinx.coroutines.delay(60L)
+        if (!isStillCurrent()) return false
+        Log.i(BUNDLED_TAG, "Retrying bundled clip $path at native 1.0x speed")
+        return playOnce(
+            path = path,
+            speedRate = 1.0f,
+            forceByteArraySource = true,
+            isStillCurrent = isStillCurrent
+        )
+    }
+
+    private suspend fun playOnce(
+        path: String,
+        speedRate: Float,
+        forceByteArraySource: Boolean,
+        isStillCurrent: () -> Boolean
+    ): Boolean {
+        if (!isStillCurrent()) return false
         val player = MediaPlayer()
         val registered = synchronized(playerLock) {
             if (isStillCurrent()) {
@@ -89,7 +117,7 @@ class BundledQaidaAudioPlayer(context: Context) {
             return false
         }
 
-        val afd = runCatching { assets.openFd(path) }.getOrNull()
+        val afd = if (forceByteArraySource) null else runCatching { assets.openFd(path) }.getOrNull()
         return try {
             player.setAudioAttributes(
                 AudioAttributes.Builder()
@@ -100,7 +128,6 @@ class BundledQaidaAudioPlayer(context: Context) {
             if (afd != null) {
                 player.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
             } else {
-                // Safe fallback if a build variant compresses asset files so openFd() is unavailable.
                 val bytes = assets.open(path).use { it.readBytes() }
                 player.setDataSource(ByteArrayMediaDataSource(bytes))
             }
@@ -108,12 +135,18 @@ class BundledQaidaAudioPlayer(context: Context) {
             if (!isStillCurrent()) return false
 
             val clampedSpeed = speedRate.coerceIn(0.75f, 1.25f)
-            val scaledDurationMs = (player.duration / clampedSpeed).toLong()
-            val maxWaitMs = (scaledDurationMs + 1_500L).coerceIn(1_500L, 60_000L)
+            val useCustomSpeed = kotlin.math.abs(clampedSpeed - 1.0f) >= 0.02f
+            val rawDurationMs = runCatching { player.duration }.getOrDefault(-1)
+            val maxWaitMs = if (rawDurationMs > 0) {
+                val scaledDurationMs = (rawDurationMs / clampedSpeed).toLong()
+                (scaledDurationMs + 2_000L).coerceIn(2_000L, 60_000L)
+            } else {
+                25_000L
+            }
 
             val completed = withTimeoutOrNull(maxWaitMs) {
                 suspendCancellableCoroutine<Boolean> { cont ->
-                    // Register listeners BEFORE start()/playbackParams so short clips never miss completion.
+                    // Register listeners BEFORE starting playback so short clips never miss completion.
                     player.setOnCompletionListener {
                         if (cont.isActive) cont.resume(true)
                     }
@@ -129,11 +162,24 @@ class BundledQaidaAudioPlayer(context: Context) {
                         if (cont.isActive) cont.resume(false)
                         return@suspendCancellableCoroutine
                     }
-                    player.start()
-                    if (clampedSpeed != 1.0f) {
-                        runCatching {
-                            player.playbackParams = PlaybackParams().setSpeed(clampedSpeed).setPitch(1.0f)
+                    if (useCustomSpeed) {
+                        val startedWithSpeed = runCatching {
+                            val params = player.playbackParams
+                                .setSpeed(clampedSpeed)
+                                .setPitch(1.0f)
+                                .setAudioFallbackMode(PlaybackParams.AUDIO_FALLBACK_MODE_DEFAULT)
+                            player.playbackParams = params
+                            if (!player.isPlaying) {
+                                player.start()
+                            }
+                            true
+                        }.getOrDefault(false)
+                        if (!startedWithSpeed) {
+                            player.start()
                         }
+                    } else {
+                        // Native 1.0x speed: skip PlaybackParams completely to avoid MediaPlayer DSP errors.
+                        player.start()
                     }
                 }
             }

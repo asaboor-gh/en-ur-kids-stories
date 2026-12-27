@@ -172,8 +172,20 @@ class QaidaAudioManifestExporterTest {
                     "matched=$matched, missing=${missing.size}, orphan_legacy=$orphanCount, " +
                     "missing_by_category=$missingByCategory"
             )
+            assertTrue(
+                "Every manifest clip should be bundled in qaida_audio (missing=${missing.size}: $missingByCategory)",
+                missing.isEmpty()
+            )
+            assertTrue(
+                "No stale orphan clips should remain in qaida_audio (orphans=$orphanCount)",
+                orphanCount == 0
+            )
         }
 
+        assertTrue(
+            "Default NORMAL speed should play bundled Gemini clips at native 1.0x speed",
+            com.example.audio.SpeechSpeed.NORMAL.bundledRate == 1.0f
+        )
         assertTrue("Manifest should contain all 19 bilingual story entries", byHash.size > 400)
     }
 

@@ -11,11 +11,12 @@ enum class SpeechEngineStatus {
 enum class SpeechSpeed(
     val rate: Float,
     val labelUrdu: String,
-    val labelEnglish: String = labelUrdu
+    val labelEnglish: String = labelUrdu,
+    val bundledRate: Float = 1.0f
 ) {
-    SLOW(0.75f, "آہستہ", "Slow"),
-    NORMAL(0.92f, "عام", "Normal"),
-    FAST(1.12f, "تیز", "Fast")
+    SLOW(0.75f, "آہستہ", "Slow", bundledRate = 0.85f),
+    NORMAL(0.92f, "عام", "Normal", bundledRate = 1.0f),
+    FAST(1.12f, "تیز", "Fast", bundledRate = 1.15f)
 }
 
 data class SpeechStatusInfo(

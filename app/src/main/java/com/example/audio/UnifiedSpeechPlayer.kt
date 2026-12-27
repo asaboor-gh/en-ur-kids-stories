@@ -292,7 +292,7 @@ class UnifiedSpeechPlayer(
                     }
                     val playedBundled = bundledAudio.play(
                         urduText = clean,
-                        speedRate = currentSpeed.rate,
+                        speedRate = currentSpeed.bundledRate,
                         languageCode = languageCode,
                         isStillCurrent = { speechGeneration.get() == myGen }
                     )
@@ -401,7 +401,7 @@ class UnifiedSpeechPlayer(
                         }
                         played = bundledAudio.play(
                             urduText = text,
-                            speedRate = currentSpeed.rate,
+                            speedRate = currentSpeed.bundledRate,
                             languageCode = seg.languageCode,
                             isStillCurrent = { speechGeneration.get() == myGen }
                         )
@@ -520,7 +520,7 @@ class UnifiedSpeechPlayer(
                         }
                         playedBundled = bundledAudio.play(
                             urduText = text,
-                            speedRate = currentSpeed.rate,
+                            speedRate = currentSpeed.bundledRate,
                             isStillCurrent = { speechGeneration.get() == myGen }
                         )
                         if (!isActive || speechGeneration.get() != myGen) return@launch
@@ -624,7 +624,7 @@ class UnifiedSpeechPlayer(
             onPlaybackStarted?.invoke()
             val playedBundled = bundledAudio.play(
                 urduText = text,
-                speedRate = currentSpeed.rate,
+                speedRate = currentSpeed.bundledRate,
                 languageCode = languageCode,
                 isStillCurrent = { speechGeneration.get() == expectedGen }
             )
@@ -1082,8 +1082,8 @@ class UnifiedSpeechPlayer(
                     return false
                 }
                 track.play()
-                val clampedSpeed = currentSpeed.rate.coerceIn(0.70f, 1.25f)
-                if (clampedSpeed != 1.0f) {
+                val clampedSpeed = currentSpeed.bundledRate.coerceIn(0.75f, 1.25f)
+                if (kotlin.math.abs(clampedSpeed - 1.0f) >= 0.02f) {
                     runCatching {
                         track.playbackParams = android.media.PlaybackParams().setSpeed(clampedSpeed).setPitch(1.0f)
                     }
