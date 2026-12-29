@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-One-time generator for Urdu Qaida bundled Gemini TTS audio clips.
+One-time generator for English Urdu Stories for Kids bundled Gemini TTS audio clips.
 
 Reads scripts/qaida_audio_manifest.json (exported directly from the Kotlin curriculum
 using the exact same UrduPronunciationHelper + SHA-256 key function as the app) and
@@ -1068,7 +1068,7 @@ def refresh_manifest_via_gradle() -> bool:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate bundled Gemini Urdu Qaida audio clips.")
+    parser = argparse.ArgumentParser(description="Generate bundled Gemini audio clips for English Urdu Stories for Kids.")
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUTPUT_DIR)
     parser.add_argument(

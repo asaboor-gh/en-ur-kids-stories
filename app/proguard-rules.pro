@@ -1,4 +1,4 @@
-# Urdu Qaida ProGuard / R8 Rules
+# English Urdu Stories for Kids ProGuard / R8 Rules
 # Note: isMinifyEnabled is currently false in app/build.gradle.kts for predictable export builds.
 # These rules protect critical runtime classes if you enable R8 shrinking in Android Studio later.
 

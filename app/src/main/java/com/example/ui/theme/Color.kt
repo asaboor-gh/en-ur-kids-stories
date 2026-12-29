@@ -4,7 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 
-// Storybook Urdu Qaida Color Palette
+// English Urdu Stories for Kids Color Palette
 val QaidaCreamBg = Color(0xFFFFF9F0)
 val QaidaSurfaceLight = Color(0xFFFFFFFF)
 val QaidaSurfaceWarm = Color(0xFFF6EFE2)

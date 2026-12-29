@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Urdu Qaida"
+rootProject.name = "English Urdu Stories for Kids"
 
 include(":app")
