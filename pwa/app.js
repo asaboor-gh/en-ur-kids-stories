@@ -25,6 +25,7 @@
   const appEl = document.getElementById('app');
   const brandHomeBtn = document.getElementById('brandHomeBtn');
   const quickAerabBtn = document.getElementById('quickAerabBtn');
+  const mobileLangBtn = document.getElementById('mobileLangBtn');
   const muteBtn = document.getElementById('muteBtn');
   const muteIcon = document.getElementById('muteIcon');
   const settingsBtn = document.getElementById('settingsBtn');
@@ -355,6 +356,11 @@
     aerabToggle.checked = !!state.aerab;
     quickAerabBtn.classList.toggle('active', !!state.aerab);
     quickAerabBtn.classList.toggle('hidden', state.lang === 'en');
+
+    if (mobileLangBtn) {
+      mobileLangBtn.classList.toggle('urdu-mode', state.lang === 'ur');
+      mobileLangBtn.textContent = state.lang === 'both' ? 'EN•اُ' : (state.lang === 'en' ? 'EN' : 'اُردو');
+    }
 
     document.querySelectorAll('.lang-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.lang === state.lang);
@@ -1880,6 +1886,17 @@
     syncHeaderUi();
     renderApp();
   });
+
+  if (mobileLangBtn) {
+    mobileLangBtn.addEventListener('click', () => {
+      const order = ['both', 'en', 'ur'];
+      const next = order[(order.indexOf(state.lang) + 1) % order.length];
+      state.lang = next;
+      saveState();
+      syncHeaderUi();
+      renderApp();
+    });
+  }
 
   document.querySelectorAll('.lang-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
