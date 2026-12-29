@@ -16,8 +16,8 @@ android {
     applicationId = "com.aistudio.urduqaida.tzpfjv"
     minSdk = 24
     targetSdk = 36
-    versionCode = 42
-    versionName = "42.0"
+    versionCode = System.getenv("CI_VERSION_CODE")?.toIntOrNull() ?: 42
+    versionName = System.getenv("CI_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "42.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

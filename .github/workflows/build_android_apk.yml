@@ -1,0 +1,133 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths-ignore:
+      - 'README.md'
+      - 'pwa/**'
+      - 'scripts/build_pwa.py'
+      - '.github/workflows/deploy_pwa.yml'
+  workflow_dispatch:
+    inputs:
+      allow_ephemeral_test_key:
+        description: 'Allow a one-time throwaway signing key (NOT updateable in-place; testing only)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Accept Android SDK licenses
+        run: |
+          if [ -n "${ANDROID_HOME:-}" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          fi
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Prepare persistent signing keystore
+        id: signing
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+          ALLOW_EPHEMERAL: ${{ inputs.allow_ephemeral_test_key }}
+        run: |
+          if [ -n "$RELEASE_KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
+            printf '%s' "$RELEASE_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > my-upload-key.jks
+            echo "variant=release" >> "$GITHUB_OUTPUT"
+            echo "apk_path=app/build/outputs/apk/release/app-release.apk" >> "$GITHUB_OUTPUT"
+            echo "Using persistent Release signing keystore (updateable APK)."
+          elif [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
+            printf '%s' "$DEBUG_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > debug.keystore
+            echo "variant=debug" >> "$GITHUB_OUTPUT"
+            echo "apk_path=app/build/outputs/apk/debug/app-debug.apk" >> "$GITHUB_OUTPUT"
+            echo "Using persistent Debug signing keystore (updateable APK)."
+          elif [ "$ALLOW_EPHEMERAL" = "true" ]; then
+            keytool -genkeypair -v \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+            echo "variant=debug" >> "$GITHUB_OUTPUT"
+            echo "apk_path=app/build/outputs/apk/debug/app-debug.apk" >> "$GITHUB_OUTPUT"
+            echo "::warning::Built with a throwaway keystore. Future APKs will NOT update in-place until you add DEBUG_KEYSTORE_BASE64 or RELEASE_KEYSTORE_BASE64."
+          else
+            echo "::error::No persistent Android signing keystore secret found!"
+            echo "To build updateable APKs (so new versions upgrade cleanly without reinstalling), add ONE of these in GitHub Settings -> Secrets and variables -> Actions:"
+            echo "  Option 1 (Simplest): DEBUG_KEYSTORE_BASE64 (base64 of a keystore with storepass/keypass 'android' and alias 'androiddebugkey')"
+            echo "  Option 2 (Release):  RELEASE_KEYSTORE_BASE64 + STORE_PASSWORD + KEY_PASSWORD (alias 'upload')"
+            echo "See README.md for the one-line keytool command."
+            exit 1
+          fi
+
+      - name: Build updateable Android APK
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          export CI_VERSION_CODE=$((42 + GITHUB_RUN_NUMBER))
+          export CI_VERSION_NAME="42.${GITHUB_RUN_NUMBER}"
+          echo "Building versionName=${CI_VERSION_NAME} (versionCode=${CI_VERSION_CODE})..."
+          chmod +x gradlew
+          if [ "${{ steps.signing.outputs.variant }}" = "release" ]; then
+            ./gradlew :app:assembleRelease
+          else
+            ./gradlew :app:assembleDebug
+          fi
+          cp "${{ steps.signing.outputs.apk_path }}" English-Urdu-Stories-for-Kids.apk
+          ls -lh English-Urdu-Stories-for-Kids.apk
+
+      - name: Upload APK workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: English-Urdu-Stories-for-Kids-apk
+          path: English-Urdu-Stories-for-Kids.apk
+          retention-days: 30
+
+      - name: Publish APK to Latest GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION_CODE=$((42 + GITHUB_RUN_NUMBER))
+          VERSION_NAME="42.${GITHUB_RUN_NUMBER}"
+          SHORT_SHA="${GITHUB_SHA::7}"
+          NOTES="Automatically built **v${VERSION_NAME}** (versionCode ${VERSION_CODE}) from commit \`${SHORT_SHA}\` with persistent signing so it updates cleanly over previous installs.
+
+          - **Android APK:** Download \`English-Urdu-Stories-for-Kids.apk\` below to install or update on Android.
+          - **No-sideloading option (Family Link, Android 17+, iPhone, iPad, Desktop):** Open the live Progressive Web App from GitHub Pages and tap **Add to Home Screen**."
+
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest English-Urdu-Stories-for-Kids.apk --clobber
+            gh release edit latest --title "Latest Android APK (v${VERSION_NAME})" --notes "$NOTES" --target "$GITHUB_SHA"
+          else
+            gh release create latest English-Urdu-Stories-for-Kids.apk \
+              --title "Latest Android APK (v${VERSION_NAME})" \
+              --notes "$NOTES" \
+              --target "$GITHUB_SHA"
+          fi

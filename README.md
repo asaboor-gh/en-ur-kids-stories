@@ -1,89 +1,105 @@
 # English Urdu Stories for Kids
 
-An illustrated, offline-first **bilingual English & Urdu storybook** Android app built with Kotlin and Jetpack Compose (Material 3) for young readers. Features **19 handcrafted Classic, Family & Islamic stories**, authentic **Mehr Nastaliq** Urdu typography, bundled offline **Gemini TTS** narration, interactive vocabulary & word-origin cards, post-story activities, and PIN-protected Parent Controls.
+An illustrated, offline-first **bilingual English & Urdu storybook** for young readers—available both as a **Progressive Web App (PWA)** (works on Android, iPhone, iPad, Chromebook & Desktop with no sideloading) and a native **Android App** built with Kotlin & Jetpack Compose.
+
+---
+
+## Use It Now (Web App / PWA — Recommended)
+
+**[Open Live Storybook App → https://asaboor-gh.github.io/en-ur-kids-stories/](https://asaboor-gh.github.io/en-ur-kids-stories/)**
+
+Works on **Android child accounts (Family Link)**, **Android 17+**, **iPhone/iPad**, **Chromebooks**, and **desktops**—no sideloading needed.
+
+### Install to Home Screen & Enable Offline Mode
+- **Android (Chrome):**
+  1. Open [asaboor-gh.github.io/en-ur-kids-stories](https://asaboor-gh.github.io/en-ur-kids-stories/) in Chrome (make sure **⋮ → Desktop site** is unchecked).
+  2. Tap **Install App** on the home banner (or tap **⋮ → Add to Home screen / Install app**).
+  3. Open **Settings (⚙)** inside the app and tap **Save All Stories Offline** to cache all 19 stories, illustrations, and 1,213 voice clips for offline reading.
+- **iPhone & iPad (Safari):**
+  1. Open [asaboor-gh.github.io/en-ur-kids-stories](https://asaboor-gh.github.io/en-ur-kids-stories/) in Safari.
+  2. Tap **Share** → **Add to Home Screen**.
+  3. Open **Settings (⚙)** → **Save All Stories Offline**.
+- **Desktop / Chromebook (Chrome or Edge):**
+  - Click the **Install** icon in the address bar to run it as a standalone app.
+
+### Download Native Android APK
+- **[Download Latest Android APK (`English-Urdu-Stories-for-Kids.apk`)](https://github.com/asaboor-gh/en-ur-kids-stories/releases/latest)** — built and updated automatically on every Android commit with persistent signing so newer releases update smoothly in-place.
+
+---
 
 ## Features
 
-### 1. Bilingual Story Library (19 Offline Stories)
-- **10 General & Family Stories** (e.g., *Three Homes in One Heart*, *The Thirsty Crow*, *The Greedy Dog*, *Unity Is Strength*, *The Lion and the Mouse*, *The Truthful Boy*, *The Ant and the Dove*, *The Honest Woodcutter*, and more).
-- **9 Islamic Stories** (e.g., *Starting with Bismillah*, *Saying Alhamdulillah*, *Kindness to a Thirsty Dog*, *Prophet Yunus & the Whale*, *Prophet Nuh's Ark*, *The Spring of Zamzam*, *Helping Parents*, and more).
-- **Instant Category & Language Switching**: Filter between **All**, **General**, and **Islamic** stories, and read in **Both (English + Urdu)**, **English Only**, or **Urdu Only** mode.
-- **Optional Aerab (`اِعراب`) Toggle**: Show or hide Urdu short-vowel diacritics while reading in Urdu or Bilingual mode.
+### 1. Bilingual Story Library (19 Built-In Offline Stories)
+- **10 General & Family Tales** (*Three Homes in One Heart*, *The Thirsty Crow*, *The Greedy Dog*, *Unity Is Strength*, *The Lion and the Mouse*, *The Truthful Boy*, *The Ant and the Dove*, *The Honest Woodcutter*, and more).
+- **9 Islamic Stories** (*Starting with Bismillah*, *Saying Alhamdulillah*, *Kindness to a Thirsty Dog*, *Prophet Yunus & the Whale*, *Prophet Nuh's Ark*, *The Spring of Zamzam*, *Helping Parents*, and more).
+- **Instant Language & Category Switching**: Filter by **All**, **Islamic**, **Moral Tales**, or **Saved Words**, and read in **Both (`EN•اُ`)**, **English Only (`EN`)**, or **Urdu Only (`اُردو`)**.
+- **Optional Aerab (`اعراب`)**: One-tap vowel diacritics toggle in the top bar for beginner Urdu readers.
 
-### 2. Illustrated Page-by-Page Story Reader
-- Custom watercolor illustrations for every story scene.
-- **Full Story Read-Aloud** with synchronized page highlighting, adjustable speed (**Slow**, **Normal**, **Fast**), and tap-to-hear narration on every English line, Urdu line, and illustration.
-- **Moral of the Story** page at the end of every tale.
+### 2. Illustrated Page-by-Page Picture Book
+- Custom watercolor illustrations with feathered edges on every scene.
+- **Read to Me**: Synchronized full-story narration with automatic page turning, sentence highlighting, adjustable voice speed (**Slow**, **Normal**, **Fast**), and tap-to-hear on every sentence or illustration.
+- **Calm Dark & Warm Cream Light Themes**: Matches automatically to device theme or toggles inside Settings.
 
-### 3. Interactive Word Learning & Post-Story Activities
-- **Story Vocabulary Cards**: Expandable 3-tab learning cards (**Origin**, **Letters**, **Example**) with tappable English A–Z and Urdu letter tiles, audio pronunciation, and personal bookmarking (**Saved Words**).
-- **Match the Words Mini-Game**: Connect English and Urdu story words with instant audio feedback.
-- **Story Quiz**: Bilingual comprehension check with star rewards and praise audio.
-- **Talk Together**: Parent–child reflection questions with read-aloud narration.
+### 3. Interactive Vocabulary, Spelling & 4 Mini-Games
+- **Expandable Word Cards**: Tap any word for RTL **Urdu letter tiles** and **English A–Z letter tiles** (every letter speaks aloud), example sentences, **Word Story & Meaning**, and personal bookmarking (**Saved Words**).
+- **Play & Learn Hub (4 Mini-Games)**: **Match**, **Listen**, **Build** (letter-by-letter spelling), and **Flip** (memory cards), playable for every story and for your Saved Words collection.
+- **Quick Quiz & Talk Together**: Bilingual comprehension check with star rewards plus parent–child conversation prompts with spoken reactions.
 
-### 4. Offline-First Audio Architecture
-- **100% Offline Built-In Stories**: Pre-generated **Gemini TTS (`Aoede` voice)** `.m4a` clips are bundled directly inside `app/src/main/assets/qaida_audio/` for the built-in stories, vocabulary words, example sentences, word origins, letters, quiz prompts, Talk Together prompts, and praise—playing instantly offline with zero network calls.
-- **On-Device Fallback**: Any unbundled phrase gracefully falls back to on-device Android Text-to-Speech (`en-US` / `ur-PK`).
-- **Optional "Today's New Story" (Parent BYOK)**: Parents can optionally add their own Gemini API key in Parent Controls to create fresh kid-safe bilingual stories on demand. Newly generated stories use the parent's key for story text, cached Gemini TTS audio, and optional modest watercolor scene drawings (strictly kid-safe, never depicting Prophets or God, displayed completely unobstructed with a parent-only redraw option at the bottom of the story).
+### 4. Offline-First Audio & Optional Parent Controls (Android)
+- **100% Offline Built-In Audio**: 1,213+ pre-generated **Gemini TTS (`Sulafat` voice)** `.m4a` clips bundled in `app/src/main/assets/qaida_audio/`—shared as a single source of truth by both the Android app and the PWA.
+- **Android Parent Controls**: PIN-protected (with optional Biometric unlock) settings including optional Bring-Your-Own-Key (BYOK) Gemini story generation encrypted via Android Keystore (`AES/GCM/NoPadding`).
 
-### 5. Parent Controls & Kid-Safety
-All parent settings live inside a **PIN-protected** dialog (with optional Biometric unlock):
-- **Bring-Your-Own-Key (BYOK) Gemini Setup**: No developer API key is bundled in the APK. Parent keys are encrypted at rest with **Android Keystore (`AES/GCM/NoPadding`)**, excluded from cloud backup (`backup_rules.xml` & `data_extraction_rules.xml`), and sent exclusively in the `x-goog-api-key` HTTP header.
-- **Parent PIN**: 4–8 digit PIN stored as a salted `PBKDF2WithHmacSHA256` hash with lockout protection.
-- **Reading Stats & Cache Management**: View stories read, stars earned, saved words, toggle AI voice/drawings, and clear cached AI-story media at any time.
+---
 
-## Tech Stack
+## Automatic GitHub Actions
 
-- **Language**: Kotlin
-- **UI**: Jetpack Compose + Material Design 3 (M3), **Mehr Nastaliq Web v2.0** (Urdu) & **Nunito** (English) bundled fonts
-- **Architecture**: MVVM (`StoriesViewModel`, `StateFlow`, `collectAsStateWithLifecycle`)
-- **Media & Images**: Coil Compose, Android `MediaPlayer`, `AudioTrack`, and `TextToSpeech`
-- **Persistence**: DataStore Preferences (progress, saved words, reading settings) and Android Keystore-encrypted `SharedPreferences` (parent PIN & optional BYOK key)
-- **Testing**: JUnit 4, Kotlinx Coroutines Test, Robolectric
+Both the Web App (PWA) and the Android APK stay automatically in sync with your Kotlin source code—no manual duplication of stories, artwork, or audio:
+
+| Workflow | Trigger | What It Does |
+| --- | --- | --- |
+| **Deploy Kids Stories PWA to GitHub Pages** (`.github/workflows/deploy_pwa.yml`) | Every push to `main`/`master` (or manual) | Runs `PwaDataExporterTest` to export the latest Kotlin stories to `pwa/data/stories.json`, runs `scripts/build_pwa.py`, and publishes to **GitHub Pages**. |
+| **Build Android APK** (`.github/workflows/build_android_apk.yml`) | Push to `main`/`master` touching Android code (or manual) | Builds `:app:assembleDebug`, uploads `English-Urdu-Stories-for-Kids.apk` as an artifact, and updates the **Latest Android APK** GitHub Release. |
+| **Bundle Offline Story Audio** (`.github/workflows/bundle_audio.yml`) | Manual (`workflow_dispatch`) | Uses `GEMINI_API_KEY` secret to batch-generate any missing offline `.m4a` voice clips. |
+
+### One-Time Repository Setup
+1. **GitHub Pages (PWA):** Go to **Settings → Pages** and set **Source** to **GitHub Actions**.
+2. **Updateable Android APKs:** Add your base64 signing keystore under **Settings → Secrets and variables → Actions** as **`DEBUG_KEYSTORE_BASE64`** (or `RELEASE_KEYSTORE_BASE64` + `STORE_PASSWORD` + `KEY_PASSWORD` for Play Store upload keys). Every CI build automatically increments `versionCode` so new APKs update smoothly over previous installs.
+
+---
 
 ## Project Structure
 
 ```text
-app/src/main/java/com/example/
-├── MainActivity.kt              # Top-level scaffold, top bar & story shell
-├── audio/                       # Bundled .m4a player, UnifiedSpeechPlayer, Gemini BYOK client, TTS cache & Urdu vocalizer
-├── data/                        # 19 bilingual stories, word origins, models, DataStore progress & encrypted parent store
-└── ui/
-    ├── StoriesViewModel.kt      # Central state, playback sequencing, quiz/vocab logic & parent actions
-    ├── components/              # Top bar, Parent Controls dialog, biometric auth & RTL/Nastaliq helpers
-    ├── screens/                 # Story library, page-by-page reader, vocab cards, activities & illustrations
-    └── theme/                   # Material 3 color schemes, typography & shapes
+├── app/src/main/
+│   ├── java/com/example/        # Kotlin & Jetpack Compose Android app (stories, audio, UI, games)
+│   ├── assets/qaida_audio/      # Single-source-of-truth bundled .m4a Gemini voice clips
+│   └── res/                     # Watercolor illustrations, Mehr Nastaliq & Nunito fonts, icons
+├── pwa/                         # Offline-ready Progressive Web App (HTML, CSS, JS, Service Worker)
+├── scripts/build_pwa.py         # Zero-dependency bundler that assembles pwa_dist/ from Android assets
+└── .github/workflows/           # Auto-deploy PWA, auto-build Android APK, and batch TTS bundler
 ```
 
-## Running Locally & Building for Release
+## Local Development
 
-**Prerequisites:** [Android Studio](https://developer.android.com/studio) (AGP 9.x / JDK 11+)
+**Prerequisites:** [Android Studio](https://developer.android.com/studio) (AGP 9.x / JDK 21) and Python 3 (for local PWA testing).
 
-1. Open the project root in Android Studio and let Gradle sync (no `.env` or `google-services.json` is required).
-2. **Debug run:** Click **Run (▶)** on an emulator or device (`minSdk 24`, `targetSdk 36`).
-3. **Signed Release APK / App Bundle:**
-   - Open **Build → Generate Signed App Bundle / APK…**, choose **Android App Bundle** (for Google Play) or **APK**, select your `.jks` keystore, choose the **`release`** build variant, and click **Finish**.
-   - Or via CLI/CI: export `KEYSTORE_PATH`, `STORE_PASSWORD`, and `KEY_PASSWORD` (alias `upload`), then run `./gradlew :app:bundleRelease` or `./gradlew :app:assembleRelease`.
+- **Run Android tests & export latest PWA JSON:**
+  ```bash
+  ./gradlew :app:testDebugUnitTest
+  ```
+- **Preview the PWA locally:**
+  ```bash
+  python3 scripts/build_pwa.py --out pwa_dist
+  python3 -m http.server 8080 --directory pwa_dist
+  ```
+- **Build a signed Play Store bundle (`release`):** Export `KEYSTORE_PATH`, `STORE_PASSWORD`, and `KEY_PASSWORD` (alias `upload`), then run `./gradlew :app:bundleRelease`.
 
-### Running Tests & Manifest Audit
+## Permissions (Android)
 
-```bash
-./gradlew :app:testDebugUnitTest
-```
-
-`QaidaAudioManifestExporterTest` automatically regenerates `scripts/qaida_audio_manifest.json` from the Kotlin curriculum and prints an `AUDIO_AUDIT` summary verifying bundled `.m4a` coverage.
-
-### Regenerating or Updating Bundled Offline Audio
-
-- **GitHub Actions (Recommended):** Add `GEMINI_API_KEY` in GitHub **Settings → Secrets and variables → Actions**, then run **Actions → Bundle Offline Story Audio (Gemini Batch TTS)** (uses `gemini-3.8-flash-tts` via Gemini Batch API at 50% cost and commits new `.m4a` clips automatically).
-- **Local Terminal:** See [`scripts/README.md`](scripts/README.md) for Python/ffmpeg usage.
-
-## Permissions Used
-
-- `INTERNET` — Used strictly when a parent adds their own Gemini API key to generate a new story ("Today's New Story") and stream/cache its narration. All 19 built-in stories work 100% offline.
+- `INTERNET` — Used only if a parent adds their own Gemini API key in Parent Controls for optional AI stories. All 19 built-in stories work 100% offline.
 - `USE_BIOMETRIC` — Optional convenience unlock for Parent Controls.
 
 ## Typography & Licenses
 
-- **Mehr Nastaliq Web (v2.0)** (`app/src/main/res/font/mehr_nastaliq_web.ttf`) — Used for Urdu script across the app. Calligraphy by **Nasrullah Mher**, OpenType development by **M. Zeeshan Nasar** ([Mehr Type](https://mehrtype.blogspot.com/)) in collaboration with the **Center for Speech and Language Technologies (CSaLT), Information Technology University (ITU), Lahore, Pakistan**. Licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-- **Nunito** (`app/src/main/res/font/nunito.ttf`) — Used for English UI labels and story text, licensed under the SIL Open Font License 1.1.
+- **Mehr Nastaliq Web (v2.0)** (`app/src/main/res/font/mehr_nastaliq_web.ttf`) — Calligraphy by **Nasrullah Mher**, OpenType development by **M. Zeeshan Nasar** ([Mehr Type](https://mehrtype.blogspot.com/)) in collaboration with **CSaLT, ITU Lahore, Pakistan**. Licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- **Nunito** (`app/src/main/res/font/nunito.ttf`) — Licensed under the SIL Open Font License 1.1.
