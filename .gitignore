@@ -35,5 +35,6 @@ debug.keystore.base64
 __pycache__/
 *.pyc
 scripts/.qaida_batch_job.json
+pwa_dist/
 
 

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B3B36">
+  <meta name="description" content="Illustrated English & Urdu read-along stories for kids with voice narration, Nastaliq script, letter spelling, quizzes, and vocabulary games.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Kids Stories">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <title>English Urdu Stories for Kids</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <button type="button" class="brand-btn" id="brandHomeBtn" aria-label="Go to story shelf">
+        <img src="./icons/icon-192.png" alt="" class="brand-icon" width="34" height="34">
+        <span class="brand-title">Kids Stories</span>
+      </button>
+
+      <div class="topbar-controls">
+        <div class="lang-segmented" role="group" aria-label="Language mode">
+          <button type="button" class="lang-btn" data-lang="both">Both</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+          <button type="button" class="lang-btn urdu-ui" data-lang="ur">اُردو</button>
+        </div>
+
+        <div class="stars-pill" id="topStarsBadge" title="Total stars earned">
+          <span aria-hidden="true">⭐</span>
+          <span id="topStarsCount">0</span>
+        </div>
+
+        <button type="button" class="icon-btn" id="muteBtn" aria-label="Toggle sound" title="Sound On/Off">
+          <span id="muteIcon" aria-hidden="true">🔊</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="settingsBtn" aria-label="Reading settings" title="Settings & Offline">
+          <span aria-hidden="true">⚙️</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app" class="app-shell" aria-live="polite">
+    <div class="loading-screen">
+      <div class="loading-spinner" aria-hidden="true"></div>
+      <p>Loading storybook…</p>
+    </div>
+  </main>
+
+  <!-- Reading Settings & Offline Manager Drawer -->
+  <div class="modal-backdrop hidden" id="settingsBackdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="settingsTitle">Reading Settings</h2>
+        <button type="button" class="icon-btn" id="closeSettingsBtn" aria-label="Close settings">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Urdu Aerab (اعراب)</div>
+            <div class="setting-desc">Show vowel marks on Urdu text for beginner readers</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="aerabToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Narration Speed</div>
+            <div class="setting-desc">Adjust voice reading pace</div>
+          </div>
+          <div class="speed-group" role="group" aria-label="Speech speed">
+            <button type="button" class="speed-btn" data-speed="0.82">Slow</button>
+            <button type="button" class="speed-btn" data-speed="1">Normal</button>
+            <button type="button" class="speed-btn" data-speed="1.18">Fast</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Dark Mode</div>
+            <div class="setting-desc">Gentle dark paper for bedtime reading</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="darkToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="settings-divider"></div>
+
+        <div class="stats-grid" id="settingsStats"></div>
+
+        <div class="offline-box">
+          <div class="offline-head">
+            <div>
+              <div class="setting-label">Offline Storybook Mode</div>
+              <div class="setting-desc" id="offlineStatusText">Stories cache automatically as you read, or save all 19 stories &amp; voices now.</div>
+            </div>
+          </div>
+          <div class="offline-progress hidden" id="offlineProgressWrap">
+            <div class="progress-track">
+              <div class="progress-fill" id="offlineProgressFill" style="width:0%"></div>
+            </div>
+            <span class="offline-progress-label" id="offlineProgressLabel">0%</span>
+          </div>
+          <div class="offline-actions">
+            <button type="button" class="primary-btn" id="downloadOfflineBtn">⬇️ Save All Stories Offline</button>
+            <button type="button" class="secondary-btn hidden" id="installPwaBtn">📲 Install App</button>
+          </div>
+          <p class="ios-install-hint hidden" id="iosInstallHint">
+            On iPhone or iPad: tap the <strong>Share</strong> button in Safari, then choose <strong>Add to Home Screen</strong>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./games.js" defer></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>
