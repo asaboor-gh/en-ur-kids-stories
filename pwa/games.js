@@ -154,10 +154,10 @@
     function playLetter(glyph, isRtl) {
       if (isRtl) {
         const entry = opts.urduLetterMap.get(glyph);
-        if (entry && entry.audio) opts.playHash(entry.audio);
+        opts.playHash(entry && entry.audio, (entry && entry.spokenName) || glyph, 'ur-PK');
       } else {
         const hash = opts.englishLetterMap[String(glyph).toUpperCase()];
-        if (hash) opts.playHash(hash);
+        opts.playHash(hash, String(glyph), 'en-US');
       }
     }
 
@@ -316,8 +316,8 @@
         btn.disabled = isMatched;
         btn.addEventListener('click', () => {
           if (isMatched) return;
-          if (opts.lang === 'ur') opts.playHash(w.audioUr);
-          else opts.playHash(w.audioEn);
+          if (opts.lang === 'ur') opts.playHash(w.audioUr, w.urduAerab || w.urdu, 'ur-PK');
+          else opts.playHash(w.audioEn, w.english, 'en-US');
           matchState.selectedLeft = w.id;
           matchState.wrongPair = null;
           checkMatchPair();
@@ -346,7 +346,7 @@
         btn.disabled = isMatched;
         btn.addEventListener('click', () => {
           if (isMatched) return;
-          opts.playHash(w.audioUr);
+          opts.playHash(w.audioUr, w.urduAerab || w.urdu, 'ur-PK');
           matchState.selectedRight = w.id;
           matchState.wrongPair = null;
           checkMatchPair();
@@ -540,7 +540,8 @@
       hearBtn.className = 'secondary-btn' + (opts.lang === 'ur' ? ' urdu' : '');
       hearBtn.innerHTML = `${ICONS.volume}<span>${opts.lang === 'ur' ? 'سنیں' : 'Hear'}</span>`;
       hearBtn.addEventListener('click', () => {
-        opts.playHash(buildState.isRtl ? target.audioUr : target.audioEn);
+        if (buildState.isRtl) opts.playHash(target.audioUr, target.urduAerab || target.urdu, 'ur-PK');
+        else opts.playHash(target.audioEn, target.english, 'en-US');
       });
 
       prompt.appendChild(left);
@@ -598,7 +599,8 @@
               buildState.wordCompleted = true;
               render();
               setTimeout(() => {
-                opts.playHash(buildState.isRtl ? target.audioUr : target.audioEn);
+                if (buildState.isRtl) opts.playHash(target.audioUr, target.urduAerab || target.urdu, 'ur-PK');
+                else opts.playHash(target.audioEn, target.english, 'en-US');
               }, 450);
 
               const isLast = buildState.roundIdx + 1 >= buildState.rounds.length;
@@ -687,8 +689,11 @@
         btn.disabled = isMatched;
         btn.addEventListener('click', () => {
           if (flipState.locked || isFlipped || isMatched) return;
-          if (card.side === 'ur') opts.playHash(card.word.audioUr);
-          else opts.playHash(opts.lang === 'ur' ? card.word.audioUr : card.word.audioEn);
+          if (card.side === 'ur' || opts.lang === 'ur') {
+            opts.playHash(card.word.audioUr, card.word.urduAerab || card.word.urdu, 'ur-PK');
+          } else {
+            opts.playHash(card.word.audioEn, card.word.english, 'en-US');
+          }
 
           flipState.flipped.push(idx);
           render();

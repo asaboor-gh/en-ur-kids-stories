@@ -24,6 +24,7 @@ Works on **Android child accounts (Family Link)**, **Android 17+**, **iPhone/iPa
 
 ### Download Native Android APK
 - **[Download Latest Android APK (`English-Urdu-Stories-for-Kids.apk`)](https://github.com/asaboor-gh/en-ur-kids-stories/releases/latest)** — built and updated automatically on every Android commit with persistent signing so newer releases update smoothly in-place.
+- **In-App Update Checker:** Inside the Android app, open **Parent Settings** (shield/cloud icon in the top bar) and tap **Check for Updates** to see if a newer GitHub Release is available and download it directly.
 
 ---
 

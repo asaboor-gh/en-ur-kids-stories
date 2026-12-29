@@ -105,6 +105,7 @@ import com.example.audio.SpeechSpeed
 import com.example.audio.SpeechStatusInfo
 import com.example.audio.UrduPronunciationHelper
 import com.example.data.ApiKeyConfig
+import com.example.data.AppUpdateUiState
 import com.example.data.PinChangeResult
 import com.example.data.PinVerifyResult
 import com.example.ui.theme.NastaliqFontFamily
@@ -266,6 +267,8 @@ fun QaidaTopBar(
     languageMode: String = "both",
     onSelectLanguageMode: (String) -> Unit = {},
     onDismissTtsError: () -> Unit = {},
+    appUpdateState: AppUpdateUiState = AppUpdateUiState.Idle,
+    onCheckForUpdates: () -> Unit = {},
     showStatusDialogExternal: Boolean = false,
     expandApiKeyInitially: Boolean = false,
     onDismissExternalDialog: () -> Unit = {}
@@ -310,6 +313,8 @@ fun QaidaTopBar(
             onSetParentPin = onSetParentPin,
             onVerifyParentPin = onVerifyParentPin,
             onChangeParentPin = onChangeParentPin,
+            appUpdateState = appUpdateState,
+            onCheckForUpdates = onCheckForUpdates,
             expandApiKeyInitially = expandApiKeyInitially,
             onDismiss = {
                 showStatusDialog = false

@@ -66,6 +66,7 @@ fun BilingualStoriesApp(
     val generatingArtSlots by viewModel.generatingArtSlots.collectAsStateWithLifecycle()
     val artGenNotice by viewModel.artGenNotice.collectAsStateWithLifecycle()
     val languageMode by viewModel.languageMode.collectAsStateWithLifecycle()
+    val appUpdateState by viewModel.appUpdateState.collectAsStateWithLifecycle()
 
     val totalStoriesCount = BilingualStoriesData.allStories.size + generatedStories.size
     val readingStats = remember(progress, totalStoriesCount, cachedAudioBytes) {
@@ -110,6 +111,8 @@ fun BilingualStoriesApp(
                         languageMode = languageMode,
                         onSelectLanguageMode = viewModel::setLanguageMode,
                         onDismissTtsError = viewModel::clearTtsError,
+                        appUpdateState = appUpdateState,
+                        onCheckForUpdates = viewModel::checkForAppUpdate,
                         showStatusDialogExternal = showParentDialog,
                         expandApiKeyInitially = expandParentApiKey,
                         onDismissExternalDialog = {

@@ -1,8 +1,8 @@
 {
   "id": "./",
   "name": "English Urdu Stories for Kids",
-  "short_name": "Kids Stories",
-  "description": "Illustrated English & Urdu read-along stories with voice narration, Nastaliq Urdu, Aerab, word spelling, and interactive games.",
+  "short_name": "English Urdu Stories",
+  "description": "Illustrated English & Urdu read-along stories with voice narration, Nastaliq Urdu, Aerab, word spelling, interactive games, and Today's New Story.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

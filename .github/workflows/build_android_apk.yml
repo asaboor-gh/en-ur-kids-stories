@@ -117,16 +117,33 @@ jobs:
           VERSION_CODE=$((42 + GITHUB_RUN_NUMBER))
           VERSION_NAME="42.${GITHUB_RUN_NUMBER}"
           SHORT_SHA="${GITHUB_SHA::7}"
+          APK_SIZE=$(stat -c%s English-Urdu-Stories-for-Kids.apk)
+          PUBLISHED_AT=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          REPO_URL="https://github.com/${GITHUB_REPOSITORY}"
+
+          cat <<EOF > version.json
+          {
+            "versionCode": ${VERSION_CODE},
+            "versionName": "${VERSION_NAME}",
+            "commit": "${SHORT_SHA}",
+            "apkSizeBytes": ${APK_SIZE},
+            "publishedAt": "${PUBLISHED_AT}",
+            "apkUrl": "${REPO_URL}/releases/download/latest/English-Urdu-Stories-for-Kids.apk",
+            "releaseUrl": "${REPO_URL}/releases/tag/latest",
+            "notes": "Updates cleanly in-place over previous installs and preserves all stars, progress, and saved words."
+          }
+          EOF
+
           NOTES="Automatically built **v${VERSION_NAME}** (versionCode ${VERSION_CODE}) from commit \`${SHORT_SHA}\` with persistent signing so it updates cleanly over previous installs.
 
-          - **Android APK:** Download \`English-Urdu-Stories-for-Kids.apk\` below to install or update on Android.
+          - **Android APK:** Download \`English-Urdu-Stories-for-Kids.apk\` below to install or update on Android (or tap **Check for Updates** inside Parent Settings in the app).
           - **No-sideloading option (Family Link, Android 17+, iPhone, iPad, Desktop):** Open the live Progressive Web App from GitHub Pages and tap **Add to Home Screen**."
 
           if gh release view latest >/dev/null 2>&1; then
-            gh release upload latest English-Urdu-Stories-for-Kids.apk --clobber
+            gh release upload latest English-Urdu-Stories-for-Kids.apk version.json --clobber
             gh release edit latest --title "Latest Android APK (v${VERSION_NAME})" --notes "$NOTES" --target "$GITHUB_SHA"
           else
-            gh release create latest English-Urdu-Stories-for-Kids.apk \
+            gh release create latest English-Urdu-Stories-for-Kids.apk version.json \
               --title "Latest Android APK (v${VERSION_NAME})" \
               --notes "$NOTES" \
               --target "$GITHUB_SHA"

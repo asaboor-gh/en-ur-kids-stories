@@ -16,7 +16,9 @@ import com.example.audio.StoryIllustrationGenerator
 import com.example.audio.UnifiedSpeechPlayer
 import com.example.audio.UrduPronunciationHelper
 import com.example.data.ApiKeyConfig
+import com.example.data.AppUpdateUiState
 import com.example.data.BilingualStoriesData
+import com.example.data.GitHubUpdateChecker
 import com.example.data.PinChangeResult
 import com.example.data.PinVerifyResult
 import com.example.data.ProgressStore
@@ -116,6 +118,9 @@ class StoriesViewModel(application: Application) : AndroidViewModel(application)
 
     private val _languageMode = MutableStateFlow("both")
     val languageMode: StateFlow<String> = _languageMode.asStateFlow()
+
+    private val _appUpdateState = MutableStateFlow<AppUpdateUiState>(AppUpdateUiState.Idle)
+    val appUpdateState: StateFlow<AppUpdateUiState> = _appUpdateState.asStateFlow()
 
     init {
         val keyProvider: () -> String? = { apiKeyStore.getApiKey() }
@@ -674,6 +679,14 @@ class StoriesViewModel(application: Application) : AndroidViewModel(application)
     fun clearTtsError() {
         speechPlayer.resetGeminiCooldown()
         soundEngine.refreshSpeechStatus()
+    }
+
+    fun checkForAppUpdate() {
+        if (_appUpdateState.value is AppUpdateUiState.Checking) return
+        viewModelScope.launch {
+            _appUpdateState.value = AppUpdateUiState.Checking
+            _appUpdateState.value = GitHubUpdateChecker.checkForUpdate()
+        }
     }
 
     override fun onCleared() {

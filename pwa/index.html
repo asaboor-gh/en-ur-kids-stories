@@ -6,58 +6,72 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#1D2C2E" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#FFF9F0" media="(prefers-color-scheme: light)">
-  <meta name="description" content="Illustrated English & Urdu read-along stories for kids with voice narration, Nastaliq script, letter spelling, quizzes, and vocabulary games.">
+  <meta name="description" content="Illustrated English & Urdu read-along stories for kids with voice narration, Nastaliq script, letter spelling, quizzes, vocabulary games, and Today's New Story.">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Kids Stories">
+  <meta name="apple-mobile-web-app-title" content="English Urdu Stories">
   <meta name="format-detection" content="telephone=no">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <title>English Urdu Stories for Kids</title>
-  <link rel="stylesheet" href="./styles.css?v=5">
+  <link rel="stylesheet" href="./styles.css?v=6">
 </head>
 <body>
   <div class="desktop-mode-banner hidden" id="desktopModeHint" role="note">
     <span>Chrome is showing the <strong>Desktop site</strong>. Tap <strong>⋮</strong> and turn off <strong>Desktop site</strong> for full-size mobile view.</span>
     <button type="button" class="icon-btn" id="dismissDesktopHintBtn" aria-label="Dismiss notice">✕</button>
   </div>
+
   <header class="topbar" id="topbar">
     <div class="topbar-inner">
-      <button type="button" class="brand-btn" id="brandHomeBtn" aria-label="Go to story shelf">
-        <span class="brand-title">Kids Stories</span>
+      <button type="button" class="brand-btn" id="brandHomeBtn" aria-label="Go to English Urdu Stories for Kids shelf">
+        <span class="brand-title">English Urdu Stories for Kids</span>
       </button>
 
       <div class="topbar-controls">
         <button type="button" class="top-pill-btn urdu-pill" id="quickAerabBtn" aria-label="Toggle Urdu vowel marks (Aerab)" title="Urdu Aerab (اعراب)">
-          اعراب
+          اِعراب
         </button>
 
-        <!-- Compact single cycling pill on narrow phones (matching Android app) -->
-        <button type="button" class="top-pill-btn lang-cycle-btn" id="mobileLangBtn" aria-label="Switch language mode" title="Switch language (Both / EN / Urdu)">
+        <!-- Compact single cycling pill on narrow phones (matching Android QaidaTopBar) -->
+        <button type="button" class="top-pill-btn lang-cycle-btn" id="mobileLangBtn" aria-label="Switch language mode" title="Switch language (Both / Urdu / English)">
           EN•اُ
         </button>
 
         <!-- Full segmented picker on tablets & desktop -->
         <div class="lang-segmented" role="group" aria-label="Language mode">
           <button type="button" class="lang-btn" data-lang="both" title="English & Urdu">EN•اُ</button>
-          <button type="button" class="lang-btn" data-lang="en" title="English only">EN</button>
           <button type="button" class="lang-btn urdu-btn-label" data-lang="ur" title="Urdu only">اُردو</button>
+          <button type="button" class="lang-btn" data-lang="en" title="English only">EN</button>
         </div>
 
-        <button type="button" class="icon-btn" id="muteBtn" aria-label="Toggle sound" title="Sound On/Off">
+        <!-- Reading Speed cycle button (matching Android Slow / Normal / Fast) -->
+        <button type="button" class="top-circle-btn speed-cycle-btn" id="quickSpeedBtn" aria-label="Change reading speed" title="Reading speed: Normal">
+          <span id="quickSpeedEmoji" aria-hidden="true">🙂</span>
+        </button>
+
+        <!-- Parent Settings / Voice Status button (matching Android Cloud / Verified icon) -->
+        <button type="button" class="top-circle-btn status-btn" id="settingsBtn" aria-label="Parent Settings and Voice Status" title="Parent Settings">
+          <span id="parentStatusIcon" class="svg-slot" aria-hidden="true"></span>
+        </button>
+
+        <!-- Sound toggle button (matching Android soft primary circle) -->
+        <button type="button" class="top-circle-btn sound-btn" id="muteBtn" aria-label="Toggle sound" title="Sound On/Off">
           <span id="muteIcon" class="svg-slot" aria-hidden="true"></span>
         </button>
 
-        <button type="button" class="icon-btn" id="settingsBtn" aria-label="Reading settings" title="Settings & Offline">
-          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        <!-- Stars Pill on wider screens (matching Android showStarsInTopBar) -->
+        <div class="topbar-stars-pill" id="topbarStarsPill" aria-label="Total stars earned">
+          <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
           </svg>
-        </button>
+          <span id="topbarStarsCount">0</span>
+        </div>
       </div>
     </div>
+    <div class="topbar-loading-bar hidden" id="topbarLoadingBar" aria-hidden="true"></div>
   </header>
 
   <main id="app" class="app-shell" aria-live="polite">
@@ -67,12 +81,22 @@
     </div>
   </main>
 
-  <!-- Reading Settings & Offline Manager Drawer -->
+  <!-- Parent Settings & Reading Overview Modal (1:1 parity with Android ParentApiKeyDialog) -->
   <div class="modal-backdrop hidden" id="settingsBackdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div class="modal-sheet">
       <div class="modal-header">
-        <h2 id="settingsTitle">Reading Settings</h2>
-        <button type="button" class="icon-btn" id="closeSettingsBtn" aria-label="Close settings">
+        <div class="modal-title-row">
+          <span class="modal-title-icon" aria-hidden="true">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/>
+            </svg>
+          </span>
+          <div>
+            <h2 id="settingsTitle">Parent Settings</h2>
+            <div class="modal-subtitle">English Urdu Stories for Kids</div>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" id="closeSettingsBtn" aria-label="Close parent settings">
           <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -81,44 +105,62 @@
       </div>
 
       <div class="modal-body">
-        <div class="setting-row">
-          <div>
-            <div class="setting-label">Urdu Aerab (<span class="urdu-inline">اعراب</span>)</div>
-            <div class="setting-desc">Show vowel marks on Urdu text for beginner readers</div>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="aerabToggle">
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="setting-row">
-          <div>
-            <div class="setting-label">Narration Speed</div>
-            <div class="setting-desc">Adjust voice reading pace</div>
-          </div>
-          <div class="speed-group" role="group" aria-label="Speech speed">
-            <button type="button" class="speed-btn" data-speed="0.82">Slow</button>
-            <button type="button" class="speed-btn" data-speed="1">Normal</button>
-            <button type="button" class="speed-btn" data-speed="1.18">Fast</button>
-          </div>
-        </div>
-
-        <div class="setting-row">
-          <div>
-            <div class="setting-label">Dark Mode</div>
-            <div class="setting-desc">Calm slate-teal paper for comfortable reading</div>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="darkToggle">
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="settings-divider"></div>
-
+        <!-- 1. Reading Progress Snapshot -->
         <div class="stats-grid" id="settingsStats"></div>
 
+        <!-- 2. Voice & Offline Overview Card -->
+        <div class="voice-overview-card" id="voiceOverviewCard">
+          <span class="voice-overview-icon" id="voiceOverviewIcon" aria-hidden="true"></span>
+          <div class="voice-overview-copy">
+            <div class="voice-overview-title" id="voiceOverviewTitle">19 Built-in Stories Ready Offline</div>
+            <div class="voice-overview-desc" id="voiceOverviewDesc">
+              All 19 built-in stories and learning words play 100% offline with bundled voices. Adding a parent Gemini key unlocks Today's New Story with online voices and kid-safe watercolor drawings.
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Reading Preferences -->
+        <div class="settings-card">
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Urdu Aerab (<span class="urdu-inline">اِعراب</span>)</div>
+              <div class="setting-desc">Show vowel marks on Urdu text for beginner readers</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="aerabToggle">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="settings-divider"></div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Narration Speed</div>
+              <div class="setting-desc">Adjust voice reading pace</div>
+            </div>
+            <div class="speed-group" role="group" aria-label="Speech speed">
+              <button type="button" class="speed-btn" data-speed="0.82">🐢 Slow</button>
+              <button type="button" class="speed-btn" data-speed="1">🙂 Normal</button>
+              <button type="button" class="speed-btn" data-speed="1.18">🐇 Fast</button>
+            </div>
+          </div>
+
+          <div class="settings-divider"></div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Dark Mode</div>
+              <div class="setting-desc">Calm slate-teal paper for comfortable reading</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="darkToggle">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 4. Offline Storybook Mode -->
         <div class="offline-box">
           <div class="offline-head">
             <div>
@@ -156,13 +198,19 @@
             In Chrome: tap the <strong>⋮ menu</strong> at the top right, then choose <strong>Add to Home screen</strong> or <strong>Install app</strong>.
           </p>
         </div>
+
+        <div class="settings-divider"></div>
+
+        <!-- 5. Parent Controls (PIN Gate + Media Cache + Optional BYOK Gemini API Key) -->
+        <div id="parentControlsMount"></div>
       </div>
     </div>
   </div>
 
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="./games.js?v=5" defer></script>
-  <script src="./app.js?v=5" defer></script>
+  <script src="./ai_story.js?v=6" defer></script>
+  <script src="./games.js?v=6" defer></script>
+  <script src="./app.js?v=6" defer></script>
 </body>
 </html>

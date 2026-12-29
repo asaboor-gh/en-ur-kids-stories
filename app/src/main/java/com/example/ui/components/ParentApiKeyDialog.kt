@@ -79,6 +79,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.audio.SpeechStatusInfo
 import com.example.data.ApiKeyConfig
+import com.example.data.AppUpdateUiState
 import com.example.data.PinChangeResult
 import com.example.data.PinVerifyResult
 import com.example.data.SecureApiKeyStore
@@ -124,6 +125,8 @@ fun ParentApiKeyDialog(
     onSetParentPin: (String) -> Boolean = { false },
     onVerifyParentPin: (String) -> PinVerifyResult = { PinVerifyResult.Invalid(0) },
     onChangeParentPin: (String, String) -> PinChangeResult = { _, _ -> PinChangeResult.Error("Unavailable") },
+    appUpdateState: AppUpdateUiState = AppUpdateUiState.Idle,
+    onCheckForUpdates: () -> Unit = {},
     expandApiKeyInitially: Boolean = false,
     onDismiss: () -> Unit
 ) {
@@ -286,6 +289,13 @@ fun ParentApiKeyDialog(
                             )
                         }
                     }
+
+                    // 2b. GitHub APK Update Checker (zero-permission browser handoff)
+                    AppUpdatesCard(
+                        updateState = appUpdateState,
+                        isDark = isDark,
+                        onCheckForUpdates = onCheckForUpdates
+                    )
 
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
