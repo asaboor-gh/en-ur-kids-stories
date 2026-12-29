@@ -1,6 +1,17 @@
 (function () {
   'use strict';
 
+  const ICONS = {
+    match: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+    listen: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>',
+    build: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>',
+    flip: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="12" height="16" rx="2"/><path d="M16 8h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-2"/></svg>',
+    volume: '<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>',
+    star: '<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>',
+    check: '<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+    refresh: '<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>'
+  };
+
   function shuffle(arr) {
     const copy = arr.slice();
     for (let i = copy.length - 1; i > 0; i--) {
@@ -27,13 +38,12 @@
     let activeGame = 'match';
 
     const GAMES = [
-      { id: 'match', icon: '🔗', en: 'Match', ur: 'ملائیں' },
-      { id: 'listen', icon: '🎧', en: 'Listen', ur: 'سنیں' },
-      { id: 'build', icon: '🔤', en: 'Build', ur: 'بنائیں' },
-      { id: 'flip', icon: '🃏', en: 'Flip', ur: 'کارڈز' }
+      { id: 'match', icon: ICONS.match, en: 'Match', ur: 'ملائیں' },
+      { id: 'listen', icon: ICONS.listen, en: 'Listen', ur: 'سنیں' },
+      { id: 'build', icon: ICONS.build, en: 'Build', ur: 'بنائیں' },
+      { id: 'flip', icon: ICONS.flip, en: 'Flip', ur: 'کارڈز' }
     ];
 
-    // Per-game runtime state
     let matchState = null;
     let listenState = null;
     let buildState = null;
@@ -144,14 +154,10 @@
     function playLetter(glyph, isRtl) {
       if (isRtl) {
         const entry = opts.urduLetterMap.get(glyph);
-        if (entry && entry.audio) {
-          opts.playHash(entry.audio);
-        }
+        if (entry && entry.audio) opts.playHash(entry.audio);
       } else {
         const hash = opts.englishLetterMap[String(glyph).toUpperCase()];
-        if (hash) {
-          opts.playHash(hash);
-        }
+        if (hash) opts.playHash(hash);
       }
     }
 
@@ -164,14 +170,14 @@
       container.innerHTML = '';
 
       const head = document.createElement('div');
-      head.className = 'section-head';
+      head.className = 'section-head' + (opts.lang === 'ur' ? ' rtl-head' : '');
 
       const titleGroup = document.createElement('div');
       titleGroup.className = 'section-title-group';
       if (opts.lang !== 'ur') {
         const h = document.createElement('h3');
         h.className = 'section-title-en';
-        h.textContent = '🎮 Play & Learn';
+        h.textContent = 'Play & Learn';
         titleGroup.appendChild(h);
       }
       if (opts.lang !== 'en') {
@@ -183,13 +189,13 @@
 
       const badge = document.createElement('div');
       badge.className = 'stars-pill';
-      badge.textContent = `${solvedSet.size} / 4 ⭐`;
+      badge.innerHTML = `${ICONS.star}<span>${solvedSet.size} / 4</span>`;
 
       head.appendChild(titleGroup);
       head.appendChild(badge);
       container.appendChild(head);
 
-      // Tabs
+      // Tabs with crisp vector icons and proper Nastaliq sizing
       const tabs = document.createElement('div');
       tabs.className = 'game-tabs';
       GAMES.forEach((g) => {
@@ -199,13 +205,14 @@
         if (g.id === activeGame) btn.classList.add('active');
         if (solvedSet.has(g.id)) btn.classList.add('done');
 
-        const topSpan = document.createElement('span');
-        topSpan.textContent = solvedSet.has(g.id) ? `${g.icon} ✓` : g.icon;
-        btn.appendChild(topSpan);
+        const iconWrap = document.createElement('span');
+        iconWrap.className = 'svg-slot';
+        iconWrap.innerHTML = solvedSet.has(g.id) ? ICONS.check : g.icon;
+        btn.appendChild(iconWrap);
 
         const lbl = document.createElement('span');
         if (opts.lang === 'ur') {
-          lbl.className = 'urdu-ui';
+          lbl.className = 'tab-label-ur';
           lbl.textContent = g.ur;
         } else {
           lbl.textContent = g.en;
@@ -237,19 +244,21 @@
       box.className = 'celebration-banner';
 
       const msg = document.createElement('div');
+      msg.style.display = 'inline-flex';
+      msg.style.alignItems = 'center';
+      msg.style.gap = '8px';
       if (opts.lang === 'ur') {
-        msg.className = 'urdu';
-        msg.textContent = 'شاباش! بہت خوب ⭐';
+        msg.innerHTML = `${ICONS.star}<span class="urdu" style="font-size:1.4rem;">شاباش! بہت خوب</span>`;
       } else if (opts.lang === 'en') {
-        msg.textContent = 'Great job! You solved it! ⭐';
+        msg.innerHTML = `${ICONS.star}<span>Great job! You solved it!</span>`;
       } else {
-        msg.innerHTML = 'Great job! ⭐ <span class="urdu" style="margin-left:8px;">شاباش!</span>';
+        msg.innerHTML = `${ICONS.star}<span>Great job!</span><span class="urdu" style="font-size:1.35rem;margin-left:6px;">شاباش!</span>`;
       }
 
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'secondary-btn';
-      btn.textContent = opts.lang === 'ur' ? '🔄 دوبارہ' : '🔄 Play Again';
+      btn.className = 'secondary-btn' + (opts.lang === 'ur' ? ' urdu' : '');
+      btn.innerHTML = `${ICONS.refresh}<span>${opts.lang === 'ur' ? 'دوبارہ کھیلیں' : 'Play Again'}</span>`;
       btn.addEventListener('click', () => {
         onReplay();
         render();
@@ -262,10 +271,10 @@
 
     function renderMatch(parent) {
       const prompt = document.createElement('div');
-      prompt.className = 'game-prompt-box';
+      prompt.className = 'game-prompt-box' + (opts.lang === 'ur' ? ' rtl-prompt' : '');
       const txt = document.createElement('div');
       if (opts.lang === 'ur') {
-        txt.className = 'urdu';
+        txt.className = 'urdu game-prompt-ur';
         txt.textContent = 'تصویر اور لفظ کو آپس میں ملائیں';
       } else {
         txt.innerHTML = '<strong>Match each picture with its Urdu word</strong>';
@@ -288,12 +297,21 @@
         else if (matchState.selectedLeft === w.id) btn.classList.add('selected');
 
         const em = document.createElement('span');
+        em.style.fontSize = opts.lang === 'ur' ? '1.65rem' : '1.3rem';
         em.textContent = w.emoji;
         btn.appendChild(em);
 
-        const lbl = document.createElement('span');
-        lbl.textContent = opts.lang === 'ur' ? (w.romanHint || w.english) : w.english;
-        btn.appendChild(lbl);
+        if (opts.lang !== 'ur') {
+          const lbl = document.createElement('span');
+          lbl.textContent = w.english;
+          btn.appendChild(lbl);
+        } else {
+          // In Urdu-only mode, pair picture + speaker cue cleanly without mixing Latin text
+          const spk = document.createElement('span');
+          spk.className = 'speaker-dot';
+          spk.innerHTML = ICONS.volume;
+          btn.appendChild(spk);
+        }
 
         btn.disabled = isMatched;
         btn.addEventListener('click', () => {
@@ -320,7 +338,8 @@
 
         const ur = document.createElement('span');
         ur.className = 'urdu';
-        ur.style.fontSize = '1.35rem';
+        ur.style.fontSize = '1.65rem';
+        ur.style.lineHeight = '1.75';
         ur.textContent = urduText(w, opts.aerab);
         btn.appendChild(ur);
 
@@ -386,17 +405,20 @@
 
       const target = listenState.rounds[listenState.roundIdx];
       const prompt = document.createElement('div');
-      prompt.className = 'game-prompt-box';
+      prompt.className = 'game-prompt-box' + (opts.lang === 'ur' ? ' rtl-prompt' : '');
 
       const info = document.createElement('div');
-      info.innerHTML = opts.lang === 'ur'
-        ? `<div class="urdu">سنیں اور درست لفظ چُنیں (${listenState.roundIdx + 1}/${listenState.rounds.length})</div>`
-        : `<strong>Listen & tap the right word (${listenState.roundIdx + 1}/${listenState.rounds.length})</strong>`;
+      if (opts.lang === 'ur') {
+        info.className = 'urdu game-prompt-ur';
+        info.textContent = `سنیں اور درست لفظ چُنیں (${listenState.roundIdx + 1}/${listenState.rounds.length})`;
+      } else {
+        info.innerHTML = `<strong>Listen &amp; tap the right word (${listenState.roundIdx + 1}/${listenState.rounds.length})</strong>`;
+      }
 
       const listenBtn = document.createElement('button');
       listenBtn.type = 'button';
-      listenBtn.className = 'primary-btn';
-      listenBtn.textContent = opts.lang === 'ur' ? '🔊 دوبارہ سنیں' : '🔊 Hear Word';
+      listenBtn.className = 'primary-btn' + (opts.lang === 'ur' ? ' urdu' : '');
+      listenBtn.innerHTML = `${ICONS.volume}<span>${opts.lang === 'ur' ? 'دوبارہ سنیں' : 'Hear Word'}</span>`;
       listenBtn.addEventListener('click', () => opts.playWord(target));
 
       prompt.appendChild(info);
@@ -411,12 +433,12 @@
         btn.type = 'button';
         btn.className = 'game-card-btn';
         btn.style.flexDirection = 'column';
-        btn.style.minHeight = '84px';
+        btn.style.minHeight = '92px';
         if (listenState.correctId === opt.id) btn.classList.add('correct');
         if (listenState.wrongId === opt.id) btn.classList.add('wrong');
 
         const em = document.createElement('span');
-        em.style.fontSize = '1.7rem';
+        em.style.fontSize = '1.75rem';
         em.textContent = opt.emoji;
         btn.appendChild(em);
 
@@ -428,7 +450,8 @@
         if (opts.lang !== 'en') {
           const ur = document.createElement('span');
           ur.className = 'urdu';
-          ur.style.fontSize = '1.3rem';
+          ur.style.fontSize = '1.55rem';
+          ur.style.lineHeight = '1.75';
           ur.textContent = urduText(opt, opts.aerab);
           btn.appendChild(ur);
         }
@@ -479,7 +502,7 @@
 
       const target = buildState.rounds[buildState.roundIdx];
       const prompt = document.createElement('div');
-      prompt.className = 'game-prompt-box';
+      prompt.className = 'game-prompt-box' + (opts.lang === 'ur' ? ' rtl-prompt' : '');
 
       const left = document.createElement('div');
       left.style.display = 'flex';
@@ -492,25 +515,30 @@
       left.appendChild(em);
 
       const hintWrap = document.createElement('div');
-      const titleLine = document.createElement('div');
-      titleLine.style.fontWeight = '900';
-      titleLine.textContent = opts.lang === 'ur'
-        ? `${buildState.roundIdx + 1}/${buildState.rounds.length}`
-        : `${target.english} (${buildState.roundIdx + 1}/${buildState.rounds.length})`;
-      hintWrap.appendChild(titleLine);
+      if (opts.lang === 'ur') {
+        const subLine = document.createElement('div');
+        subLine.className = 'urdu game-prompt-ur';
+        subLine.textContent = 'حروف کو ترتیب سے جوڑیں';
+        hintWrap.appendChild(subLine);
+      } else {
+        const titleLine = document.createElement('div');
+        titleLine.style.fontWeight = '800';
+        titleLine.textContent = `${target.english} (${buildState.roundIdx + 1}/${buildState.rounds.length})`;
+        hintWrap.appendChild(titleLine);
 
-      const subLine = document.createElement('div');
-      subLine.className = 'roman-hint';
-      subLine.textContent = buildState.isRtl
-        ? 'Tap the Urdu letters in order (right to left)'
-        : 'Tap the English letters in order';
-      hintWrap.appendChild(subLine);
+        const subLine = document.createElement('div');
+        subLine.className = 'roman-hint';
+        subLine.textContent = buildState.isRtl
+          ? 'Tap the Urdu letters in order (right to left)'
+          : 'Tap the English letters in order';
+        hintWrap.appendChild(subLine);
+      }
       left.appendChild(hintWrap);
 
       const hearBtn = document.createElement('button');
       hearBtn.type = 'button';
-      hearBtn.className = 'secondary-btn';
-      hearBtn.textContent = '🔊 Hear';
+      hearBtn.className = 'secondary-btn' + (opts.lang === 'ur' ? ' urdu' : '');
+      hearBtn.innerHTML = `${ICONS.volume}<span>${opts.lang === 'ur' ? 'سنیں' : 'Hear'}</span>`;
       hearBtn.addEventListener('click', () => {
         opts.playHash(buildState.isRtl ? target.audioUr : target.audioEn);
       });
@@ -519,7 +547,6 @@
       prompt.appendChild(hearBtn);
       parent.appendChild(prompt);
 
-      // Slots
       const slots = document.createElement('div');
       slots.className = 'builder-slots' + (buildState.isRtl ? ' rtl-letters' : '');
       buildState.letters.forEach((glyph, idx) => {
@@ -536,7 +563,6 @@
       });
       parent.appendChild(slots);
 
-      // Scrambled tiles
       const tileRow = document.createElement('div');
       tileRow.className = 'letters-row' + (buildState.isRtl ? ' rtl-letters' : '');
       tileRow.style.justifyContent = 'center';
@@ -546,7 +572,7 @@
         btn.type = 'button';
         btn.className = 'letter-tile';
         if (tile.used) {
-          btn.style.opacity = '0.25';
+          btn.style.opacity = '0.22';
           btn.disabled = true;
         }
         if (buildState.wrongTileIdx === idx) {
@@ -609,10 +635,10 @@
 
     function renderFlip(parent) {
       const prompt = document.createElement('div');
-      prompt.className = 'game-prompt-box';
+      prompt.className = 'game-prompt-box' + (opts.lang === 'ur' ? ' rtl-prompt' : '');
       const txt = document.createElement('div');
       if (opts.lang === 'ur') {
-        txt.className = 'urdu';
+        txt.className = 'urdu game-prompt-ur';
         txt.textContent = 'ایک جیسے جوڑے تلاش کریں';
       } else {
         txt.innerHTML = '<strong>Flip two cards to match English &amp; Urdu pairs</strong>';
@@ -634,24 +660,26 @@
         else if (isFlipped) btn.classList.add('flipped');
 
         if (!isFlipped) {
-          btn.textContent = '⭐';
+          btn.innerHTML = ICONS.star;
           btn.setAttribute('aria-label', 'Hidden card');
         } else if (card.side === 'en') {
           const em = document.createElement('span');
-          em.style.fontSize = '1.5rem';
+          em.style.fontSize = '1.65rem';
           em.textContent = card.word.emoji;
           btn.appendChild(em);
 
           if (opts.lang !== 'ur') {
             const en = document.createElement('span');
-            en.style.fontSize = '0.85rem';
+            en.style.fontSize = '0.84rem';
+            en.style.fontWeight = '800';
             en.textContent = card.word.english;
             btn.appendChild(en);
           }
         } else {
           const ur = document.createElement('span');
           ur.className = 'urdu';
-          ur.style.fontSize = '1.35rem';
+          ur.style.fontSize = '1.55rem';
+          ur.style.lineHeight = '1.7';
           ur.textContent = urduText(card.word, opts.aerab);
           btn.appendChild(ur);
         }

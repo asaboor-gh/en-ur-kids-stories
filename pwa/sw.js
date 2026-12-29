@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'kids-stories-shell-v1';
+const SHELL_CACHE = 'kids-stories-shell-v2';
 const MEDIA_CACHE = 'kids-stories-media-v1';
 
 const SHELL_ASSETS = [

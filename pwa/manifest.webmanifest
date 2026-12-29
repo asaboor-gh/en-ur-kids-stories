@@ -1,13 +1,14 @@
 {
+  "id": "./",
   "name": "English Urdu Stories for Kids",
   "short_name": "Kids Stories",
-  "description": "Illustrated English & Urdu read-along stories with Gemini voice narration, Nastaliq Urdu, Aerab, word spelling, and interactive games.",
+  "description": "Illustrated English & Urdu read-along stories with voice narration, Nastaliq Urdu, Aerab, word spelling, and interactive games.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#FCF9F0",
-  "theme_color": "#0B3B36",
+  "background_color": "#1D2C2E",
+  "theme_color": "#1D2C2E",
   "lang": "en",
   "categories": ["education", "kids", "books"],
   "icons": [
@@ -21,7 +22,13 @@
       "src": "./icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

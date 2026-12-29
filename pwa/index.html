@@ -3,11 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0B3B36">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#1D2C2E" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#FFF9F0" media="(prefers-color-scheme: light)">
   <meta name="description" content="Illustrated English & Urdu read-along stories for kids with voice narration, Nastaliq script, letter spelling, quizzes, and vocabulary games.">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Kids Stories">
+  <meta name="format-detection" content="telephone=no">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
@@ -18,28 +22,29 @@
   <header class="topbar" id="topbar">
     <div class="topbar-inner">
       <button type="button" class="brand-btn" id="brandHomeBtn" aria-label="Go to story shelf">
-        <img src="./icons/icon-192.png" alt="" class="brand-icon" width="34" height="34">
         <span class="brand-title">Kids Stories</span>
       </button>
 
       <div class="topbar-controls">
-        <div class="lang-segmented" role="group" aria-label="Language mode">
-          <button type="button" class="lang-btn" data-lang="both">Both</button>
-          <button type="button" class="lang-btn" data-lang="en">EN</button>
-          <button type="button" class="lang-btn urdu-ui" data-lang="ur">اُردو</button>
-        </div>
+        <button type="button" class="top-pill-btn urdu-pill" id="quickAerabBtn" aria-label="Toggle Urdu vowel marks (Aerab)" title="Urdu Aerab (اعراب)">
+          اعراب
+        </button>
 
-        <div class="stars-pill" id="topStarsBadge" title="Total stars earned">
-          <span aria-hidden="true">⭐</span>
-          <span id="topStarsCount">0</span>
+        <div class="lang-segmented" role="group" aria-label="Language mode">
+          <button type="button" class="lang-btn" data-lang="both" title="English & Urdu">EN•اُ</button>
+          <button type="button" class="lang-btn" data-lang="en" title="English only">EN</button>
+          <button type="button" class="lang-btn urdu-btn-label" data-lang="ur" title="Urdu only">اُردو</button>
         </div>
 
         <button type="button" class="icon-btn" id="muteBtn" aria-label="Toggle sound" title="Sound On/Off">
-          <span id="muteIcon" aria-hidden="true">🔊</span>
+          <span id="muteIcon" class="svg-slot" aria-hidden="true"></span>
         </button>
 
         <button type="button" class="icon-btn" id="settingsBtn" aria-label="Reading settings" title="Settings & Offline">
-          <span aria-hidden="true">⚙️</span>
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
         </button>
       </div>
     </div>
@@ -57,13 +62,18 @@
     <div class="modal-sheet">
       <div class="modal-header">
         <h2 id="settingsTitle">Reading Settings</h2>
-        <button type="button" class="icon-btn" id="closeSettingsBtn" aria-label="Close settings">✕</button>
+        <button type="button" class="icon-btn" id="closeSettingsBtn" aria-label="Close settings">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
 
       <div class="modal-body">
         <div class="setting-row">
           <div>
-            <div class="setting-label">Urdu Aerab (اعراب)</div>
+            <div class="setting-label">Urdu Aerab (<span class="urdu-inline">اعراب</span>)</div>
             <div class="setting-desc">Show vowel marks on Urdu text for beginner readers</div>
           </div>
           <label class="switch">
@@ -87,7 +97,7 @@
         <div class="setting-row">
           <div>
             <div class="setting-label">Dark Mode</div>
-            <div class="setting-desc">Gentle dark paper for bedtime reading</div>
+            <div class="setting-desc">Calm slate-teal paper for comfortable reading</div>
           </div>
           <label class="switch">
             <input type="checkbox" id="darkToggle">
@@ -113,11 +123,27 @@
             <span class="offline-progress-label" id="offlineProgressLabel">0%</span>
           </div>
           <div class="offline-actions">
-            <button type="button" class="primary-btn" id="downloadOfflineBtn">⬇️ Save All Stories Offline</button>
-            <button type="button" class="secondary-btn hidden" id="installPwaBtn">📲 Install App</button>
+            <button type="button" class="primary-btn" id="downloadOfflineBtn">
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Save All Stories Offline</span>
+            </button>
+            <button type="button" class="secondary-btn hidden" id="installPwaBtn">
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                <line x1="12" y1="18" x2="12.01" y2="18"></line>
+              </svg>
+              <span>Install App</span>
+            </button>
           </div>
           <p class="ios-install-hint hidden" id="iosInstallHint">
             On iPhone or iPad: tap the <strong>Share</strong> button in Safari, then choose <strong>Add to Home Screen</strong>.
+          </p>
+          <p class="ios-install-hint hidden" id="androidInstallHint">
+            In Chrome: tap the <strong>⋮ menu</strong> at the top right, then choose <strong>Add to Home screen</strong> or <strong>Install app</strong>.
           </p>
         </div>
       </div>

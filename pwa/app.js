@@ -3,9 +3,28 @@
 
   const STORAGE_KEY = 'kids_stories_pwa_v1';
 
+  const SVG = {
+    volumeUp: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>',
+    volumeSm: '<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>',
+    volumeOff: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>',
+    play: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>',
+    pause: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>',
+    stop: '<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+    arrowBack: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>',
+    chevronLeft: '<svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>',
+    chevronRight: '<svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>',
+    checkCircle: '<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>',
+    check: '<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+    starFilled: '<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>',
+    starOutline: '<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    close: '<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+    book: '<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+    sparkle: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg>'
+  };
+
   const appEl = document.getElementById('app');
   const brandHomeBtn = document.getElementById('brandHomeBtn');
-  const topStarsCount = document.getElementById('topStarsCount');
+  const quickAerabBtn = document.getElementById('quickAerabBtn');
   const muteBtn = document.getElementById('muteBtn');
   const muteIcon = document.getElementById('muteIcon');
   const settingsBtn = document.getElementById('settingsBtn');
@@ -21,6 +40,7 @@
   const offlineStatusText = document.getElementById('offlineStatusText');
   const installPwaBtn = document.getElementById('installPwaBtn');
   const iosInstallHint = document.getElementById('iosInstallHint');
+  const androidInstallHint = document.getElementById('androidInstallHint');
   const toastEl = document.getElementById('toast');
 
   let DATA = null;
@@ -29,13 +49,12 @@
   let deferredInstallPrompt = null;
   let toastTimer = null;
 
-  // Current view runtime state
   let currentStoryId = null;
   let currentPageIdx = 0;
   let expandedVocabId = null;
   let activeSparkIdx = null;
-  let activeSpeakingKey = null; // e.g., "line-2-en" or "moral-ur"
-  let readToMeStatus = 'idle'; // 'idle' | 'playing' | 'paused'
+  let activeSpeakingKey = null;
+  let readToMeStatus = 'idle';
   let touchStartX = null;
   let touchStartY = null;
 
@@ -69,9 +88,7 @@
   function saveState() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (_) {
-      // Ignore quota errors in private mode
-    }
+    } catch (_) {}
   }
 
   function showToast(msg) {
@@ -101,7 +118,7 @@
       showToast('Removed from Saved Words');
     } else {
       state.savedVocab.push(key);
-      showToast('⭐ Saved word!');
+      showToast('Word saved for review');
     }
     saveState();
   }
@@ -117,7 +134,7 @@
       state.readStories.push(storyId);
       addStars(2);
       saveState();
-      if (!silent) showToast('🌟 Story finished! +2 Stars');
+      if (!silent) showToast('Story completed · +2 Stars');
     }
   }
 
@@ -252,7 +269,7 @@
     function startSequence(items, onStep, onDone) {
       stop();
       if (!items.length || state.muted) {
-        if (state.muted) showToast('Sound is muted — tap 🔇 to unmute');
+        if (state.muted) showToast('Sound is muted');
         return;
       }
       const myToken = token;
@@ -310,13 +327,16 @@
     const stopBtn = document.getElementById('stopReadBtn');
     if (!playBtn) return;
     if (readToMeStatus === 'playing') {
-      playBtn.textContent = state.lang === 'ur' ? '⏸ روکیں' : '⏸ Pause';
+      playBtn.innerHTML = SVG.pause;
+      playBtn.setAttribute('aria-label', 'Pause narration');
       if (stopBtn) stopBtn.classList.remove('hidden');
     } else if (readToMeStatus === 'paused') {
-      playBtn.textContent = state.lang === 'ur' ? '▶ جاری رکھیں' : '▶ Resume';
+      playBtn.innerHTML = SVG.play;
+      playBtn.setAttribute('aria-label', 'Resume narration');
       if (stopBtn) stopBtn.classList.remove('hidden');
     } else {
-      playBtn.textContent = state.lang === 'ur' ? '🔊 کہانی سنیں' : '🔊 Read to Me';
+      playBtn.innerHTML = SVG.play;
+      playBtn.setAttribute('aria-label', 'Read story aloud');
       if (stopBtn) stopBtn.classList.add('hidden');
     }
   }
@@ -324,12 +344,17 @@
   function applyTheme() {
     document.documentElement.setAttribute('data-theme', state.darkMode ? 'dark' : 'light');
     darkToggle.checked = !!state.darkMode;
+    const color = state.darkMode ? '#1D2C2E' : '#FFF9F0';
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
+      m.setAttribute('content', color);
+    });
   }
 
   function syncHeaderUi() {
-    topStarsCount.textContent = String(state.stars || 0);
-    muteIcon.textContent = state.muted ? '🔇' : '🔊';
+    muteIcon.innerHTML = state.muted ? SVG.volumeOff : SVG.volumeUp;
     aerabToggle.checked = !!state.aerab;
+    quickAerabBtn.classList.toggle('active', !!state.aerab);
+    quickAerabBtn.classList.toggle('hidden', state.lang === 'en');
 
     document.querySelectorAll('.lang-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.lang === state.lang);
@@ -353,8 +378,8 @@
         <div class="stat-lbl">Saved Words</div>
       </div>
       <div class="stat-box">
-        <div class="stat-val">⭐ ${state.stars || 0}</div>
-        <div class="stat-lbl">Stars</div>
+        <div class="stat-val">${state.stars || 0}</div>
+        <div class="stat-lbl">Stars Earned</div>
       </div>
     `;
   }
@@ -424,7 +449,6 @@
   function renderShelf() {
     appEl.innerHTML = '';
 
-    // Hero Banner
     const totalStories = DATA.stories.length;
     const readCount = state.readStories.length;
     const pct = totalStories ? Math.round((readCount / totalStories) * 100) : 0;
@@ -471,32 +495,42 @@
 
     const readBtn = document.createElement('button');
     readBtn.type = 'button';
-    readBtn.className = 'hero-read-btn';
-    readBtn.textContent = state.lang === 'ur' ? '📖 پڑھیں' : (readCount > 0 ? '📖 Continue Reading' : '📖 Start Reading');
+    readBtn.className = 'hero-read-btn' + (state.lang === 'ur' ? ' urdu' : '');
+    readBtn.innerHTML = `${SVG.book}<span>${state.lang === 'ur' ? 'کہانی پڑھیں' : (readCount > 0 ? 'Continue Reading' : 'Start Reading')}</span>`;
     readBtn.addEventListener('click', () => navigateToStory(nextStory.id));
 
     footer.appendChild(prog);
+    if (deferredInstallPrompt) {
+      const shelfInstallBtn = document.createElement('button');
+      shelfInstallBtn.type = 'button';
+      shelfInstallBtn.className = 'secondary-btn';
+      shelfInstallBtn.style.background = 'rgba(255,255,255,0.16)';
+      shelfInstallBtn.style.borderColor = 'rgba(255,255,255,0.35)';
+      shelfInstallBtn.style.color = '#FFFFFF';
+      shelfInstallBtn.textContent = 'Install App';
+      shelfInstallBtn.addEventListener('click', triggerInstallPrompt);
+      footer.appendChild(shelfInstallBtn);
+    }
     footer.appendChild(readBtn);
     content.appendChild(footer);
     hero.appendChild(content);
     appEl.appendChild(hero);
 
-    // Filter chips
     const filters = [
       { id: 'all', en: `All (${totalStories})`, ur: 'سب' },
-      { id: 'ISLAMIC', en: '🌙 Islamic', ur: 'اسلامی' },
-      { id: 'GENERAL', en: '🌿 Moral Tales', ur: 'سبق آموز' },
-      { id: 'saved', en: `⭐ Saved Words (${state.savedVocab.length})`, ur: `محفوظ (${state.savedVocab.length})` }
+      { id: 'ISLAMIC', en: 'Islamic', ur: 'اسلامی' },
+      { id: 'GENERAL', en: 'Moral Tales', ur: 'سبق آموز' },
+      { id: 'saved', en: `Saved Words (${state.savedVocab.length})`, ur: `محفوظ الفاظ (${state.savedVocab.length})` }
     ];
 
     const filterRow = document.createElement('div');
-    filterRow.className = 'filter-row';
+    filterRow.className = 'filter-row' + (state.lang === 'ur' ? ' rtl-row' : '');
     filters.forEach((f) => {
       const chip = document.createElement('button');
       chip.type = 'button';
       chip.className = 'filter-chip' + (state.filter === f.id ? ' active' : '');
       if (state.lang === 'ur') {
-        chip.classList.add('urdu-ui');
+        chip.classList.add('urdu');
         chip.textContent = f.ur;
       } else {
         chip.textContent = f.en;
@@ -528,7 +562,6 @@
       const card = document.createElement('button');
       card.type = 'button';
       card.className = 'story-card';
-      card.style.setProperty('--accent', story.accentHex);
 
       const coverWrap = document.createElement('div');
       coverWrap.className = 'story-cover-wrap';
@@ -541,14 +574,14 @@
       coverWrap.appendChild(img);
 
       const catPill = document.createElement('span');
-      catPill.className = 'story-cat-pill';
-      catPill.textContent = `${story.emoji} ${state.lang === 'ur' ? story.categoryUr : story.categoryEn}`;
+      catPill.className = 'story-cat-pill' + (state.lang === 'ur' ? ' urdu' : '');
+      catPill.textContent = state.lang === 'ur' ? story.categoryUr : story.categoryEn;
       coverWrap.appendChild(catPill);
 
       if (isRead) {
         const badge = document.createElement('span');
         badge.className = 'story-read-badge';
-        badge.textContent = '✓';
+        badge.innerHTML = SVG.check;
         badge.title = 'Completed';
         coverWrap.appendChild(badge);
       }
@@ -571,7 +604,7 @@
       }
 
       const sub = document.createElement('div');
-      sub.className = 'story-card-sub';
+      sub.className = 'story-card-sub' + (state.lang === 'ur' ? ' urdu' : '');
       sub.textContent = state.lang === 'ur'
         ? `${story.lines.length} صفحات · ${story.vocabulary.length} الفاظ`
         : `${story.lines.length} pages · ${story.vocabulary.length} words`;
@@ -595,18 +628,21 @@
       });
     });
 
+    const wrap = document.createElement('div');
+    wrap.className = 'reader-shell';
+
     const card = document.createElement('section');
     card.className = 'section-card';
 
     const head = document.createElement('div');
-    head.className = 'section-head';
+    head.className = 'section-head' + (state.lang === 'ur' ? ' rtl-head' : '');
 
     const titleGroup = document.createElement('div');
     titleGroup.className = 'section-title-group';
     if (state.lang !== 'ur') {
       const h = document.createElement('h2');
       h.className = 'section-title-en';
-      h.textContent = `⭐ Saved Words (${savedItems.length})`;
+      h.textContent = `Saved Words (${savedItems.length})`;
       titleGroup.appendChild(h);
     }
     if (state.lang !== 'en') {
@@ -620,8 +656,8 @@
     if (savedItems.length > 0) {
       const readAllBtn = document.createElement('button');
       readAllBtn.type = 'button';
-      readAllBtn.className = 'secondary-btn';
-      readAllBtn.textContent = state.lang === 'ur' ? '🔊 سب سنیں' : '🔊 Read All';
+      readAllBtn.className = 'secondary-btn' + (state.lang === 'ur' ? ' urdu' : '');
+      readAllBtn.innerHTML = `${SVG.volumeSm}<span>${state.lang === 'ur' ? 'سب سنیں' : 'Read All'}</span>`;
       readAllBtn.addEventListener('click', () => playVocabList(savedItems.map((i) => i.vocab)));
       head.appendChild(readAllBtn);
     }
@@ -631,24 +667,26 @@
       const empty = document.createElement('p');
       empty.style.color = 'var(--muted)';
       empty.style.margin = '8px 0';
-      empty.textContent = 'Tap the ⭐ star on any word inside a story to save it here for review and games.';
+      empty.textContent = 'Tap the star icon on any word inside a story to save it here for review and games.';
       card.appendChild(empty);
-      appEl.appendChild(card);
+      wrap.appendChild(card);
+      appEl.appendChild(wrap);
       return;
     }
 
     const grid = document.createElement('div');
     grid.className = 'vocab-grid';
-    renderVocabItemsIntoGrid(grid, savedItems, '#0F766E', () => renderShelf());
+    renderVocabItemsIntoGrid(grid, savedItems, () => renderShelf());
     card.appendChild(grid);
-    appEl.appendChild(card);
+    wrap.appendChild(card);
 
     if (savedItems.length >= 3 && window.KidsGames) {
       const gamesCard = document.createElement('section');
       gamesCard.className = 'section-card';
-      mountGamesHub(gamesCard, 'saved', savedItems.map((i) => i.vocab), '#0F766E');
-      appEl.appendChild(gamesCard);
+      mountGamesHub(gamesCard, 'saved', savedItems.map((i) => i.vocab));
+      wrap.appendChild(gamesCard);
     }
+    appEl.appendChild(wrap);
   }
 
   // ==================== STORYBOOK READER ====================
@@ -656,22 +694,21 @@
     appEl.innerHTML = '';
 
     const readerWrap = document.createElement('div');
-    readerWrap.style.setProperty('--accent', story.accentHex);
+    readerWrap.className = 'reader-shell';
 
-    // Header bar
+    // Header Bar matching Android's exact Back + Title + Golden Play Circle
     const header = document.createElement('div');
     header.className = 'reader-header';
 
     const backBtn = document.createElement('button');
     backBtn.type = 'button';
-    backBtn.className = 'icon-btn';
+    backBtn.className = 'reader-back-btn';
     backBtn.setAttribute('aria-label', 'Back to stories');
-    backBtn.textContent = '←';
+    backBtn.innerHTML = SVG.arrowBack;
     backBtn.addEventListener('click', navigateToShelf);
 
     const titleWrap = document.createElement('div');
     titleWrap.className = 'reader-title-wrap';
-    titleWrap.style.cursor = 'pointer';
     titleWrap.title = 'Tap to hear title';
     titleWrap.addEventListener('click', () => {
       const items = [];
@@ -680,15 +717,25 @@
       AudioEngine.startSequence(items);
     });
 
+    const isRead = state.readStories.includes(story.id);
     if (state.lang !== 'ur') {
+      const left = document.createElement('div');
+      left.className = 'reader-title-left';
       const tEn = document.createElement('div');
       tEn.className = 'reader-title-en';
-      tEn.textContent = `${story.emoji} ${story.titleEnglish}`;
-      titleWrap.appendChild(tEn);
+      tEn.textContent = story.titleEnglish;
+      left.appendChild(tEn);
+      if (isRead) {
+        const chk = document.createElement('span');
+        chk.className = 'read-check-icon';
+        chk.innerHTML = SVG.checkCircle;
+        left.appendChild(chk);
+      }
+      titleWrap.appendChild(left);
     }
     if (state.lang !== 'en') {
       const tUr = document.createElement('div');
-      tUr.className = 'reader-title-ur urdu';
+      tUr.className = 'reader-title-ur urdu' + (state.lang === 'ur' ? ' urdu-solo' : '');
       tUr.textContent = urduText(story.titleUrdu, story.titleUrduAerab);
       titleWrap.appendChild(tUr);
     }
@@ -696,10 +743,19 @@
     const actions = document.createElement('div');
     actions.className = 'read-me-actions';
 
+    const stopBtn = document.createElement('button');
+    stopBtn.type = 'button';
+    stopBtn.id = 'stopReadBtn';
+    stopBtn.className = 'icon-btn hidden';
+    stopBtn.setAttribute('aria-label', 'Stop narration');
+    stopBtn.innerHTML = SVG.stop;
+    stopBtn.addEventListener('click', () => AudioEngine.stop());
+
     const readBtn = document.createElement('button');
     readBtn.type = 'button';
     readBtn.id = 'readToMeBtn';
-    readBtn.className = 'primary-btn';
+    readBtn.className = 'play-fab';
+    readBtn.innerHTML = SVG.play;
     readBtn.addEventListener('click', () => {
       if (readToMeStatus === 'playing') {
         AudioEngine.pauseSequence();
@@ -710,16 +766,8 @@
       }
     });
 
-    const stopBtn = document.createElement('button');
-    stopBtn.type = 'button';
-    stopBtn.id = 'stopReadBtn';
-    stopBtn.className = 'icon-btn hidden';
-    stopBtn.setAttribute('aria-label', 'Stop narration');
-    stopBtn.textContent = '⏹';
-    stopBtn.addEventListener('click', () => AudioEngine.stop());
-
-    actions.appendChild(readBtn);
     actions.appendChild(stopBtn);
+    actions.appendChild(readBtn);
 
     header.appendChild(backBtn);
     header.appendChild(titleWrap);
@@ -733,7 +781,7 @@
     renderBookSpread(bookCard, story);
     readerWrap.appendChild(bookCard);
 
-    // New Words section
+    // New Words
     const vocabCard = document.createElement('section');
     vocabCard.className = 'section-card';
     vocabCard.id = 'vocabSection';
@@ -744,7 +792,7 @@
     if (story.vocabulary.length >= 3 && window.KidsGames) {
       const gamesCard = document.createElement('section');
       gamesCard.className = 'section-card';
-      mountGamesHub(gamesCard, `story:${story.id}`, story.vocabulary, story.accentHex);
+      mountGamesHub(gamesCard, `story:${story.id}`, story.vocabulary);
       readerWrap.appendChild(gamesCard);
     }
 
@@ -756,7 +804,7 @@
       readerWrap.appendChild(quizCard);
     }
 
-    // Talk Together (Story Sparks)
+    // Talk Together
     if (story.spark) {
       const sparkCard = document.createElement('section');
       sparkCard.className = 'section-card';
@@ -764,17 +812,16 @@
       readerWrap.appendChild(sparkCard);
     }
 
-    // Story Footer (Mark Read + Next Story)
+    // Footer Bar
     const footerBar = document.createElement('div');
     footerBar.className = 'story-footer-bar';
 
-    const isRead = state.readStories.includes(story.id);
     const markBtn = document.createElement('button');
     markBtn.type = 'button';
-    markBtn.className = isRead ? 'secondary-btn' : 'primary-btn';
-    markBtn.textContent = isRead
-      ? (state.lang === 'ur' ? '✓ مکمل' : '✓ Marked as Read')
-      : (state.lang === 'ur' ? '✓ کہانی مکمل کریں' : '✓ Mark Story Complete');
+    markBtn.className = (isRead ? 'secondary-btn' : 'primary-btn') + (state.lang === 'ur' ? ' urdu' : '');
+    markBtn.innerHTML = `${SVG.check}<span>${isRead
+      ? (state.lang === 'ur' ? 'مکمل ہو گئی' : 'Marked as Read')
+      : (state.lang === 'ur' ? 'کہانی مکمل کریں' : 'Mark Story Complete')}</span>`;
     markBtn.addEventListener('click', () => {
       if (!state.readStories.includes(story.id)) {
         markStoryRead(story.id, false);
@@ -787,10 +834,10 @@
     const nextStory = DATA.stories[nextIdx];
     const nextBtn = document.createElement('button');
     nextBtn.type = 'button';
-    nextBtn.className = 'secondary-btn';
-    nextBtn.textContent = state.lang === 'ur'
-      ? `اگلی کہانی: ${nextStory.emoji} →`
-      : `Next: ${nextStory.emoji} ${nextStory.titleEnglish} →`;
+    nextBtn.className = 'secondary-btn' + (state.lang === 'ur' ? ' urdu' : '');
+    nextBtn.innerHTML = state.lang === 'ur'
+      ? `<span>اگلی کہانی: ${urduText(nextStory.titleUrdu, nextStory.titleUrduAerab)}</span>`
+      : `<span>Next: ${nextStory.titleEnglish}</span>${SVG.chevronRight}`;
     nextBtn.addEventListener('click', () => navigateToStory(nextStory.id));
 
     footerBar.appendChild(markBtn);
@@ -804,14 +851,13 @@
 
   function renderBookSpread(bookCard, story) {
     bookCard.innerHTML = '';
-    const totalPages = story.lines.length + 1; // lines + moral
+    const totalPages = story.lines.length + 1;
     currentPageIdx = Math.max(0, Math.min(currentPageIdx, totalPages - 1));
     const isMoral = currentPageIdx === story.lines.length;
 
     const pageEl = document.createElement('div');
     pageEl.className = 'book-page';
 
-    // Swipe gestures
     pageEl.addEventListener('touchstart', (e) => {
       if (e.touches.length === 1) {
         touchStartX = e.touches[0].clientX;
@@ -837,10 +883,11 @@
 
     const pageData = isMoral ? story.moral : story.lines[currentPageIdx];
     const keyPrefix = isMoral ? 'moral' : `line-${currentPageIdx}`;
-    const artOnTop = isMoral || (currentPageIdx % 2 === 0);
+    // Match Android screenshot: Page 1 has text on top & feathered watercolor below, alternating!
+    const artOnTop = isMoral || (currentPageIdx % 2 === 1);
 
     const artWrap = document.createElement('div');
-    artWrap.className = 'book-art-wrap ' + (artOnTop ? 'fade-bottom' : 'fade-top');
+    artWrap.className = 'book-art-wrap';
     artWrap.title = 'Tap picture to hear this page';
     const img = document.createElement('img');
     img.className = 'book-art';
@@ -850,23 +897,26 @@
     artWrap.addEventListener('click', () => narrateSinglePage(pageData, keyPrefix));
 
     const textBlock = document.createElement('div');
-    textBlock.className = 'book-text-block';
-    if (state.lang === 'both' && !isMoral) {
-      textBlock.classList.add('side-by-side');
-    }
+    textBlock.className = 'book-text-block' + (artOnTop ? ' art-top' : '');
 
     if (isMoral) {
       const badge = document.createElement('div');
       badge.className = 'moral-star-badge';
-      badge.textContent = '✨';
+      badge.innerHTML = SVG.sparkle;
       textBlock.appendChild(badge);
 
       const lbl = document.createElement('div');
       lbl.style.textAlign = 'center';
-      lbl.style.fontWeight = '900';
+      lbl.style.fontWeight = '800';
       lbl.style.color = 'var(--gold)';
-      lbl.style.fontSize = '0.9rem';
-      lbl.textContent = state.lang === 'ur' ? 'کہانی کا سبق' : 'Story Lesson · سبق';
+      if (state.lang === 'ur') {
+        lbl.className = 'urdu';
+        lbl.style.fontSize = '1.45rem';
+        lbl.textContent = 'کہانی کا سبق';
+      } else {
+        lbl.style.fontSize = '0.92rem';
+        lbl.textContent = 'Story Lesson';
+      }
       textBlock.appendChild(lbl);
     }
 
@@ -875,18 +925,25 @@
       enBtn.type = 'button';
       enBtn.className = 'sentence-btn';
       enBtn.dataset.speakKey = `${keyPrefix}-en`;
-      enBtn.innerHTML = `<span class="speaker-dot" aria-hidden="true">🔊</span>`;
+
       const enSpan = document.createElement('span');
       enSpan.className = 'sentence-en';
       enSpan.textContent = pageData.english;
       enBtn.appendChild(enSpan);
+
+      const spk = document.createElement('span');
+      spk.className = 'speaker-dot';
+      spk.innerHTML = SVG.volumeSm;
+      enBtn.appendChild(spk);
+
       enBtn.addEventListener('click', () => AudioEngine.playHash(pageData.audioEn, `${keyPrefix}-en`));
       textBlock.appendChild(enBtn);
     }
 
     if (state.lang === 'both') {
       const divider = document.createElement('div');
-      divider.className = isMoral ? 'book-divider-h' : 'book-divider-v';
+      divider.className = 'book-ornament-divider';
+      divider.innerHTML = '<span class="book-ornament-diamond">✦</span>';
       textBlock.appendChild(divider);
     }
 
@@ -895,11 +952,17 @@
       urBtn.type = 'button';
       urBtn.className = 'sentence-btn urdu-btn';
       urBtn.dataset.speakKey = `${keyPrefix}-ur`;
-      urBtn.innerHTML = `<span class="speaker-dot" aria-hidden="true">🔊</span>`;
+
+      const spk = document.createElement('span');
+      spk.className = 'speaker-dot';
+      spk.innerHTML = SVG.volumeSm;
+      urBtn.appendChild(spk);
+
       const urSpan = document.createElement('span');
       urSpan.className = 'sentence-ur urdu';
       urSpan.textContent = urduText(pageData.urdu, pageData.urduAerab);
       urBtn.appendChild(urSpan);
+
       urBtn.addEventListener('click', () => AudioEngine.playHash(pageData.audioUr, `${keyPrefix}-ur`));
       textBlock.appendChild(urBtn);
     }
@@ -914,7 +977,7 @@
 
     bookCard.appendChild(pageEl);
 
-    // Controls
+    // Controls matching Android's sleek bottom bar
     const controls = document.createElement('div');
     controls.className = 'book-controls';
 
@@ -922,7 +985,7 @@
     prevBtn.type = 'button';
     prevBtn.className = 'page-nav-btn';
     prevBtn.setAttribute('aria-label', 'Previous page');
-    prevBtn.textContent = '‹';
+    prevBtn.innerHTML = SVG.chevronLeft;
     prevBtn.disabled = currentPageIdx === 0;
     prevBtn.addEventListener('click', () => {
       if (currentPageIdx > 0) {
@@ -952,10 +1015,10 @@
     }
 
     const counter = document.createElement('div');
-    counter.className = 'page-counter';
+    counter.className = 'page-counter' + (state.lang === 'ur' ? ' urdu' : '');
     counter.textContent = isMoral
-      ? (state.lang === 'ur' ? 'سبق' : 'Story Lesson')
-      : (state.lang === 'ur' ? `صفحہ ${currentPageIdx + 1} از ${story.lines.length}` : `Page ${currentPageIdx + 1} of ${story.lines.length}`);
+      ? (state.lang === 'ur' ? 'کہانی کا سبق' : 'Story Lesson')
+      : (state.lang === 'ur' ? `صفحہ ${currentPageIdx + 1} از ${totalPages}` : `Page ${currentPageIdx + 1} of ${totalPages}`);
 
     dotsWrap.appendChild(dots);
     dotsWrap.appendChild(counter);
@@ -964,7 +1027,7 @@
     nextBtn.type = 'button';
     nextBtn.className = 'page-nav-btn primary-nav';
     nextBtn.setAttribute('aria-label', 'Next page');
-    nextBtn.textContent = '›';
+    nextBtn.innerHTML = SVG.chevronRight;
     nextBtn.disabled = currentPageIdx === totalPages - 1;
     nextBtn.addEventListener('click', () => {
       if (currentPageIdx < totalPages - 1) {
@@ -1056,14 +1119,14 @@
     card.innerHTML = '';
 
     const head = document.createElement('div');
-    head.className = 'section-head';
+    head.className = 'section-head' + (state.lang === 'ur' ? ' rtl-head' : '');
 
     const titleGroup = document.createElement('div');
     titleGroup.className = 'section-title-group';
     if (state.lang !== 'ur') {
       const h = document.createElement('h2');
       h.className = 'section-title-en';
-      h.textContent = '✨ New Words';
+      h.textContent = 'New Words';
       titleGroup.appendChild(h);
     }
     if (state.lang !== 'en') {
@@ -1075,8 +1138,8 @@
 
     const readAllBtn = document.createElement('button');
     readAllBtn.type = 'button';
-    readAllBtn.className = 'secondary-btn';
-    readAllBtn.textContent = state.lang === 'ur' ? '🔊 سب سنیں' : '🔊 Read All';
+    readAllBtn.className = 'secondary-btn' + (state.lang === 'ur' ? ' urdu' : '');
+    readAllBtn.innerHTML = `${SVG.volumeSm}<span>${state.lang === 'ur' ? 'سب سنیں' : 'Read All'}</span>`;
     readAllBtn.addEventListener('click', () => playVocabList(story.vocabulary));
 
     head.appendChild(titleGroup);
@@ -1086,7 +1149,7 @@
     const grid = document.createElement('div');
     grid.className = 'vocab-grid';
     const items = story.vocabulary.map((v) => ({ story, vocab: v }));
-    renderVocabItemsIntoGrid(grid, items, story.accentHex, () => renderStoryVocabSection(card, story));
+    renderVocabItemsIntoGrid(grid, items, () => renderStoryVocabSection(card, story));
     card.appendChild(grid);
   }
 
@@ -1099,9 +1162,8 @@
     AudioEngine.startSequence(items);
   }
 
-  function renderVocabItemsIntoGrid(grid, items, accentHex, rerender) {
+  function renderVocabItemsIntoGrid(grid, items, rerender) {
     grid.innerHTML = '';
-    let expandedEntry = null;
 
     items.forEach(({ story, vocab }) => {
       const fullId = vocabKey(story.id, vocab.id);
@@ -1109,7 +1171,7 @@
       const isSaved = isVocabSaved(story.id, vocab.id);
 
       const chip = document.createElement('div');
-      chip.className = 'vocab-chip' + (isSelected ? ' selected' : '');
+      chip.className = 'vocab-chip' + (isSelected ? ' selected' : '') + (state.lang === 'ur' ? ' urdu-only-chip' : '');
       chip.setAttribute('role', 'button');
       chip.setAttribute('tabindex', '0');
 
@@ -1124,7 +1186,7 @@
       starBtn.type = 'button';
       starBtn.className = 'bookmark-btn' + (isSaved ? ' saved' : '');
       starBtn.setAttribute('aria-label', isSaved ? 'Remove saved word' : 'Save word');
-      starBtn.textContent = isSaved ? '⭐' : '☆';
+      starBtn.innerHTML = isSaved ? SVG.starFilled : SVG.starOutline;
       starBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         toggleSaveVocab(story.id, vocab.id);
@@ -1176,24 +1238,19 @@
       grid.appendChild(chip);
 
       if (isSelected) {
-        expandedEntry = { story, vocab };
-        const detail = buildVocabDetailCard(story, vocab, accentHex, () => {
+        const detail = buildVocabDetailCard(vocab, () => {
           expandedVocabId = null;
           rerender();
-        }, rerender);
+        });
         grid.appendChild(detail);
       }
     });
-
-    return expandedEntry;
   }
 
-  function buildVocabDetailCard(story, vocab, accentHex, onClose, rerender) {
+  function buildVocabDetailCard(vocab, onClose) {
     const detail = document.createElement('div');
     detail.className = 'vocab-detail-card';
-    detail.style.setProperty('--accent', accentHex);
 
-    // Header
     const head = document.createElement('div');
     head.className = 'vocab-detail-head';
 
@@ -1217,7 +1274,7 @@
       ur.textContent = urduText(vocab.urdu, vocab.urduAerab);
       words.appendChild(ur);
     }
-    if (vocab.romanHint) {
+    if (vocab.romanHint && state.lang !== 'ur') {
       const hint = document.createElement('span');
       hint.className = 'roman-hint';
       hint.textContent = `(${vocab.romanHint})`;
@@ -1230,15 +1287,15 @@
 
     const playBtn = document.createElement('button');
     playBtn.type = 'button';
-    playBtn.className = 'primary-btn';
-    playBtn.textContent = '🔊 Hear';
+    playBtn.className = 'primary-btn' + (state.lang === 'ur' ? ' urdu' : '');
+    playBtn.innerHTML = `${SVG.volumeSm}<span>${state.lang === 'ur' ? 'سنیں' : 'Hear'}</span>`;
     playBtn.addEventListener('click', () => AudioEngine.playWord(vocab));
 
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'icon-btn';
     closeBtn.setAttribute('aria-label', 'Close word details');
-    closeBtn.textContent = '✕';
+    closeBtn.innerHTML = SVG.close;
     closeBtn.addEventListener('click', onClose);
 
     headBtns.appendChild(playBtn);
@@ -1251,8 +1308,8 @@
     if (state.lang !== 'en' && Array.isArray(vocab.urduLetters) && vocab.urduLetters.length > 0) {
       const urWrap = document.createElement('div');
       const lbl = document.createElement('div');
-      lbl.className = 'letters-block-label';
-      lbl.textContent = 'Urdu Letters (tap each letter · حروف پر ٹیپ کریں)';
+      lbl.className = 'letters-block-label' + (state.lang === 'ur' ? ' urdu' : '');
+      lbl.textContent = state.lang === 'ur' ? 'حروف کی آوازیں (ہر حرف پر ٹیپ کریں)' : 'Urdu Letters (tap each letter)';
       urWrap.appendChild(lbl);
 
       const row = document.createElement('div');
@@ -1268,7 +1325,7 @@
         g.textContent = glyph;
         tile.appendChild(g);
 
-        if (meta && meta.romanName) {
+        if (meta && meta.romanName && state.lang !== 'ur') {
           const sub = document.createElement('span');
           sub.className = 'letter-sub';
           sub.textContent = meta.romanName;
@@ -1278,9 +1335,7 @@
         tile.addEventListener('click', () => {
           tile.classList.add('active-tile');
           setTimeout(() => tile.classList.remove('active-tile'), 520);
-          if (meta && meta.audio) {
-            AudioEngine.playHash(meta.audio);
-          }
+          if (meta && meta.audio) AudioEngine.playHash(meta.audio);
         });
         row.appendChild(tile);
       });
@@ -1325,19 +1380,22 @@
       const ex = document.createElement('div');
       ex.className = 'detail-callout';
       const lbl = document.createElement('div');
-      lbl.className = 'letters-block-label';
-      lbl.textContent = '💬 Example Sentence';
+      lbl.className = 'letters-block-label' + (state.lang === 'ur' ? ' urdu' : '');
+      lbl.textContent = state.lang === 'ur' ? 'مثال' : 'Example Sentence';
       ex.appendChild(lbl);
 
       if (state.lang !== 'ur' && vocab.exampleEnglish) {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'sentence-btn';
-        b.innerHTML = `<span class="speaker-dot">🔊</span>`;
         const t = document.createElement('span');
         t.style.fontWeight = '700';
         t.textContent = vocab.exampleEnglish;
         b.appendChild(t);
+        const s = document.createElement('span');
+        s.className = 'speaker-dot';
+        s.innerHTML = SVG.volumeSm;
+        b.appendChild(s);
         b.addEventListener('click', () => AudioEngine.playHash(vocab.exampleAudioEn));
         ex.appendChild(b);
       }
@@ -1345,10 +1403,13 @@
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'sentence-btn urdu-btn';
-        b.innerHTML = `<span class="speaker-dot">🔊</span>`;
+        const s = document.createElement('span');
+        s.className = 'speaker-dot';
+        s.innerHTML = SVG.volumeSm;
+        b.appendChild(s);
         const t = document.createElement('span');
         t.className = 'urdu';
-        t.style.fontSize = '1.35rem';
+        t.style.fontSize = '1.5rem';
         t.textContent = urduText(vocab.exampleUrdu, vocab.exampleUrduAerab);
         b.appendChild(t);
         b.addEventListener('click', () => AudioEngine.playHash(vocab.exampleAudioUr));
@@ -1362,21 +1423,24 @@
       const org = document.createElement('div');
       org.className = 'detail-callout';
       const lbl = document.createElement('div');
-      lbl.className = 'letters-block-label';
-      lbl.textContent = '🌱 Word Story & Meaning';
+      lbl.className = 'letters-block-label' + (state.lang === 'ur' ? ' urdu' : '');
+      lbl.textContent = state.lang === 'ur' ? 'لفظ کی کہانی' : 'Word Story & Meaning';
       org.appendChild(lbl);
 
       if (state.lang !== 'ur' && vocab.originEnglish) {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'sentence-btn';
-        b.innerHTML = `<span class="speaker-dot">🔊</span>`;
         const t = document.createElement('span');
         t.style.fontSize = '0.92rem';
         t.textContent = vocab.meaningEnglish
           ? `${vocab.meaningEnglish} — ${vocab.originEnglish}`
           : vocab.originEnglish;
         b.appendChild(t);
+        const s = document.createElement('span');
+        s.className = 'speaker-dot';
+        s.innerHTML = SVG.volumeSm;
+        b.appendChild(s);
         b.addEventListener('click', () => AudioEngine.playHash(vocab.originAudioEn));
         org.appendChild(b);
       }
@@ -1384,10 +1448,13 @@
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'sentence-btn urdu-btn';
-        b.innerHTML = `<span class="speaker-dot">🔊</span>`;
+        const s = document.createElement('span');
+        s.className = 'speaker-dot';
+        s.innerHTML = SVG.volumeSm;
+        b.appendChild(s);
         const t = document.createElement('span');
         t.className = 'urdu';
-        t.style.fontSize = '1.25rem';
+        t.style.fontSize = '1.4rem';
         t.textContent = vocab.meaningUrdu
           ? `${vocab.meaningUrdu} — ${vocab.originUrdu}`
           : vocab.originUrdu;
@@ -1401,12 +1468,11 @@
     return detail;
   }
 
-  function mountGamesHub(container, hubKey, words, accentHex) {
+  function mountGamesHub(container, hubKey, words) {
     const solved = state.solvedGames[hubKey] || [];
     window.KidsGames.renderHub(container, {
       hubKey,
       words,
-      accentHex,
       lang: state.lang,
       aerab: state.aerab,
       urduLetterMap: URDU_LETTER_MAP,
@@ -1420,7 +1486,7 @@
         if (!state.solvedGames[key].includes(gameId)) {
           state.solvedGames[key].push(gameId);
           addStars(1);
-          showToast('⭐ +1 Star earned!');
+          showToast('+1 Star earned');
         }
         saveState();
       },
@@ -1437,13 +1503,13 @@
     const savedAns = state.quizAnswers[story.id];
 
     const head = document.createElement('div');
-    head.className = 'section-head';
+    head.className = 'section-head' + (state.lang === 'ur' ? ' rtl-head' : '');
     const titleGroup = document.createElement('div');
     titleGroup.className = 'section-title-group';
     if (state.lang !== 'ur') {
       const h = document.createElement('h3');
       h.className = 'section-title-en';
-      h.textContent = '🧠 Quick Quiz';
+      h.textContent = 'Quick Quiz';
       titleGroup.appendChild(h);
     }
     if (state.lang !== 'en') {
@@ -1459,11 +1525,14 @@
       const pEn = document.createElement('button');
       pEn.type = 'button';
       pEn.className = 'sentence-btn';
-      pEn.innerHTML = `<span class="speaker-dot">🔊</span>`;
       const sp = document.createElement('span');
       sp.style.fontWeight = '800';
       sp.textContent = quiz.promptEnglish;
       pEn.appendChild(sp);
+      const s = document.createElement('span');
+      s.className = 'speaker-dot';
+      s.innerHTML = SVG.volumeSm;
+      pEn.appendChild(s);
       pEn.addEventListener('click', () => AudioEngine.playHash(quiz.promptAudioEn));
       card.appendChild(pEn);
     }
@@ -1471,10 +1540,14 @@
       const pUr = document.createElement('button');
       pUr.type = 'button';
       pUr.className = 'sentence-btn urdu-btn';
-      pUr.innerHTML = `<span class="speaker-dot">🔊</span>`;
+      const s = document.createElement('span');
+      s.className = 'speaker-dot';
+      s.innerHTML = SVG.volumeSm;
+      pUr.appendChild(s);
       const sp = document.createElement('span');
       sp.className = 'urdu';
-      sp.style.fontSize = '1.4rem';
+      sp.style.fontSize = '1.55rem';
+      sp.style.flex = '1';
       sp.textContent = urduText(quiz.promptUrdu, quiz.promptUrduAerab);
       pUr.appendChild(sp);
       pUr.addEventListener('click', () => AudioEngine.playHash(quiz.promptAudioUr));
@@ -1502,7 +1575,7 @@
       if (state.lang !== 'en' && quiz.optionsUrdu[i]) {
         const ur = document.createElement('span');
         ur.className = 'urdu';
-        ur.style.fontSize = '1.3rem';
+        ur.style.fontSize = '1.45rem';
         ur.style.textAlign = 'right';
         ur.textContent = urduText(quiz.optionsUrdu[i], quiz.optionsUrduAerab && quiz.optionsUrduAerab[i]);
         btn.appendChild(ur);
@@ -1515,7 +1588,7 @@
         if (i === quiz.correctIndex) {
           if (!prevCorrect) {
             addStars(1);
-            showToast('🌟 Correct! +1 Star');
+            showToast('Correct · +1 Star');
           }
           const h = state.lang === 'en' ? DATA.praise.correctEn : DATA.praise.shabashCorrectUr;
           AudioEngine.playHash(h);
@@ -1529,19 +1602,19 @@
     card.appendChild(optsWrap);
   }
 
-  // ==================== TALK TOGETHER (STORY SPARKS) ====================
+  // ==================== TALK TOGETHER ====================
   function renderSparkSection(card, story) {
     card.innerHTML = '';
     const spark = story.spark;
 
     const head = document.createElement('div');
-    head.className = 'section-head';
+    head.className = 'section-head' + (state.lang === 'ur' ? ' rtl-head' : '');
     const titleGroup = document.createElement('div');
     titleGroup.className = 'section-title-group';
     if (state.lang !== 'ur') {
       const h = document.createElement('h3');
       h.className = 'section-title-en';
-      h.textContent = '💬 Talk Together';
+      h.textContent = 'Talk Together';
       titleGroup.appendChild(h);
     }
     if (state.lang !== 'en') {
@@ -1557,11 +1630,14 @@
       const qEn = document.createElement('button');
       qEn.type = 'button';
       qEn.className = 'sentence-btn';
-      qEn.innerHTML = `<span class="speaker-dot">🔊</span>`;
       const sp = document.createElement('span');
       sp.style.fontWeight = '800';
       sp.textContent = spark.questionEn;
       qEn.appendChild(sp);
+      const s = document.createElement('span');
+      s.className = 'speaker-dot';
+      s.innerHTML = SVG.volumeSm;
+      qEn.appendChild(s);
       qEn.addEventListener('click', () => AudioEngine.playHash(spark.questionAudioEn));
       card.appendChild(qEn);
     }
@@ -1569,10 +1645,14 @@
       const qUr = document.createElement('button');
       qUr.type = 'button';
       qUr.className = 'sentence-btn urdu-btn';
-      qUr.innerHTML = `<span class="speaker-dot">🔊</span>`;
+      const s = document.createElement('span');
+      s.className = 'speaker-dot';
+      s.innerHTML = SVG.volumeSm;
+      qUr.appendChild(s);
       const sp = document.createElement('span');
       sp.className = 'urdu';
-      sp.style.fontSize = '1.4rem';
+      sp.style.fontSize = '1.55rem';
+      sp.style.flex = '1';
       sp.textContent = urduText(spark.questionUr, spark.questionUrAerab);
       qUr.appendChild(sp);
       qUr.addEventListener('click', () => AudioEngine.playHash(spark.questionAudioUr));
@@ -1597,7 +1677,7 @@
       if (state.lang !== 'en') {
         const ur = document.createElement('span');
         ur.className = 'urdu';
-        ur.style.fontSize = '1.3rem';
+        ur.style.fontSize = '1.45rem';
         ur.style.textAlign = 'right';
         ur.textContent = urduText(choice.labelUr, choice.labelUrAerab);
         btn.appendChild(ur);
@@ -1628,7 +1708,7 @@
       if (state.lang !== 'en') {
         const ur = document.createElement('div');
         ur.className = 'urdu';
-        ur.style.fontSize = '1.35rem';
+        ur.style.fontSize = '1.5rem';
         ur.style.textAlign = 'right';
         ur.textContent = urduText(chosen.reactionUr, chosen.reactionUrAerab);
         box.appendChild(ur);
@@ -1642,10 +1722,7 @@
     if (!DATA) return [];
     const urls = new Set();
     if (DATA.heroImage) urls.add(`./images/${DATA.heroImage}`);
-
-    if (DATA.praise) {
-      Object.values(DATA.praise).forEach((h) => h && urls.add(`./audio/${h}.m4a`));
-    }
+    if (DATA.praise) Object.values(DATA.praise).forEach((h) => h && urls.add(`./audio/${h}.m4a`));
     Object.values(DATA.englishLetters || {}).forEach((h) => h && urls.add(`./audio/${h}.m4a`));
     (DATA.urduLetters || []).forEach((l) => l.audio && urls.add(`./audio/${l.audio}.m4a`));
 
@@ -1681,7 +1758,6 @@
         });
       }
     });
-
     return Array.from(urls);
   }
 
@@ -1693,14 +1769,13 @@
     offlineProgressWrap.classList.remove('hidden');
     offlineProgressFill.style.width = '2%';
     offlineProgressLabel.textContent = '0%';
-    offlineStatusText.textContent = `Downloading ${urls.length} illustrations & voice clips for offline reading…`;
+    offlineStatusText.textContent = `Saving ${urls.length} illustrations & voices for offline reading…`;
 
     if (navigator.serviceWorker && navigator.serviceWorker.controller) {
       navigator.serviceWorker.controller.postMessage({ type: 'PRECACHE_ALL', urls });
       return;
     }
 
-    // Fallback when SW hasn't claimed yet
     if ('caches' in window) {
       try {
         const cache = await caches.open('kids-stories-media-v1');
@@ -1722,8 +1797,8 @@
           offlineProgressFill.style.width = `${pct}%`;
           offlineProgressLabel.textContent = `${pct}%`;
         }
-        offlineStatusText.textContent = '✅ All 19 stories & voices are saved for offline reading!';
-        downloadOfflineBtn.textContent = '✅ Saved Offline';
+        offlineStatusText.textContent = 'All 19 stories & voices are saved for offline reading.';
+        downloadOfflineBtn.innerHTML = `${SVG.check}<span>Saved Offline</span>`;
       } catch (_) {
         offlineStatusText.textContent = 'Could not cache all files. Try again when online.';
       } finally {
@@ -1747,11 +1822,11 @@
           offlineProgressLabel.textContent = `${pct}%`;
           if (msg.finished) {
             downloadOfflineBtn.disabled = false;
-            downloadOfflineBtn.textContent = '✅ Saved Offline';
+            downloadOfflineBtn.innerHTML = `${SVG.check}<span>Saved Offline</span>`;
             offlineStatusText.textContent = msg.failed
               ? `Saved offline (${msg.total - msg.failed}/${msg.total} files cached).`
-              : '✅ All 19 stories & voices are saved for offline reading!';
-            showToast('✅ Stories ready offline!');
+              : 'All 19 stories & voices are saved for offline reading.';
+            showToast('Stories ready offline');
           }
         }
       });
@@ -1761,25 +1836,50 @@
       e.preventDefault();
       deferredInstallPrompt = e;
       installPwaBtn.classList.remove('hidden');
+      if (androidInstallHint) androidInstallHint.classList.add('hidden');
+      if (!currentStoryId && DATA) renderShelf();
     });
 
-    installPwaBtn.addEventListener('click', async () => {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      try { await deferredInstallPrompt.userChoice; } catch (_) {}
+    window.addEventListener('appinstalled', () => {
       deferredInstallPrompt = null;
       installPwaBtn.classList.add('hidden');
+      if (androidInstallHint) androidInstallHint.classList.add('hidden');
+      if (iosInstallHint) iosInstallHint.classList.add('hidden');
+      showToast('App installed to Home Screen');
+      if (!currentStoryId && DATA) renderShelf();
     });
+
+    installPwaBtn.addEventListener('click', triggerInstallPrompt);
 
     const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    if (isIos && !isStandalone) {
-      iosInstallHint.classList.remove('hidden');
+    if (!isStandalone) {
+      if (isIos) {
+        iosInstallHint.classList.remove('hidden');
+      } else if (androidInstallHint) {
+        androidInstallHint.classList.remove('hidden');
+      }
     }
+  }
+
+  async function triggerInstallPrompt() {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    try { await deferredInstallPrompt.userChoice; } catch (_) {}
+    deferredInstallPrompt = null;
+    installPwaBtn.classList.add('hidden');
+    if (!currentStoryId && DATA) renderShelf();
   }
 
   // ==================== GLOBAL EVENTS ====================
   brandHomeBtn.addEventListener('click', navigateToShelf);
+
+  quickAerabBtn.addEventListener('click', () => {
+    state.aerab = !state.aerab;
+    saveState();
+    syncHeaderUi();
+    renderApp();
+  });
 
   document.querySelectorAll('.lang-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1795,7 +1895,7 @@
     if (state.muted) AudioEngine.stop();
     saveState();
     syncHeaderUi();
-    showToast(state.muted ? '🔇 Sound muted' : '🔊 Sound on');
+    showToast(state.muted ? 'Sound muted' : 'Sound on');
   });
 
   settingsBtn.addEventListener('click', () => {
@@ -1811,6 +1911,7 @@
   aerabToggle.addEventListener('change', () => {
     state.aerab = aerabToggle.checked;
     saveState();
+    syncHeaderUi();
     renderApp();
   });
 
@@ -1856,7 +1957,6 @@
     }
   });
 
-  // ==================== BOOTSTRAP ====================
   async function init() {
     applyTheme();
     syncHeaderUi();
@@ -1876,7 +1976,7 @@
       syncHeaderUi();
       parseRoute();
       renderApp();
-    } catch (err) {
+    } catch (_) {
       appEl.innerHTML = `
         <div class="loading-screen">
           <p style="font-weight:800;">Could not load storybook data.</p>
