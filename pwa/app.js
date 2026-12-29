@@ -1957,9 +1957,24 @@
     }
   });
 
+  function checkDesktopSiteOnPhone() {
+    const banner = document.getElementById('desktopModeHint');
+    const dismissBtn = document.getElementById('dismissDesktopHintBtn');
+    if (!banner) return;
+    if (dismissBtn) {
+      dismissBtn.addEventListener('click', () => banner.classList.add('hidden'));
+    }
+    const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    const minScreen = Math.min(window.screen.width || 9999, window.screen.height || 9999);
+    const forcedDesktop = isTouch && minScreen <= 540 && window.innerWidth >= 800;
+    banner.classList.toggle('hidden', !forcedDesktop);
+  }
+
   async function init() {
     applyTheme();
     syncHeaderUi();
+    checkDesktopSiteOnPhone();
+    window.addEventListener('resize', checkDesktopSiteOnPhone);
     initServiceWorkerAndInstall();
 
     try {

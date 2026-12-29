@@ -79,8 +79,23 @@ html, body {
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  overflow-x: hidden;
+  width: 100%;
   min-height: 100%;
   touch-action: manipulation;
+}
+
+.desktop-mode-banner {
+  background: var(--gold-soft);
+  color: var(--ink);
+  border-bottom: 1.5px solid var(--gold);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 1rem;
+  font-weight: 700;
 }
 
 button {
@@ -273,7 +288,7 @@ button {
 
 /* Focused Storybook Column for the Reader (matches Android book proportions) */
 .reader-shell {
-  max-width: 680px;
+  max-width: 600px;
   margin: 0 auto;
 }
 
@@ -833,7 +848,7 @@ button {
 }
 
 .sentence-en {
-  font-size: clamp(1.2rem, 2.8vw, 1.48rem);
+  font-size: clamp(1.38rem, 4.6vw, 1.62rem);
   font-weight: 700;
   line-height: 1.42;
   color: var(--ink);
@@ -846,8 +861,8 @@ button {
 }
 
 .sentence-ur {
-  font-size: clamp(1.78rem, 4.3vw, 2.3rem);
-  line-height: 2.25;
+  font-size: clamp(2.15rem, 7vw, 2.6rem);
+  line-height: 2.3;
   color: var(--ink);
   flex: 1;
   text-align: right;
@@ -973,15 +988,15 @@ button {
 
 .section-title-en {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1.25rem;
   font-weight: 800;
   color: var(--primary);
 }
 
 .section-title-ur {
-  font-size: 1.55rem;
+  font-size: 1.75rem;
   color: var(--ink);
-  line-height: 1.75;
+  line-height: 1.8;
 }
 
 .stars-pill {
@@ -994,7 +1009,7 @@ button {
   border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
   color: var(--gold-ink);
   font-weight: 800;
-  font-size: 0.84rem;
+  font-size: 0.88rem;
 }
 
 /* Vocab Grid + Inline Expanding Detail */
@@ -1004,7 +1019,7 @@ button {
   gap: 10px;
 }
 
-@media (min-width: 600px) {
+@media (min-width: 760px) {
   .vocab-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -1064,14 +1079,14 @@ button {
 
 .vocab-en {
   font-weight: 800;
-  font-size: 1rem;
+  font-size: 1.08rem;
   color: var(--ink);
   margin-top: 2px;
 }
 
 .vocab-ur {
-  font-size: 1.65rem;
-  line-height: 1.9;
+  font-size: 1.85rem;
+  line-height: 1.95;
   color: var(--ink);
   text-align: right;
 }
@@ -1082,8 +1097,8 @@ button {
 
 .vocab-chip.urdu-only-chip .vocab-ur {
   text-align: center;
-  font-size: 1.85rem;
-  line-height: 1.9;
+  font-size: 2.05rem;
+  line-height: 1.95;
   margin-top: 2px;
 }
 

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#1D2C2E" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#FFF9F0" media="(prefers-color-scheme: light)">
@@ -16,9 +16,13 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <title>English Urdu Stories for Kids</title>
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=3">
 </head>
 <body>
+  <div class="desktop-mode-banner hidden" id="desktopModeHint" role="note">
+    <span>Chrome is showing the <strong>Desktop site</strong>. Tap <strong>⋮</strong> and turn off <strong>Desktop site</strong> for full-size mobile view.</span>
+    <button type="button" class="icon-btn" id="dismissDesktopHintBtn" aria-label="Dismiss notice">✕</button>
+  </div>
   <header class="topbar" id="topbar">
     <div class="topbar-inner">
       <button type="button" class="brand-btn" id="brandHomeBtn" aria-label="Go to story shelf">
@@ -152,7 +156,7 @@
 
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="./games.js" defer></script>
-  <script src="./app.js" defer></script>
+  <script src="./games.js?v=3" defer></script>
+  <script src="./app.js?v=3" defer></script>
 </body>
 </html>
