@@ -1,13 +1,13 @@
-const SHELL_CACHE = 'kids-stories-shell-v6';
+const SHELL_CACHE = 'kids-stories-shell-v7';
 const MEDIA_CACHE = 'kids-stories-media-v1';
 
 const SHELL_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=6',
-  './ai_story.js?v=6',
-  './games.js?v=6',
-  './app.js?v=6',
+  './styles.css?v=7',
+  './ai_story.js?v=7',
+  './games.js?v=7',
+  './app.js?v=7',
   './manifest.webmanifest',
   './data/stories.json',
   './fonts/mehr_nastaliq_web.ttf',

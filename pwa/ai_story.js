@@ -5,6 +5,11 @@
   const AI_STORIES_KEY = 'kids_stories_ai_stories_v1';
   const IDB_NAME = 'kids_stories_ai_media_v1';
   const IDB_STORE = 'media_blobs';
+  const KEYSTORE_DB_NAME = 'kids_stories_keystore_v1';
+  const KEYSTORE_STORE = 'keys';
+  const MASTER_KEY_ID = 'parent_api_master_key_v1';
+  const MAX_PIN_ATTEMPTS = 5;
+  const PIN_LOCKOUT_MS = 30000;
 
   const CHAT_MODELS = [
     'gemini-2.5-flash',
@@ -201,14 +206,98 @@
     });
   }
 
-  // ==================== PARENT CONFIG & PIN (LOCAL STORAGE ONLY) ====================
+  // ==================== ENCRYPTED KEYSTORE (NON-EXTRACTABLE AES-GCM KEY IN IDB) ====================
+  let keystoreDbPromise = null;
+  function openKeystoreDb() {
+    if (keystoreDbPromise) return keystoreDbPromise;
+    keystoreDbPromise = new Promise((resolve) => {
+      if (typeof indexedDB === 'undefined') {
+        resolve(null);
+        return;
+      }
+      try {
+        const req = indexedDB.open(KEYSTORE_DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(KEYSTORE_STORE)) {
+            db.createObjectStore(KEYSTORE_STORE, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch (_) {
+        resolve(null);
+      }
+    });
+    return keystoreDbPromise;
+  }
+
+  async function getOrCreateMasterKey() {
+    if (!window.crypto || !window.crypto.subtle) return null;
+    const db = await openKeystoreDb();
+    if (!db) return null;
+
+    const existing = await new Promise((resolve) => {
+      try {
+        const tx = db.transaction(KEYSTORE_STORE, 'readonly');
+        const req = tx.objectStore(KEYSTORE_STORE).get(MASTER_KEY_ID);
+        req.onsuccess = () => resolve(req.result ? req.result.key : null);
+        req.onerror = () => resolve(null);
+      } catch (_) {
+        resolve(null);
+      }
+    });
+    if (existing) return existing;
+
+    try {
+      const key = await window.crypto.subtle.generateKey(
+        { name: 'AES-GCM', length: 256 },
+        false, // Non-extractable: mirrors Android Keystore MasterKey
+        ['encrypt', 'decrypt']
+      );
+      await new Promise((resolve) => {
+        try {
+          const tx = db.transaction(KEYSTORE_STORE, 'readwrite');
+          tx.objectStore(KEYSTORE_STORE).put({ id: MASTER_KEY_ID, key });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (_) {
+          resolve(false);
+        }
+      });
+      return key;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function bytesToBase64(bytes) {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function base64ToBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  // ==================== PARENT CONFIG & PIN (LOCAL STORAGE + ENCRYPTED KEY) ====================
   function loadConfig() {
     const defaults = {
-      apiKey: '',
+      apiKey: '', // Legacy plaintext field (auto-migrated & cleared on first read/save)
+      apiKeyEnc: '',
+      apiKeyIv: '',
+      maskedKey: '',
+      hasKey: false,
       useGeminiTts: true,
       useAiStoryArt: true,
       pinHash: '',
-      pinSalt: ''
+      pinSalt: '',
+      pinFailedAttempts: 0,
+      pinLockoutUntil: 0
     };
     try {
       const raw = localStorage.getItem(AI_CONFIG_KEY);
@@ -236,12 +325,71 @@
     return `${clean.slice(0, 6)}••••${clean.slice(-4)}`;
   }
 
+  async function saveEncryptedApiKey(rawKey) {
+    const clean = sanitizeApiKeyInput(rawKey);
+    if (!clean) {
+      return removeApiKey();
+    }
+    const masterKey = await getOrCreateMasterKey();
+    if (masterKey && window.crypto && window.crypto.subtle) {
+      try {
+        const iv = window.crypto.getRandomValues(new Uint8Array(12));
+        const encoded = new TextEncoder().encode(clean);
+        const cipherBuf = await window.crypto.subtle.encrypt({ name: 'AES-GCM', iv }, masterKey, encoded);
+        return updateConfig({
+          apiKey: '',
+          apiKeyEnc: bytesToBase64(new Uint8Array(cipherBuf)),
+          apiKeyIv: bytesToBase64(iv),
+          maskedKey: maskApiKey(clean),
+          hasKey: true
+        });
+      } catch (_) {}
+    }
+    // Fallback on environments without Web Crypto subtle (e.g. non-HTTPS localhost IP)
+    return updateConfig({
+      apiKey: clean,
+      apiKeyEnc: '',
+      apiKeyIv: '',
+      maskedKey: maskApiKey(clean),
+      hasKey: true
+    });
+  }
+
+  async function getDecryptedApiKey() {
+    const cfg = loadConfig();
+    if (cfg.apiKeyEnc && cfg.apiKeyIv && window.crypto && window.crypto.subtle) {
+      try {
+        const masterKey = await getOrCreateMasterKey();
+        if (masterKey) {
+          const plainBuf = await window.crypto.subtle.decrypt(
+            { name: 'AES-GCM', iv: base64ToBytes(cfg.apiKeyIv) },
+            masterKey,
+            base64ToBytes(cfg.apiKeyEnc)
+          );
+          return sanitizeApiKeyInput(new TextDecoder().decode(plainBuf));
+        }
+      } catch (_) {
+        return '';
+      }
+    }
+    const legacy = sanitizeApiKeyInput(cfg.apiKey);
+    if (legacy) {
+      // Automatically migrate legacy plaintext key into AES-GCM encrypted form
+      await saveEncryptedApiKey(legacy);
+      return legacy;
+    }
+    return '';
+  }
+
   function getConfigSummary() {
     const cfg = loadConfig();
-    const key = sanitizeApiKeyInput(cfg.apiKey);
+    const hasEnc = !!(cfg.apiKeyEnc && cfg.apiKeyIv);
+    const legacyKey = sanitizeApiKeyInput(cfg.apiKey);
+    const hasKey = hasEnc || legacyKey.length > 0;
+    const maskedKey = cfg.maskedKey || maskApiKey(legacyKey);
     return {
-      hasKey: key.length > 0,
-      maskedKey: maskApiKey(key),
+      hasKey,
+      maskedKey: hasKey ? maskedKey : '',
       useGeminiTts: !!cfg.useGeminiTts,
       useAiStoryArt: !!cfg.useAiStoryArt,
       hasParentPin: !!(cfg.pinHash && cfg.pinSalt)
@@ -255,7 +403,13 @@
   }
 
   function removeApiKey() {
-    return updateConfig({ apiKey: '' });
+    return updateConfig({
+      apiKey: '',
+      apiKeyEnc: '',
+      apiKeyIv: '',
+      maskedKey: '',
+      hasKey: false
+    });
   }
 
   async function sha256Hex(text) {
@@ -264,7 +418,6 @@
       const digest = await window.crypto.subtle.digest('SHA-256', buf);
       return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
     }
-    // Simple deterministic fallback if subtle crypto is unavailable on insecure localhost
     let hash = 2166136261;
     for (let i = 0; i < text.length; i++) {
       hash ^= text.charCodeAt(i);
@@ -279,21 +432,64 @@
 
   async function setParentPin(pin) {
     if (!isValidPinFormat(pin)) return false;
-    const salt = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    const saltBytes = (window.crypto && window.crypto.getRandomValues)
+      ? window.crypto.getRandomValues(new Uint8Array(16))
+      : null;
+    const salt = saltBytes
+      ? Array.from(saltBytes).map((b) => b.toString(16).padStart(2, '0')).join('')
+      : (Math.random().toString(36).slice(2) + Date.now().toString(36));
     const hash = await sha256Hex(`${salt}:${pin}`);
-    updateConfig({ pinSalt: salt, pinHash: hash });
+    updateConfig({
+      pinSalt: salt,
+      pinHash: hash,
+      pinFailedAttempts: 0,
+      pinLockoutUntil: 0
+    });
     return true;
   }
 
   async function verifyParentPin(pin) {
     const cfg = loadConfig();
-    if (!cfg.pinHash || !cfg.pinSalt) return true;
+    if (!cfg.pinHash || !cfg.pinSalt) {
+      return { status: 'invalid', remainingAttempts: MAX_PIN_ATTEMPTS };
+    }
+    const now = Date.now();
+    if (cfg.pinLockoutUntil && now < cfg.pinLockoutUntil) {
+      const remainingSeconds = Math.max(1, Math.ceil((cfg.pinLockoutUntil - now) / 1000));
+      return { status: 'locked', remainingSeconds };
+    }
+
     const hash = await sha256Hex(`${cfg.pinSalt}:${String(pin || '')}`);
-    return hash === cfg.pinHash;
+    if (hash === cfg.pinHash) {
+      updateConfig({ pinFailedAttempts: 0, pinLockoutUntil: 0 });
+      return { status: 'ok' };
+    }
+
+    const fails = (cfg.pinFailedAttempts || 0) + 1;
+    if (fails >= MAX_PIN_ATTEMPTS) {
+      const until = now + PIN_LOCKOUT_MS;
+      updateConfig({ pinFailedAttempts: 0, pinLockoutUntil: until });
+      return { status: 'locked', remainingSeconds: Math.ceil(PIN_LOCKOUT_MS / 1000) };
+    }
+    updateConfig({ pinFailedAttempts: fails, pinLockoutUntil: 0 });
+    return { status: 'invalid', remainingAttempts: MAX_PIN_ATTEMPTS - fails };
   }
 
-  function clearParentPin() {
-    updateConfig({ pinSalt: '', pinHash: '' });
+  async function changeParentPin(currentPin, newPin) {
+    const check = await verifyParentPin(currentPin);
+    if (check.status === 'locked') {
+      return { ok: false, message: `Too many wrong attempts. Try again in ${check.remainingSeconds}s.` };
+    }
+    if (check.status !== 'ok') {
+      return { ok: false, message: `Current PIN is incorrect (${check.remainingAttempts} attempts left).` };
+    }
+    if (!isValidPinFormat(newPin)) {
+      return { ok: false, message: 'New PIN must be 4 to 8 digits.' };
+    }
+    const saved = await setParentPin(newPin);
+    return saved
+      ? { ok: true, message: 'Parent PIN updated.' }
+      : { ok: false, message: 'Could not update PIN. Please try again.' };
   }
 
   // ==================== GENERATED STORIES PERSISTENCE ====================
@@ -514,11 +710,11 @@
         const text = await resp.text();
         if (resp.ok) {
           discoveredChatModels = Array.from(new Set([model].concat(discoveredChatModels)));
-          updateConfig({ apiKey });
+          await saveEncryptedApiKey(apiKey);
           return {
             ok: true,
             model,
-            message: `Verified and saved on this browser (${model}).`
+            message: `Verified and encrypted on this browser (${model}).`
           };
         }
         const detail = extractApiError(text, apiKey);
@@ -814,8 +1010,7 @@
   }
 
   async function generateBilingualStory(category, topicHint, avoidTitles, fallbackImages) {
-    const cfg = loadConfig();
-    const apiKey = sanitizeApiKeyInput(cfg.apiKey);
+    const apiKey = await getDecryptedApiKey();
     if (!apiKey) {
       return {
         ok: false,
@@ -977,8 +1172,7 @@
   }
 
   async function generateSceneIllustration(story, sceneSlot, variationSeed) {
-    const cfg = loadConfig();
-    const apiKey = sanitizeApiKeyInput(cfg.apiKey);
+    const apiKey = await getDecryptedApiKey();
     if (!apiKey) {
       return { ok: false, message: 'Add your Gemini API key in Parent Controls to paint custom story drawings.' };
     }
@@ -1082,8 +1276,9 @@
     const cleanText = String(text || '').trim();
     if (!cleanText) return null;
     const cfg = loadConfig();
-    const apiKey = sanitizeApiKeyInput(cfg.apiKey);
-    if (!apiKey || !cfg.useGeminiTts) return null;
+    if (!cfg.useGeminiTts) return null;
+    const apiKey = await getDecryptedApiKey();
+    if (!apiKey) return null;
 
     const cacheKey = await sha256Hex(`${langCode}:${cleanText}`);
     const cachedBlob = await getCachedTtsBlob(cacheKey);
@@ -1195,7 +1390,7 @@
     isValidPinFormat,
     setParentPin,
     verifyParentPin,
-    clearParentPin,
+    changeParentPin,
     validateApiKey,
     loadGeneratedStories,
     deleteGeneratedStory,

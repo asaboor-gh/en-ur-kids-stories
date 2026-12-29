@@ -96,8 +96,11 @@
   let artVariationSeeds = {}; // { "storyId:slot": number }
 
   let parentUnlocked = false;
+  let parentShowPinPrompt = false;
   let expandApiKeyInitially = false;
   let parentPinInput = '';
+  let parentPinConfirm = '';
+  let parentRevealPin = false;
   let parentPinError = '';
   let parentShowKeySection = false;
   let parentRevealKey = false;
@@ -108,8 +111,12 @@
   let parentCacheStats = { count: 0, bytes: 0 };
   let parentConfirmClear = false;
   let parentCacheMsg = '';
-  let parentShowPinSetup = false;
+  let parentShowChangePin = false;
+  let parentCurrentPin = '';
+  let parentNewPin = '';
+  let parentConfirmNewPin = '';
   let parentPinMsg = '';
+  let parentPinMsgOk = false;
 
   function loadState() {
     const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -2397,16 +2404,45 @@
   }
 
   // ==================== PARENT CONTROLS (1:1 ParentApiKeyDialog) ====================
+  function closeParentSettings() {
+    parentUnlocked = false;
+    parentShowPinPrompt = false;
+    expandApiKeyInitially = false;
+    parentPinInput = '';
+    parentPinConfirm = '';
+    parentRevealPin = false;
+    parentPinError = '';
+    parentKeyDraft = '';
+    parentRevealKey = false;
+    parentVerifyMsg = '';
+    parentConfirmClear = false;
+    parentShowChangePin = false;
+    parentCurrentPin = '';
+    parentNewPin = '';
+    parentConfirmNewPin = '';
+    parentPinMsg = '';
+    settingsBackdrop.classList.add('hidden');
+  }
+
   async function openParentSettings(expandKey) {
     expandApiKeyInitially = !!expandKey;
     const aiCfg = window.KidsAiStory ? window.KidsAiStory.getConfigSummary() : { hasKey: false, hasParentPin: false };
+    // Always require Parent PIN unlock every time Parent Settings opens (matches Android ParentLockGate)
+    parentUnlocked = false;
+    parentShowPinPrompt = !!expandKey;
     parentShowKeySection = aiCfg.hasKey || expandApiKeyInitially;
-    if (!aiCfg.hasParentPin) {
-      parentUnlocked = true;
-    }
-    parentVerifyMsg = '';
+    parentPinInput = '';
+    parentPinConfirm = '';
+    parentRevealPin = false;
     parentPinError = '';
+    parentKeyDraft = '';
+    parentRevealKey = false;
+    parentVerifyMsg = '';
     parentCacheMsg = '';
+    parentShowChangePin = false;
+    parentCurrentPin = '';
+    parentNewPin = '';
+    parentConfirmNewPin = '';
     parentPinMsg = '';
     renderSettingsStats();
     syncVoiceOverview();
@@ -2417,34 +2453,151 @@
     settingsBackdrop.classList.remove('hidden');
   }
 
+  function buildPinInputWithToggle(placeholder, value, onInput) {
+    const wrap = document.createElement('div');
+    wrap.className = 'input-with-toggle';
+    const input = document.createElement('input');
+    input.type = parentRevealPin ? 'text' : 'password';
+    input.inputMode = 'numeric';
+    input.autocomplete = 'off';
+    input.maxLength = 8;
+    input.className = 'text-input';
+    input.placeholder = placeholder;
+    input.value = value;
+    input.addEventListener('input', (e) => {
+      const digits = e.target.value.replace(/\D/g, '').slice(0, 8);
+      e.target.value = digits;
+      onInput(digits);
+    });
+    wrap.appendChild(input);
+
+    const eyeBtn = document.createElement('button');
+    eyeBtn.type = 'button';
+    eyeBtn.className = 'input-eye-btn';
+    eyeBtn.innerHTML = parentRevealPin ? SVG.eyeOff : SVG.eye;
+    eyeBtn.setAttribute('aria-label', parentRevealPin ? 'Hide PIN' : 'Show PIN');
+    eyeBtn.addEventListener('click', () => {
+      parentRevealPin = !parentRevealPin;
+      renderParentControlsPanel();
+    });
+    wrap.appendChild(eyeBtn);
+    return wrap;
+  }
+
   function renderParentControlsPanel() {
     if (!parentControlsMount || !window.KidsAiStory) return;
     const ai = window.KidsAiStory;
     const cfg = ai.getConfigSummary();
     parentControlsMount.innerHTML = '';
 
-    // PIN Lock Gate (when parent set a PIN and hasn't unlocked this session)
-    if (cfg.hasParentPin && !parentUnlocked) {
+    // Mandatory Parent Lock Gate (1:1 Android ParentApiKeyDialog.kt — kids cannot view or touch API key/storage)
+    if (!parentUnlocked) {
       const gate = document.createElement('div');
       gate.className = 'parent-panel-card';
+
+      if (!parentShowPinPrompt) {
+        const unlockBtn = document.createElement('button');
+        unlockBtn.type = 'button';
+        unlockBtn.className = 'primary-btn full-width';
+        unlockBtn.innerHTML = `${SVG.lock}<span>${cfg.hasParentPin ? 'Unlock Parent Controls' : 'Set Parent PIN & Unlock Controls'}</span>`;
+        unlockBtn.addEventListener('click', () => {
+          parentShowPinPrompt = true;
+          parentPinInput = '';
+          parentPinConfirm = '';
+          parentPinError = '';
+          renderParentControlsPanel();
+        });
+        gate.appendChild(unlockBtn);
+
+        const desc = document.createElement('div');
+        desc.className = 'setting-desc';
+        desc.textContent = cfg.hasParentPin
+          ? 'Locked behind your Parent PIN to protect your Gemini API key, AI drawings, and cached media.'
+          : 'Create a 4–8 digit Parent PIN first to protect your Gemini API key, AI drawings, and media cache from kids.';
+        gate.appendChild(desc);
+
+        parentControlsMount.appendChild(gate);
+        return;
+      }
+
+      if (!cfg.hasParentPin) {
+        // First-time mandatory PIN creation (matches Android ParentLockGate)
+        gate.innerHTML = `
+          <div class="parent-section-title">${SVG.lock}<span>Create Parent PIN (4–8 digits)</span></div>
+          <div class="setting-desc">Set a Parent PIN before adding or managing your Gemini API key.</div>
+        `;
+
+        gate.appendChild(buildPinInputWithToggle('New PIN (4–8 digits)', parentPinInput, (v) => {
+          parentPinInput = v;
+          parentPinError = '';
+        }));
+
+        const confirmInput = document.createElement('input');
+        confirmInput.type = parentRevealPin ? 'text' : 'password';
+        confirmInput.inputMode = 'numeric';
+        confirmInput.autocomplete = 'off';
+        confirmInput.maxLength = 8;
+        confirmInput.className = 'text-input';
+        confirmInput.placeholder = 'Confirm PIN';
+        confirmInput.value = parentPinConfirm;
+        confirmInput.addEventListener('input', (e) => {
+          parentPinConfirm = e.target.value.replace(/\D/g, '').slice(0, 8);
+          e.target.value = parentPinConfirm;
+          parentPinError = '';
+        });
+        gate.appendChild(confirmInput);
+
+        if (parentPinError) {
+          const err = document.createElement('p');
+          err.className = 'feedback-msg err';
+          err.textContent = parentPinError;
+          gate.appendChild(err);
+        }
+
+        const createBtn = document.createElement('button');
+        createBtn.type = 'button';
+        createBtn.className = 'primary-btn full-width';
+        createBtn.textContent = 'Save PIN & Continue';
+        createBtn.addEventListener('click', async () => {
+          if (!ai.isValidPinFormat(parentPinInput)) {
+            parentPinError = 'PIN must be 4 to 8 digits.';
+            renderParentControlsPanel();
+            return;
+          }
+          if (parentPinInput !== parentPinConfirm) {
+            parentPinError = 'PINs do not match. Please try again.';
+            renderParentControlsPanel();
+            return;
+          }
+          const ok = await ai.setParentPin(parentPinInput);
+          if (ok) {
+            parentPinInput = '';
+            parentPinConfirm = '';
+            parentPinError = '';
+            parentUnlocked = true;
+            showToast('Parent PIN saved');
+            renderParentControlsPanel();
+          } else {
+            parentPinError = 'Could not save PIN. Please try again.';
+            renderParentControlsPanel();
+          }
+        });
+        gate.appendChild(createBtn);
+        parentControlsMount.appendChild(gate);
+        return;
+      }
+
+      // Existing Parent PIN verification (with 5-attempt lockout matching Android)
       gate.innerHTML = `
-        <div class="parent-section-title">${SVG.lock}<span>Parent Controls Locked</span></div>
+        <div class="parent-section-title">${SVG.lock}<span>Enter Parent PIN</span></div>
         <div class="setting-desc">Enter your 4–8 digit Parent PIN to manage the Gemini API key, AI drawings, and cached media.</div>
       `;
 
-      const pinInput = document.createElement('input');
-      pinInput.type = 'password';
-      pinInput.inputMode = 'numeric';
-      pinInput.maxLength = 8;
-      pinInput.className = 'text-input';
-      pinInput.placeholder = 'Enter Parent PIN';
-      pinInput.value = parentPinInput;
-      pinInput.addEventListener('input', (e) => {
-        parentPinInput = e.target.value.replace(/\D/g, '').slice(0, 8);
-        e.target.value = parentPinInput;
+      const pinWrap = buildPinInputWithToggle('Parent PIN', parentPinInput, (v) => {
+        parentPinInput = v;
         parentPinError = '';
       });
-      gate.appendChild(pinInput);
+      gate.appendChild(pinWrap);
 
       if (parentPinError) {
         const err = document.createElement('p');
@@ -2453,29 +2606,42 @@
         gate.appendChild(err);
       }
 
-      const unlockBtn = document.createElement('button');
-      unlockBtn.type = 'button';
-      unlockBtn.className = 'primary-btn full-width';
-      unlockBtn.textContent = 'Unlock Parent Controls';
-      unlockBtn.addEventListener('click', async () => {
-        const ok = await ai.verifyParentPin(parentPinInput);
-        if (ok) {
+      const verifyAndUnlock = async () => {
+        const res = await ai.verifyParentPin(parentPinInput);
+        if (res.status === 'ok') {
           parentUnlocked = true;
           parentPinInput = '';
           parentPinError = '';
           renderParentControlsPanel();
+        } else if (res.status === 'locked') {
+          parentPinError = `Too many wrong attempts. Try again in ${res.remainingSeconds}s.`;
+          parentPinInput = '';
+          renderParentControlsPanel();
         } else {
-          parentPinError = 'Incorrect PIN. Please try again.';
+          parentPinError = `Incorrect PIN (${res.remainingAttempts} attempts left).`;
           parentPinInput = '';
           renderParentControlsPanel();
         }
-      });
+      };
+
+      const pinField = pinWrap.querySelector('input');
+      if (pinField) {
+        pinField.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') verifyAndUnlock();
+        });
+      }
+
+      const unlockBtn = document.createElement('button');
+      unlockBtn.type = 'button';
+      unlockBtn.className = 'primary-btn full-width';
+      unlockBtn.textContent = 'Unlock';
+      unlockBtn.addEventListener('click', verifyAndUnlock);
       gate.appendChild(unlockBtn);
       parentControlsMount.appendChild(gate);
       return;
     }
 
-    // 1. Parent Gemini API Key (BYOK) Card
+    // 1. Parent Gemini API Key (BYOK) Card (Unlocked by Parent PIN)
     const keyCard = document.createElement('div');
     keyCard.className = 'parent-panel-card';
 
@@ -2740,95 +2906,131 @@
 
     parentControlsMount.appendChild(cacheCard);
 
-    // 3. Optional Parent PIN Card
+    // 3. Change Parent PIN & Lock Now Card (matches Android ParentApiKeyDialog.kt — never allows leaving key unguarded)
     const pinCard = document.createElement('div');
     pinCard.className = 'parent-panel-card';
     pinCard.style.marginTop = '10px';
     const pinHead = document.createElement('div');
     pinHead.className = 'parent-section-head';
-    pinHead.innerHTML = `<div class="parent-section-title">${SVG.lock}<span>${cfg.hasParentPin ? 'Parent PIN Active' : 'Optional Parent PIN'}</span></div>`;
-    const pinToggle = document.createElement('button');
-    pinToggle.type = 'button';
-    pinToggle.className = 'secondary-btn';
-    pinToggle.style.minHeight = '34px';
-    pinToggle.textContent = parentShowPinSetup ? 'Close' : (cfg.hasParentPin ? 'Manage' : 'Set PIN');
-    pinToggle.addEventListener('click', () => {
-      parentShowPinSetup = !parentShowPinSetup;
+    pinHead.innerHTML = `<div class="parent-section-title">${SVG.lock}<span>Parent PIN Active</span></div>`;
+
+    const pinHeadActions = document.createElement('div');
+    pinHeadActions.style.display = 'flex';
+    pinHeadActions.style.gap = '6px';
+
+    const changeToggle = document.createElement('button');
+    changeToggle.type = 'button';
+    changeToggle.className = 'secondary-btn';
+    changeToggle.style.minHeight = '34px';
+    changeToggle.textContent = parentShowChangePin ? 'Close' : 'Change PIN';
+    changeToggle.addEventListener('click', () => {
+      parentShowChangePin = !parentShowChangePin;
+      parentCurrentPin = '';
+      parentNewPin = '';
+      parentConfirmNewPin = '';
       parentPinMsg = '';
       renderParentControlsPanel();
     });
-    pinHead.appendChild(pinToggle);
+    pinHeadActions.appendChild(changeToggle);
+
+    const lockNowBtn = document.createElement('button');
+    lockNowBtn.type = 'button';
+    lockNowBtn.className = 'secondary-btn';
+    lockNowBtn.style.minHeight = '34px';
+    lockNowBtn.textContent = 'Lock';
+    lockNowBtn.addEventListener('click', () => {
+      parentUnlocked = false;
+      parentShowPinPrompt = false;
+      parentKeyDraft = '';
+      parentRevealKey = false;
+      renderParentControlsPanel();
+    });
+    pinHeadActions.appendChild(lockNowBtn);
+
+    pinHead.appendChild(pinHeadActions);
     pinCard.appendChild(pinHead);
 
-    if (parentShowPinSetup) {
+    if (parentShowChangePin) {
+      const curInput = document.createElement('input');
+      curInput.type = 'password';
+      curInput.inputMode = 'numeric';
+      curInput.autocomplete = 'off';
+      curInput.maxLength = 8;
+      curInput.className = 'text-input';
+      curInput.placeholder = 'Current PIN';
+      curInput.value = parentCurrentPin;
+      curInput.addEventListener('input', (e) => {
+        parentCurrentPin = e.target.value.replace(/\D/g, '').slice(0, 8);
+        e.target.value = parentCurrentPin;
+      });
+
       const p1 = document.createElement('input');
       p1.type = 'password';
       p1.inputMode = 'numeric';
+      p1.autocomplete = 'off';
       p1.maxLength = 8;
       p1.className = 'text-input';
       p1.placeholder = 'New PIN (4 to 8 digits)';
+      p1.value = parentNewPin;
+      p1.addEventListener('input', (e) => {
+        parentNewPin = e.target.value.replace(/\D/g, '').slice(0, 8);
+        e.target.value = parentNewPin;
+      });
 
       const p2 = document.createElement('input');
       p2.type = 'password';
       p2.inputMode = 'numeric';
+      p2.autocomplete = 'off';
       p2.maxLength = 8;
       p2.className = 'text-input';
-      p2.placeholder = 'Confirm PIN';
+      p2.placeholder = 'Confirm New PIN';
+      p2.value = parentConfirmNewPin;
+      p2.addEventListener('input', (e) => {
+        parentConfirmNewPin = e.target.value.replace(/\D/g, '').slice(0, 8);
+        e.target.value = parentConfirmNewPin;
+      });
 
+      pinCard.appendChild(curInput);
       pinCard.appendChild(p1);
       pinCard.appendChild(p2);
 
       if (parentPinMsg) {
         const msg = document.createElement('p');
-        msg.className = 'feedback-msg ' + (parentPinMsg.includes('saved') || parentPinMsg.includes('removed') ? 'ok' : 'err');
+        msg.className = 'feedback-msg ' + (parentPinMsgOk ? 'ok' : 'err');
         msg.textContent = parentPinMsg;
         pinCard.appendChild(msg);
       }
 
-      const btnRow = document.createElement('div');
-      btnRow.className = 'mode-chip-row';
       const savePinBtn = document.createElement('button');
       savePinBtn.type = 'button';
-      savePinBtn.className = 'primary-btn';
-      savePinBtn.textContent = 'Save PIN';
+      savePinBtn.className = 'primary-btn full-width';
+      savePinBtn.textContent = 'Update Parent PIN';
       savePinBtn.addEventListener('click', async () => {
-        const v1 = p1.value.replace(/\D/g, '');
-        const v2 = p2.value.replace(/\D/g, '');
-        if (!ai.isValidPinFormat(v1)) {
-          parentPinMsg = 'PIN must be 4 to 8 digits.';
+        if (!ai.isValidPinFormat(parentNewPin)) {
+          parentPinMsgOk = false;
+          parentPinMsg = 'New PIN must be 4 to 8 digits.';
           renderParentControlsPanel();
           return;
         }
-        if (v1 !== v2) {
-          parentPinMsg = 'PINs do not match.';
+        if (parentNewPin !== parentConfirmNewPin) {
+          parentPinMsgOk = false;
+          parentPinMsg = 'New PINs do not match.';
           renderParentControlsPanel();
           return;
         }
-        await ai.setParentPin(v1);
-        parentUnlocked = true;
-        parentPinMsg = 'Parent PIN saved.';
-        parentShowPinSetup = false;
-        showToast('Parent PIN saved');
+        const res = await ai.changeParentPin(parentCurrentPin, parentNewPin);
+        parentPinMsgOk = !!res.ok;
+        parentPinMsg = res.message;
+        if (res.ok) {
+          parentCurrentPin = '';
+          parentNewPin = '';
+          parentConfirmNewPin = '';
+          parentShowChangePin = false;
+          showToast('Parent PIN updated');
+        }
         renderParentControlsPanel();
       });
-      btnRow.appendChild(savePinBtn);
-
-      if (cfg.hasParentPin) {
-        const rmPinBtn = document.createElement('button');
-        rmPinBtn.type = 'button';
-        rmPinBtn.className = 'secondary-btn';
-        rmPinBtn.style.borderRadius = '12px';
-        rmPinBtn.textContent = 'Remove PIN';
-        rmPinBtn.addEventListener('click', () => {
-          ai.clearParentPin();
-          parentShowPinSetup = false;
-          parentPinMsg = 'Parent PIN removed.';
-          showToast('Parent PIN removed');
-          renderParentControlsPanel();
-        });
-        btnRow.appendChild(rmPinBtn);
-      }
-      pinCard.appendChild(btnRow);
+      pinCard.appendChild(savePinBtn);
     }
 
     parentControlsMount.appendChild(pinCard);
@@ -3042,9 +3244,9 @@
 
   settingsBtn.addEventListener('click', () => openParentSettings(false));
 
-  closeSettingsBtn.addEventListener('click', () => settingsBackdrop.classList.add('hidden'));
+  closeSettingsBtn.addEventListener('click', closeParentSettings);
   settingsBackdrop.addEventListener('click', (e) => {
-    if (e.target === settingsBackdrop) settingsBackdrop.classList.add('hidden');
+    if (e.target === settingsBackdrop) closeParentSettings();
   });
 
   aerabToggle.addEventListener('change', () => {
@@ -3078,7 +3280,7 @@
 
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !settingsBackdrop.classList.contains('hidden')) {
-      settingsBackdrop.classList.add('hidden');
+      closeParentSettings();
       return;
     }
     if (!currentStoryId || !DATA) return;
